@@ -9,7 +9,7 @@
 // detecting anything fails the job instead of passing every PR.
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -268,6 +268,47 @@ const blocking = (findings) => findings.filter((f) => f.severity === "block");
   const base = { ".github/pr-security-allow.txt": "# none\n" };
   const f = scanRepo(base, { ".github/pr-security-allow.txt": "# none\npipe-to-shell **\n" });
   check("widening the allowlist blocks", has(f, "security-gate-modified"));
+}
+
+{
+  console.log("CodeQL uses trusted base files");
+  const workflow = readFileSync(new URL("../.github/workflows/security-analysis.yml", import.meta.url), "utf8");
+  const step = workflow.match(/- name: Load trusted CodeQL configuration and gate\n[\s\S]*?        run: \|\n((?:          .*\n)+)/);
+  check("trusted-file step exists", !!step);
+  check("CodeQL uses trusted configuration", workflow.includes("config-file: ${{ steps.trusted.outputs.dir }}/config.yml"));
+  check("gate runs trusted script", workflow.includes('node "${{ steps.trusted.outputs.dir }}/sarif-gate.mjs"'));
+  if (step) {
+    const dir = mkdtempSync(path.join(tmpdir(), "prsec-trusted-"));
+    try {
+      const git = (...args) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
+      git("init", "-q", "-b", "main");
+      git("config", "user.email", "t@example.com");
+      git("config", "user.name", "t");
+      mkdirSync(path.join(dir, ".github/codeql"), { recursive: true });
+      mkdirSync(path.join(dir, "scripts"));
+      for (const [file, value] of [[".github/codeql/config.yml", "base config"], ["scripts/sarif-gate.mjs", "base gate"]]) {
+        writeFileSync(path.join(dir, file), value);
+      }
+      git("add", "-A");
+      git("commit", "-q", "-m", "base");
+      const base = git("rev-parse", "HEAD").trim();
+      writeFileSync(path.join(dir, ".github/codeql/config.yml"), "untrusted config");
+      writeFileSync(path.join(dir, "scripts/sarif-gate.mjs"), "untrusted gate");
+      git("add", "-A");
+      git("commit", "-q", "-m", "head");
+      git("remote", "add", "origin", dir);
+      const output = path.join(dir, "output");
+      execFileSync("bash", ["-e", "-c", step[1].replace(/^          /gm, "")], {
+        cwd: dir,
+        env: { ...process.env, BASE_SHA: base, GITHUB_WORKSPACE: dir, GITHUB_OUTPUT: output },
+      });
+      const trusted = readFileSync(output, "utf8").trim().slice("dir=".length);
+      check("configuration comes from base", readFileSync(path.join(trusted, "config.yml"), "utf8") === "base config");
+      check("gate comes from base", readFileSync(path.join(trusted, "sarif-gate.mjs"), "utf8") === "base gate");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
 }
 
 console.log(failures === 0

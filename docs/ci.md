@@ -232,10 +232,22 @@ into the object store and reads blobs with `git show`, leaving the working tree
 on the base branch — and CodeQL extraction with `build-mode: none` parses source
 without running it, with no dependencies installed for it to run. Its checkout
 therefore carries GitHub's explicit `allow-unsafe-pr-checkout: true` opt-in;
-that exception belongs only on this parse-only job. Adding an `npm ci`, a build,
+the CodeQL configuration and SARIF gate script are read from the base commit,
+not the PR checkout. That exception belongs only on this parse-only job. Adding an `npm ci`, a build,
 or a test over PR sources to that workflow turns it into a credential-theft
 primitive. Such work belongs in `pr-preview-build.yml`, which holds no secret by
 design; this is the same rule `pr-preview-cleanup.yml` carries.
+
+GitHub's default Actions event policy blocks `pull_request_target` on public
+repositories, producing a `startup_failure` before any job starts. To restore
+this authoritative check, a repository administrator must create an active
+event policy under **Settings ▸ Actions ▸ Policies** that explicitly permits
+`pull_request_target` for `pr-security.yml`; see
+[GitHub's policy guidance](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target).
+Merge the trusted CodeQL configuration and gate changes before allowing the
+event. Scope the policy to that workflow where possible, and review any other
+workflow (including preview cleanup) separately before allowing it. Re-run the
+failed workflow after enabling the policy; a YAML change alone cannot override it.
 
 Three checks run:
 

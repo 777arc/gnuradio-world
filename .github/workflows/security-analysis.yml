@@ -142,11 +142,22 @@ jobs:
           persist-credentials: false
           allow-unsafe-pr-checkout: true
 
+      - name: Load trusted CodeQL configuration and gate
+        id: trusted
+        env:
+          BASE_SHA: ${{ inputs.base_sha }}
+        run: |
+          git fetch --no-tags --quiet origin "$BASE_SHA"
+          trusted="$(mktemp -d "$GITHUB_WORKSPACE/.codeql-trusted.XXXXXXXX")"
+          git show "$BASE_SHA:.github/codeql/config.yml" > "$trusted/config.yml"
+          git show "$BASE_SHA:scripts/sarif-gate.mjs" > "$trusted/sarif-gate.mjs"
+          echo "dir=$trusted" >> "$GITHUB_OUTPUT"
+
       - uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
           build-mode: none
-          config-file: ./.github/codeql/config.yml
+          config-file: ${{ steps.trusted.outputs.dir }}/config.yml
 
       - uses: github/codeql-action/analyze@v3
         with:
@@ -163,7 +174,7 @@ jobs:
         run: |
           git fetch --no-tags --quiet origin "+refs/heads/${{ inputs.base_ref }}:refs/basehead"
           git diff --name-only --merge-base refs/basehead HEAD > changed.txt
-          node scripts/sarif-gate.mjs --sarif sarif-results --files changed.txt \
+          node "${{ steps.trusted.outputs.dir }}/sarif-gate.mjs" --sarif sarif-results --files changed.txt \
             --markdown codeql-${{ matrix.language }}.md
 
       - name: Upload the report
