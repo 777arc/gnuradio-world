@@ -246,8 +246,9 @@ event policy under **Settings ▸ Actions ▸ Policies** that explicitly permits
 [GitHub's policy guidance](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target).
 Merge the trusted CodeQL configuration and gate changes before allowing the
 event. Scope the policy to that workflow where possible, and review any other
-workflow (including preview cleanup) separately before allowing it. Re-run the
-failed workflow after enabling the policy; a YAML change alone cannot override it.
+workflow (including preview cleanup) separately before allowing it. Trigger a
+fresh PR event after enabling the policy, rather than re-running an old run
+against its original commit; a YAML change alone cannot override the policy.
 
 Three checks run:
 
