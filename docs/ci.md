@@ -132,7 +132,7 @@ kept in step by hand.
 
 Every pull request, including one from a fork, is built and published to its own
 URL — `https://pr-<n>.gnuradio-world-previews.pages.dev`, linked from a comment
-on the PR that is rewritten in place on each push. It takes three workflows
+on the PR that is rewritten in place on each push. It takes two workflows
 because of one GitHub rule: **a workflow triggered by `pull_request` from a fork
 gets a read-only `GITHUB_TOKEN` and nothing else.** No repository secrets, no
 environment secrets, and no way to opt back in — gating a job behind an
@@ -155,13 +155,9 @@ compiles a contributor's code cannot be the job that holds the Cloudflare token:
   head SHA keeps it correct when the PR has been pushed to again since the build
   started. `github.event.workflow_run.pull_requests` is empty for fork runs,
   which is why the number has to be carried at all.)
-- **`pr-preview-cleanup.yml`** (`pull_request_target: closed`) deletes the
-  branch's deployments through the Cloudflare REST API — wrangler has no
-  `pages deployment delete`, and `force=true` is needed for the one currently
-  serving the alias — then retires the comment. `pull_request_target` is safe
-  *only* because this workflow never checks out the PR, installs nothing, and
-  runs no code from it. Adding a checkout step here would turn it into a
-  credential-theft primitive; move such work to a `workflow_run` job instead.
+
+There is no automatic cleanup on PR close. Preview deployments and comments
+remain until a maintainer deletes them manually.
 
 Previews go to a **separate Pages project** (`gnuradio-world-previews`, no custom
 domain) rather than preview branches of `gnuradio-wasm`. The site is
@@ -199,56 +195,25 @@ Details worth keeping:
   first-time contributor's workflows run at all — a free extra gate.
 
 Standing this up needs a Pages project named `gnuradio-world-previews` in the
-same account and a `CLOUDFLARE_API_TOKEN` with *Cloudflare Pages: Edit* (the
-deploy token already has it; the cleanup job needs the same scope to delete).
+same account and a `CLOUDFLARE_API_TOKEN` with *Cloudflare Pages: Edit*.
 If the ~30–45 min per push ever becomes the problem, gating the build on a
 maintainer-applied label is one `if:` on `pr-preview-build.yml`'s `build` job
 plus `labeled` in its `types:` — the rest of the chain is unchanged.
 
 ## The pull request security gate
 
-Every pull request is analyzed before anything of its is compiled or run. The
-checks live in one reusable workflow, `security-analysis.yml`, and two workflows
-call it — the point of the duplication being that neither placement is
-sufficient alone:
+`pr-preview-build.yml` calls `security-analysis.yml` before its build, so a
+flagged PR skips the compile and cannot publish a preview. This is a **fast-fail
+check, not a security boundary**: a PR can edit the workflow that screens it.
+The former authoritative `pull_request_target` check was removed because GitHub's
+default policy blocks that event. Reviewers must examine workflow and security
+gate changes themselves; remove any branch protection requirement for the
+former `PR Security` check.
 
-- **`pr-preview-build.yml`** (`pull_request`) calls it as a job that `build`
-  `needs:`, so a flagged PR never reaches the ~30–45 min compile, and a failure
-  skips `build`, fails the run and so keeps `pr-preview-deploy.yml`'s
-  `conclusion == 'success'` from ever publishing a preview. But on this event
-  the workflow files come from the PR's own branch, so a contributor can delete
-  the gate in the very PR it screens. **This copy is a fast-fail, not a
-  boundary.**
-- **`pr-security.yml`** (`pull_request_target`) runs `main`'s copy, which the PR
-  cannot edit, and holds the two permissions a fork's token can never be
-  granted: `security-events: write` to file CodeQL results, and
-  `pull-requests: write` to leave the findings comment. **This is the check to
-  require in the branch protection rule.**
-
-`pull_request_target` is elsewhere the most dangerous trigger there is, and it
-is safe here for one reason only: **nothing under it executes the PR's code.**
-The diff scan never checks the PR out at all — it fetches `refs/pull/<n>/head`
-into the object store and reads blobs with `git show`, leaving the working tree
-on the base branch — and CodeQL extraction with `build-mode: none` parses source
-without running it, with no dependencies installed for it to run. Its checkout
-therefore carries GitHub's explicit `allow-unsafe-pr-checkout: true` opt-in;
-the CodeQL configuration and SARIF gate script are read from the base commit,
-not the PR checkout. That exception belongs only on this parse-only job. Adding an `npm ci`, a build,
-or a test over PR sources to that workflow turns it into a credential-theft
-primitive. Such work belongs in `pr-preview-build.yml`, which holds no secret by
-design; this is the same rule `pr-preview-cleanup.yml` carries.
-
-GitHub's default Actions event policy blocks `pull_request_target` on public
-repositories, producing a `startup_failure` before any job starts. To restore
-this authoritative check, a repository administrator must create an active
-event policy under **Settings ▸ Actions ▸ Policies** that explicitly permits
-`pull_request_target` for `pr-security.yml`; see
-[GitHub's policy guidance](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target).
-Merge the trusted CodeQL configuration and gate changes before allowing the
-event. Scope the policy to that workflow where possible, and review any other
-workflow (including preview cleanup) separately before allowing it. Trigger a
-fresh PR event after enabling the policy, rather than re-running an old run
-against its original commit; a YAML change alone cannot override the policy.
+The diff scan fetches `refs/pull/<n>/head` into the object store and reads blobs
+without checking out the PR. CodeQL checks out the PR for buildless extraction,
+but reads its configuration and SARIF gate from the base commit. No secrets or
+write permissions are passed to these jobs.
 
 Three checks run:
 
@@ -273,9 +238,9 @@ Three checks run:
   Emscripten build to find bugs in a module with no host attack surface. CodeQL
   never fails a job on its own, so `scripts/sarif-gate.mjs` reduces the run to
   the alerts a PR is responsible for — `security-severity >= 7.0`, in a file
-  that PR changed — and fails on those. Pre-existing debt stays an alert in the
-  Security tab rather than blocking a contributor over something they did not
-  write.
+  that PR changed — and fails on those, rather than blocking a contributor over
+  pre-existing debt in other files. Results remain in the job report; this
+  workflow does not upload them to the Security tab.
 - **`actions/dependency-review-action`** for known-vulnerable dependencies,
   `fail-on-severity: high`. It requires the repository's **dependency graph** to
   be on (Settings ▸ Advanced Security); with it off the action does not report a
@@ -289,8 +254,8 @@ Three checks run:
 Two things to know before changing any of it. The reusable workflow declares
 **no `permissions:` blocks at all** — a called workflow's job may only *narrow*
 what the caller granted, so requesting `security-events: write` there would
-hard-error the fork path where the caller cannot grant it; inheriting instead
-lets one file serve both callers. And `test/test_pr_security_scan.mjs` runs
+hard-error the fork path where the caller cannot grant it. And
+`test/test_pr_security_scan.mjs` runs
 *before* the scan, from the base branch, because a scanner that has stopped
 matching anything looks exactly like a clean PR.
 

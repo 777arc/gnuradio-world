@@ -1,32 +1,8 @@
 name: Security analysis
 
-# Static analysis of a pull request's diff, factored out so the two callers run
-# byte-identical steps. Callers:
-#
-#   pr-preview-build.yml  pull_request — gates the build; the `build` job needs it
-#   pr-security.yml       pull_request_target — the authoritative copy, from main
-#
-# Why twice: on a `pull_request` event the workflow files come from the PR's own
-# branch, so a contributor can delete the gate in the same PR it is meant to
-# screen. That copy exists to fail fast and save the three-hour compile. The
-# copy that cannot be edited is the pull_request_target one, which GitHub runs
-# from the base branch.
-#
-# SECURITY: nothing here may EXECUTE the pull request's code. No npm ci, no
-# build, no test run over PR sources -- the trusted caller has a write token in
-# scope, and a single `npm install` of a PR-authored package.json would hand it
-# over. Everything below only reads:
-#
-#   * the diff scan never checks the PR out at all. It fetches refs/pull/N/head
-#     into the object store and reads blobs with `git show`, so the working tree
-#     stays on the base branch.
-#   * CodeQL does check the PR out, with checkout's explicit
-#     `allow-unsafe-pr-checkout` opt-in, but analyzes javascript-typescript,
-#     python and actions with `build-mode: none` -- extraction parses source,
-#     it does not run it, and no dependencies are installed for it to run.
-#
-# Adding a step that runs PR code turns this into a credential-theft primitive.
-# Put such a step in pr-preview-build.yml, which holds no secret by design.
+# Static analysis before the PR preview build. This is a fast-fail check, not
+# a security boundary: a PR can edit the workflow that analyzes it.
+# Do not pass secrets or execute PR code in this analysis workflow.
 on:
   workflow_call:
     inputs:
@@ -121,26 +97,19 @@ jobs:
     name: CodeQL (${{ matrix.language }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # No `permissions:` block anywhere in this workflow. A called workflow's job
-    # may only narrow what the caller granted, so declaring `security-events:
-    # write` here would hard-error the fork path, where the caller cannot grant
-    # it. Inheriting instead lets one file serve both callers: the trusted one
-    # passes the write scopes down, the fork one passes contents: read.
+    # Inherit the caller's read-only permissions, including for fork PRs.
     strategy:
       fail-fast: false
       matrix:
         language: [javascript-typescript, python, actions]
     steps:
-      # actions/checkout refuses fork PR heads under pull_request_target by
-      # default. This is the deliberately narrow exception: the remaining
-      # steps only parse these files with CodeQL build-mode:none. Never add an
+      # CodeQL only parses these files with build-mode:none. Never add an
       # install, build, test or other PR-authored executable step to this job.
       - uses: actions/checkout@v4
         with:
           ref: refs/pull/${{ inputs.pr_number }}/head
           fetch-depth: 0
           persist-credentials: false
-          allow-unsafe-pr-checkout: true
 
       - name: Load trusted CodeQL configuration and gate
         id: trusted
