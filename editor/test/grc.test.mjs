@@ -20,7 +20,7 @@ const { dumpGrc, parseGrc, emitScalar } = await import(pathToFileURL(out));
 // ---- byte-for-byte format (matches PyYAML's GRCDumper: 4-space indent,
 // "-   name" sequences, flow coordinate/connections, single-quoted numerics) ----
 const doc = {
-  options: { parameters: { id: 'top', generate_options: 'qt_gui', max_nouts: '0', run: 'True' },
+  options: { parameters: { id: 'top', generate_options: 'qt_gui', hier_block_src_path: '', max_nouts: '0', run: 'True' },
              states: { coordinate: [10, 10], rotation: 0, state: 'enabled' } },
   blocks: [{ name: 'x1', id: 'analog_sig_source_x',
     parameters: { samp_rate: '32000', waveform: 'analog.GR_COS_WAVE', type: 'complex', grid: 'False', mod_code: '"gray"', amplitude: '1', minoutbuf: '256', maxoutbuf: '1024' },
@@ -32,6 +32,7 @@ const expected = `options:
     parameters:
         id: top
         generate_options: qt_gui
+        hier_block_src_path: ''
         max_nouts: '0'
         run: 'True'
     states:
@@ -76,6 +77,7 @@ assert.equal(emitScalar('frame_size*8'), 'frame_size*8', 'expressions stay plain
 // ---- round-trip: dump -> parse -> dump is stable and preserves values ----
 const text = dumpGrc(doc);
 const back = parseGrc(text);
+assert.equal(back.options.parameters.hier_block_src_path, '', 'empty hierarchical source path round-trips');
 assert.equal(back.blocks[0].parameters.waveform, 'analog.GR_COS_WAVE');
 assert.equal(back.blocks[0].parameters.mod_code, '"gray"');
 assert.equal(back.blocks[0].parameters.samp_rate, '32000', 'quoted numerics parse back as strings');
@@ -137,6 +139,8 @@ assert.match(main, /id: OPTIONS_ID, name: OPTIONS_ID/,
   'the Options block must not hold a flowgraph id of its own');
 assert.match(main, /const optionParams: Record<string, GrcScalar> = \{ generate_options: 'qt_gui', id: flowgraphId\(\) \}/,
   'the saved .grc must carry the derived flowgraph id');
+assert.match(main, /optionParams\[k\] = String\(v\);\s*}\s*optionParams\.hier_block_src_path = '';/,
+  'exported Options must carry an empty hierarchical source path');
 const derivedId = title => {
   const id = String(title || '').trim().replace(/[^A-Za-z0-9_]/g, '_');
   if (!id) return 'default';
