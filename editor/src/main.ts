@@ -2031,6 +2031,7 @@ function buildGrcDoc(resolve = false): GrcDoc {
     if (k === SCHEDULER_PARAM && String(v) === SCHEDULER_DEFAULT) continue;
     optionParams[k] = String(v);
   }
+  optionParams.hier_block_src_path = '';
   const options = { parameters: grcParams(optionParams),
     states: opt ? grcStates(opt) : { coordinate: [10, 10], rotation: 0, state: 'enabled' } };
 
