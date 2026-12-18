@@ -141,8 +141,44 @@ ok('window.WIN_HANN', '1');
   approxEq(sized.value[0], 0.0049, 1e-10, '61 dB first tap');
   ok('window.hann(sps)', '[0, 0.75, 0.75, 0]');
   ok('window.rectangular(sps)', '[1, 1, 1, 1]');
+  for (const [name, first] of [
+    ['blackman2', 0.0049], ['blackman3', 0.00006], ['blackman4', 0.001857],
+  ]) {
+    const r = evaluate(`window.${name}(8)`);
+    assert.ok(r.ok, `${name} failed: ${r.ok ? '' : r.error}`);
+    assert.equal(r.value.length, 8);
+    approxEq(r.value[0], first, 1e-10, `${name} first tap`);
+    approxEq(r.value[0], r.value[7], 1e-10, `${name} symmetry`);
+    passed += 2;
+  }
+  {
+    const blackman = evaluate('window.blackman(8)');
+    const cosine = evaluate('window.coswindow(8, 0.42, 0.5, 0.08)');
+    assert.ok(blackman.ok && cosine.ok);
+    assert.deepEqual(cosine.value, blackman.value, 'coswindow matches the Blackman coefficients');
+    const cosine4 = evaluate('window.coswindow(8, 0.21747, 0.45325, 0.28256, 0.04672)');
+    const blackman3 = evaluate('window.blackman3(8)');
+    assert.ok(cosine4.ok && blackman3.ok);
+    assert.deepEqual(cosine4.value, blackman3.value, 'four-coefficient coswindow overload');
+    const cosine5 = evaluate('window.coswindow(8, 0.084037, 0.29145, 0.375696, 0.20762, 0.041194)');
+    const blackman4 = evaluate('window.blackman4(8)');
+    assert.ok(cosine5.ok && blackman4.ok);
+    assert.deepEqual(cosine5.value, blackman4.value, 'five-coefficient coswindow overload');
+    const built = evaluate('window.build(window.WIN_BLACKMAN, 8)');
+    assert.ok(built.ok);
+    assert.deepEqual(built.value, blackman.value, 'window.build dispatches by native window enum');
+    const normalized = evaluate('window.build(window.WIN_HANN, 8, -1, True)');
+    assert.ok(normalized.ok);
+    approxEq(normalized.value.reduce((sum, tap) => sum + tap * tap, 0) / 8,
+      1, 1e-7, 'normalized window power');
+    passed += 5;
+  }
   fails('window.blackmanharris(4, 80)');
   fails('window.kaiser(4)');
+  fails('window.blackman2(4, 2)');
+  fails('window.coswindow(8, 1, 2)');
+  fails('window.build(window.WIN_BLACKMAN)');
+  fails('window.build(-1, 8)');
   passed += 2;
 }
 
