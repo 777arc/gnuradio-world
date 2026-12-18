@@ -87,6 +87,17 @@ assert.deepEqual(back.blocks[0].states.coordinate, [50, 70], 'coordinate round-t
 assert.deepEqual(back.connections[0], ['b1', '0', 'b2', '0'], 'connections round-trip');
 assert.equal(dumpGrc(back), text, 'dump -> parse -> dump is a fixed point');
 
+const fftDoc = structuredClone(doc);
+fftDoc.blocks[0] = {
+  name: 'fft_vxx_0', id: 'fft_vxx',
+  parameters: { fft_size: '1024', window: 'window.blackmanharris(1024)' },
+  states: { coordinate: [50, 70], rotation: 0, state: 'enabled' },
+};
+const fftText = dumpGrc(fftDoc);
+assert.match(fftText, /window: window\.blackmanharris\(1024\)/);
+assert.equal(parseGrc(fftText).blocks[0].parameters.window, 'window.blackmanharris(1024)',
+  'saved FFT windows retain the native Python expression, not runner coefficients');
+
 // GTK-style missing blocks reconstruct only the connected ports, preserving
 // their GRC tokens rather than confusing sparse stream indices with UI slots.
 const { missingBlockDefinition, missingPortIndex, missingPorts } =

@@ -853,7 +853,7 @@ function gaussianWindow(ntaps: number, sigma: number): number[] {
 // window::build(type, ntaps, param) with normalize=false, which is the default
 // and what firdes::window() asks for.
 function windowBuild(type: number, ntaps: number, param = INVALID_WIN_PARAM): number[] {
-  if (!Number.isFinite(ntaps) || ntaps < 1)
+  if (!Number.isInteger(ntaps) || ntaps < 1)
     throw new Error('window::build: ntaps must be a positive integer');
   switch (type) {
     case 3: return rectangularWindow(ntaps);              // WIN_RECTANGULAR
@@ -876,6 +876,57 @@ function windowBuild(type: number, ntaps: number, param = INVALID_WIN_PARAM): nu
     case 15: return tukeyWindow(ntaps, param);            // WIN_TUKEY
   }
   throw new Error('window::build: type out of range');
+}
+
+const windowTypes: Record<string, number> = {
+  rectangular: 3, hamming: 0, hann: 1, hanning: 1, blackman: 2,
+  kaiser: 4, bartlett: 6, flattop: 7, nuttall: 8, blackman_nuttall: 8,
+  nuttall_cfd: 9, welch: 10, parzen: 11, exponential: 12, riemann: 13,
+  gaussian: 14, tukey: 15,
+};
+const windowFuncs: Record<string, (args: Value[]) => Value> = {};
+const windowLength = (value: Value) => {
+  const ntaps = numish(value);
+  if (!Number.isInteger(ntaps) || ntaps < 1)
+    throw new Error('window: ntaps must be a positive integer');
+  return ntaps;
+};
+const blackmanCoefficients: Record<string, number[]> = {
+  blackman2: [0.34401, 0.49755, 0.15844],
+  blackman3: [0.21747, 0.45325, 0.28256, 0.04672],
+  blackman4: [0.084037, 0.29145, 0.375696, 0.20762, 0.041194],
+};
+for (const [name, coefficients] of Object.entries(blackmanCoefficients))
+  windowFuncs[name] = a => {
+    if (a.length !== 1) throw new Error(`window.${name}(): wrong number of arguments`);
+    return coswindow(windowLength(a[0]), coefficients);
+  };
+windowFuncs.coswindow = a => {
+  if (a.length < 4 || a.length > 6)
+    throw new Error('window.coswindow(): expected ntaps and 3, 4, or 5 coefficients');
+  return coswindow(windowLength(a[0]), a.slice(1).map(numish));
+};
+windowFuncs.build = a => {
+  if (a.length < 2 || a.length > 4)
+    throw new Error('window.build(): expected type, ntaps, optional param and normalize');
+  const taps = windowBuild(numish(a[0]), windowLength(a[1]), a.length > 2 ? numish(a[2]) : INVALID_WIN_PARAM);
+  if (a[3] !== true) return taps;
+  const power = taps.reduce((sum, tap) => sum + tap * tap, 0) / taps.length;
+  const scale = Math.fround(Math.sqrt(power));
+  return taps.map(tap => tap / scale);
+};
+for (const [name, type] of Object.entries(windowTypes)) {
+  const needsParam = ['kaiser', 'exponential', 'gaussian', 'tukey'].includes(name);
+  windowFuncs[name] = a => {
+    if (a.length !== (needsParam ? 2 : 1)) throw new Error(`window.${name}(): wrong number of arguments`);
+    return windowBuild(type, windowLength(a[0]), needsParam ? numish(a[1]) : INVALID_WIN_PARAM);
+  };
+}
+for (const name of ['blackmanharris', 'blackman_harris']) {
+  windowFuncs[name] = a => {
+    if (a.length < 1 || a.length > 2) throw new Error(`window.${name}(): wrong number of arguments`);
+    return blackmanHarrisWindow(windowLength(a[0]), a.length === 2 ? numish(a[1]) : 92);
+  };
 }
 
 // window::max_attenuation — the dB figure that, through compute_ntaps below,
@@ -1008,6 +1059,7 @@ const NS_FUNCS: Record<string, Record<string, (args: Value[]) => Value>> = {
   math: mathFuncs, cmath: mathFuncs,
   numpy: npFuncs, np: npFuncs,
   firdes: firdesFuncs,
+  window: windowFuncs,
 };
 
 // ------------------------------------------------------------ public API ----
