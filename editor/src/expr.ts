@@ -909,7 +909,7 @@ windowFuncs.coswindow = a => {
 windowFuncs.build = a => {
   if (a.length < 2 || a.length > 4)
     throw new Error('window.build(): expected type, ntaps, optional param and normalize');
-  const taps = windowBuild(numish(a[0]), windowLength(a[1]), a.length > 2 ? numish(a[2]) : INVALID_WIN_PARAM);
+  const taps = windowBuild(numish(a[0]), windowLength(a[1]), a.length > 2 ? numish(a[2]) : DEFAULT_WIN_PARAM);
   if (a[3] !== true) return taps;
   const power = taps.reduce((sum, tap) => sum + tap * tap, 0) / taps.length;
   const scale = Math.fround(Math.sqrt(power));

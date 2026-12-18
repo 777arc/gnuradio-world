@@ -167,6 +167,13 @@ ok('window.WIN_HANN', '1');
     const built = evaluate('window.build(window.WIN_BLACKMAN, 8)');
     assert.ok(built.ok);
     assert.deepEqual(built.value, blackman.value, 'window.build dispatches by native window enum');
+    for (const name of ['KAISER', 'EXPONENTIAL', 'GAUSSIAN']) {
+      const defaultParam = evaluate(`window.build(window.WIN_${name}, 8)`);
+      const explicitParam = evaluate(`window.build(window.WIN_${name}, 8, 6.76)`);
+      assert.ok(defaultParam.ok && explicitParam.ok, `${name} window with default parameter`);
+      assert.deepEqual(defaultParam.value, explicitParam.value, `${name} defaults to 6.76`);
+      passed++;
+    }
     const normalized = evaluate('window.build(window.WIN_HANN, 8, -1, True)');
     assert.ok(normalized.ok);
     approxEq(normalized.value.reduce((sum, tap) => sum + tap * tap, 0) / 8,
@@ -179,6 +186,8 @@ ok('window.WIN_HANN', '1');
   fails('window.coswindow(8, 1, 2)');
   fails('window.build(window.WIN_BLACKMAN)');
   fails('window.build(-1, 8)');
+  fails('window.build(window.WIN_KAISER, 8, -1)');
+  fails('window.build(window.WIN_TUKEY, 8)');
   passed += 2;
 }
 
