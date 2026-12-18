@@ -878,6 +878,29 @@ function windowBuild(type: number, ntaps: number, param = INVALID_WIN_PARAM): nu
   throw new Error('window::build: type out of range');
 }
 
+const windowTypes: Record<string, number> = {
+  rectangular: 3, hamming: 0, hann: 1, hanning: 1, blackman: 2,
+  kaiser: 4, bartlett: 6, flattop: 7, nuttall: 8, blackman_nuttall: 8,
+  nuttall_cfd: 9, welch: 10, parzen: 11, exponential: 12, riemann: 13,
+  gaussian: 14, tukey: 15,
+};
+const windowFuncs: Record<string, (args: Value[]) => Value> = {};
+for (const [name, type] of Object.entries(windowTypes)) {
+  const needsParam = ['kaiser', 'exponential', 'gaussian', 'tukey'].includes(name);
+  windowFuncs[name] = a => {
+    if (a.length !== (needsParam ? 2 : 1)) throw new Error(`window.${name}(): wrong number of arguments`);
+    return windowBuild(type, numish(a[0]), needsParam ? numish(a[1]) : INVALID_WIN_PARAM);
+  };
+}
+for (const name of ['blackmanharris', 'blackman_harris']) {
+  windowFuncs[name] = a => {
+    if (a.length < 1 || a.length > 2) throw new Error(`window.${name}(): wrong number of arguments`);
+    const ntaps = numish(a[0]);
+    if (!Number.isInteger(ntaps) || ntaps < 1) throw new Error('window: ntaps must be a positive integer');
+    return blackmanHarrisWindow(ntaps, a.length === 2 ? numish(a[1]) : 92);
+  };
+}
+
 // window::max_attenuation — the dB figure that, through compute_ntaps below,
 // decides how many taps a window-method filter gets.
 function maxAttenuation(type: number, param: number): number {
@@ -1008,6 +1031,7 @@ const NS_FUNCS: Record<string, Record<string, (args: Value[]) => Value>> = {
   math: mathFuncs, cmath: mathFuncs,
   numpy: npFuncs, np: npFuncs,
   firdes: firdesFuncs,
+  window: windowFuncs,
 };
 
 // ------------------------------------------------------------ public API ----

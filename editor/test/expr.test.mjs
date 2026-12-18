@@ -125,6 +125,27 @@ approx('numpy.sqrt((10.0**(-6/10.0))/2.0)', Math.sqrt((10.0 ** (-6 / 10.0)) / 2.
 ok('analog.GR_COS_WAVE', 'analog.GR_COS_WAVE');
 ok('window.WIN_HANN', '1');
 
+// FFT's native default must reach the runner as coefficients, not Python text
+// or an empty rectangular window. A flowgraph variable can set the length.
+{
+  const r = evaluate('window.blackmanharris(1024)', scope);
+  assert.ok(r.ok);
+  const taps = JSON.parse(serializeForRunner(r.value));
+  assert.equal(taps.length, 1024);
+  approxEq(taps[0], 0.00006, 1e-10, 'Blackman-Harris first tap');
+  assert.ok(taps[511] > 0.999 && taps[512] > 0.999);
+  approxEq(taps[0], taps[1023], 1e-10, 'Blackman-Harris symmetry');
+  const sized = evaluate('window.blackman_harris(sps, 61)', scope);
+  assert.ok(sized.ok);
+  assert.equal(sized.value.length, 4);
+  approxEq(sized.value[0], 0.0049, 1e-10, '61 dB first tap');
+  ok('window.hann(sps)', '[0, 0.75, 0.75, 0]');
+  ok('window.rectangular(sps)', '[1, 1, 1, 1]');
+  fails('window.blackmanharris(4, 80)');
+  fails('window.kaiser(4)');
+  passed += 2;
+}
+
 // ---- firdes returns a taps vector (length + finiteness sanity) ----
 {
   const r = evaluate('firdes.low_pass(1, samp_rate, samp_rate/2, samp_rate/8)', scope);

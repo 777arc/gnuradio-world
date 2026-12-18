@@ -40,6 +40,16 @@ const byId = new Map((library.blocks || []).map(b => [b.id, b]));
 // supersedes the generated one rather than merging with it.
 installGeneratedBlocks(library.blocks || []);
 
+{
+  const fft = RUNNABLE.fft_vxx;
+  const window = fft?.params.find(param => param.id === 'window');
+  assert.equal(window?.dtype, 'real_vector');
+  assert.equal(window.def, 'window.blackmanharris(1024)');
+  const result = evaluate(window.def);
+  assert.ok(result.ok, 'the FFT default must evaluate before Run');
+  assert.equal(result.value.length, 1024);
+}
+
 // This MUST mirror main.ts exactly. An earlier version of this test was more
 // permissive than the editor (it treated every `${ ... }` dtype as evaluated),
 // so it green-lit an example the Run path then failed to resolve. If the set
