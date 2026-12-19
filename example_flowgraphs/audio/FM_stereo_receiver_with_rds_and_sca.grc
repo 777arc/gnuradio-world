@@ -1,0 +1,1057 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: ''
+        copyright: ''
+        description: 'FM stereo receiver with rds and sca '
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: FM_stereo_receiver_with_rds_and_sca
+        title: 'FM stereo receiver with rds and sca '
+    states:
+        coordinate: [30, 30]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: out
+    id: variable_qtgui_chooser
+    parameters:
+        comment: ''
+        label: Output selector
+        labels: '["L+R","SCA"]'
+        options: 0, 1
+        orient: Qt.QVBoxLayout
+        value: '1'
+        widget: combo_box
+    states:
+        coordinate: [1450, 10]
+        rotation: 0
+        state: enabled
+-   name: rds_carrier
+    id: variable
+    parameters:
+        comment: ''
+        value: '57000'
+    states:
+        coordinate: [380, 30]
+        rotation: 0
+        state: enabled
+-   name: rds_samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: '19000'
+    states:
+        coordinate: [540, 30]
+        rotation: 0
+        state: enabled
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: '250000'
+    states:
+        coordinate: [750, 30]
+        rotation: 0
+        state: enabled
+-   name: sca_carrier
+    id: variable
+    parameters:
+        comment: ''
+        value: '67000'
+    states:
+        coordinate: [920, 30]
+        rotation: 0
+        state: enabled
+-   name: volume
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: volume
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '0'
+        step: '0.01'
+        stop: '1'
+        value: '0.5'
+        widget: counter_slider
+    states:
+        coordinate: [1160, 10]
+        rotation: 0
+        state: enabled
+-   name: agc
+    id: analog_agc_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        gain: '53'
+        max_gain: '1000'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        rate: '0.002'
+        reference: '0.585'
+        type: complex
+    states:
+        coordinate: [160, 1490]
+        rotation: 180
+        state: enabled
+-   name: analog_nbfm_rx_0
+    id: analog_nbfm_rx
+    parameters:
+        affinity: ''
+        alias: ''
+        audio_rate: '48000'
+        comment: ''
+        max_dev: '5000'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        quad_rate: '240000'
+        tau: '0.000075'
+    states:
+        coordinate: [1490, 860]
+        rotation: 0
+        state: enabled
+-   name: analog_wfm_rcv_pll_0
+    id: analog_wfm_rcv_pll
+    parameters:
+        affinity: ''
+        alias: ''
+        audio_decimation: '5'
+        comment: ''
+        deemph_tau: '0.000075'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        quad_rate: samp_rate*24/25
+    states:
+        coordinate: [1170, 260]
+        rotation: 0
+        state: enabled
+-   name: audio_sink_0
+    id: audio_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        device_name: ''
+        num_inputs: '2'
+        ok_to_block: 'True'
+        samp_rate: '48000'
+    states:
+        coordinate: [2840, 370]
+        rotation: 0
+        state: enabled
+-   name: biphase_delay
+    id: blocks_delay
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        delay: '8'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [1250, 1130]
+        rotation: 0
+        state: enabled
+-   name: biphase_sub
+    id: blocks_sub_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [1530, 1210]
+        rotation: 0
+        state: enabled
+-   name: blocks_multiply_const_vxx_0
+    id: blocks_multiply_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: volume
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        mode: vector
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [2410, 280]
+        rotation: 0
+        state: enabled
+-   name: blocks_multiply_const_vxx_0_0
+    id: blocks_multiply_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: volume
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        mode: vector
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [2430, 500]
+        rotation: 0
+        state: enabled
+-   name: blocks_null_sink_0
+    id: blocks_null_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1300, 1580]
+        rotation: 0
+        state: enabled
+-   name: blocks_null_sink_0_0
+    id: blocks_null_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1300, 1670]
+        rotation: 0
+        state: enabled
+-   name: blocks_null_sink_0_1
+    id: blocks_null_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1300, 1760]
+        rotation: 0
+        state: enabled
+-   name: blocks_selector_0
+    id: blocks_selector
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        enabled: 'True'
+        input_index: out
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        num_outputs: '1'
+        output_index: '0'
+        showports: 'True'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [2090, 250]
+        rotation: 0
+        state: enabled
+-   name: blocks_selector_0_0
+    id: blocks_selector
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        enabled: 'True'
+        input_index: out
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        num_outputs: '1'
+        output_index: '0'
+        showports: 'True'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [2090, 470]
+        rotation: 0
+        state: enabled
+-   name: constellation_receiver
+    id: digital_constellation_receiver_cb
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        constellation: digital.constellation_bpsk().base()
+        fmax: '0.002'
+        fmin: '-0.002'
+        loop_bw: 2*math.pi/100
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        showports: 'False'
+    states:
+        coordinate: [810, 1660]
+        rotation: 0
+        state: enabled
+-   name: constellation_sink
+    id: qtgui_const_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        axislabels: 'True'
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        grid: 'False'
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '0'
+        marker10: '0'
+        marker2: '0'
+        marker3: '0'
+        marker4: '0'
+        marker5: '0'
+        marker6: '0'
+        marker7: '0'
+        marker8: '0'
+        marker9: '0'
+        name: RDS BPSK
+        nconnections: '1'
+        size: '1024'
+        style1: '0'
+        style10: '0'
+        style2: '0'
+        style3: '0'
+        style4: '0'
+        style5: '0'
+        style6: '0'
+        style7: '0'
+        style8: '0'
+        style9: '0'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        xmax: '2'
+        xmin: '-2'
+        ymax: '2'
+        ymin: '-2'
+    states:
+        coordinate: [1280, 1870]
+        rotation: 0
+        state: enabled
+-   name: diff_decoder
+    id: digital_diff_decoder_bb
+    parameters:
+        affinity: ''
+        alias: ''
+        coding: digital.DIFF_DIFFERENTIAL
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        modulus: '2'
+    states:
+        coordinate: [1310, 1470]
+        rotation: 0
+        state: enabled
+-   name: filter_fft_low_pass_filter_0
+    id: filter_fft_low_pass_filter
+    parameters:
+        affinity: ''
+        alias: ''
+        beta: '6.76'
+        comment: ''
+        cutoff_freq: '6000'
+        decim: '1'
+        gain: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        nthreads: '1'
+        samp_rate: samp_rate
+        type: ccc
+        width: '5000'
+        win: window.WIN_HAMMING
+    states:
+        coordinate: [860, 820]
+        rotation: 0
+        state: enabled
+-   name: mpx_to_complex
+    id: blocks_float_to_complex
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        vlen: '1'
+    states:
+        coordinate: [120, 610]
+        rotation: 90
+        state: enabled
+-   name: qtgui_freq_sink_x_0
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        average: '1.0'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: '1024'
+        freqhalf: 'True'
+        grid: 'False'
+        label: Relative Gain
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Spectrum
+        nconnections: '1'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: ''
+        type: complex
+        units: dB
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_RECTANGULAR
+        ymax: '10'
+        ymin: '-140'
+    states:
+        coordinate: [1170, 390]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_x_0_0
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        average: '0.1'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: '1024'
+        freqhalf: 'False'
+        grid: 'False'
+        label: Relative Gain
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Spectrum
+        nconnections: '1'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: ''
+        type: float
+        units: dB
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_RECTANGULAR
+        ymax: '10'
+        ymin: '-140'
+    states:
+        coordinate: [880, 590]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        axislabels: 'True'
+        color1: blue
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: Signal 1
+        label10: Signal 10
+        label2: Signal 2
+        label3: Signal 3
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Scope
+        nconnections: '1'
+        size: '1024'
+        srate: '48000'
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '1'
+        ymin: '-1'
+        yunit: ''
+    states:
+        coordinate: [2780, 610]
+        rotation: 0
+        state: enabled
+-   name: quad_demod
+    id: analog_quadrature_demod_cf
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        gain: samp_rate/(2*math.pi*75e3)
+        maxoutbuf: '0'
+        minoutbuf: '0'
+    states:
+        coordinate: [690, 470]
+        rotation: 90
+        state: enabled
+-   name: rational_resampler_xxx_0
+    id: rational_resampler_xxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        decim: '25'
+        fbw: '0'
+        interp: '24'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        taps: '[]'
+        type: ccc
+    states:
+        coordinate: [830, 250]
+        rotation: 0
+        state: enabled
+-   name: rational_resampler_xxx_0_0
+    id: rational_resampler_xxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        decim: '25'
+        fbw: '0'
+        interp: '24'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        taps: '[]'
+        type: ccc
+    states:
+        coordinate: [1180, 860]
+        rotation: 0
+        state: enabled
+-   name: rds_decoder
+    id: rds_decoder
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        debug: 'False'
+        log: 'False'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+    states:
+        coordinate: [1650, 1460]
+        rotation: 0
+        state: enabled
+-   name: rds_lo
+    id: analog_sig_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: '1'
+        comment: ''
+        freq: -rds_carrier
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        offset: '0'
+        phase: '0'
+        samp_rate: samp_rate
+        type: complex
+        waveform: analog.GR_COS_WAVE
+    states:
+        coordinate: [310, 960]
+        rotation: 180
+        state: enabled
+-   name: rds_lo_0
+    id: analog_sig_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: '3'
+        comment: ''
+        freq: -sca_carrier
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        offset: '0'
+        phase: '0'
+        samp_rate: samp_rate
+        type: complex
+        waveform: analog.GR_COS_WAVE
+    states:
+        coordinate: [330, 660]
+        rotation: 0
+        state: enabled
+-   name: rds_lpf
+    id: low_pass_filter
+    parameters:
+        affinity: ''
+        alias: ''
+        beta: '6.76'
+        comment: ''
+        cutoff_freq: '3000'
+        decim: '5'
+        gain: '1'
+        interp: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samp_rate: samp_rate
+        type: fir_filter_ccf
+        width: '2000'
+        win: window.WIN_HAMMING
+    states:
+        coordinate: [180, 1190]
+        rotation: 0
+        state: enabled
+-   name: rds_mixer
+    id: blocks_multiply_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [90, 1060]
+        rotation: 90
+        state: enabled
+-   name: rds_mixer_0
+    id: blocks_multiply_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [620, 870]
+        rotation: 0
+        state: enabled
+-   name: rds_panel
+    id: rds_panel
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        freq: '100000000'
+        gui_hint: ''
+    states:
+        coordinate: [2190, 1470]
+        rotation: 0
+        state: enabled
+-   name: rds_parser
+    id: rds_parser
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        debug: 'False'
+        log: 'False'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        pty_locale: '0'
+        reset: '0'
+    states:
+        coordinate: [1920, 1450]
+        rotation: 0
+        state: enabled
+-   name: recording
+    id: wasm_gr_world_recording
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        length: '0'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        offset: '0'
+        progress: 'True'
+        recording: fm_rds_250k_1Msamples
+        repeat: 'True'
+        type: complex
+    states:
+        coordinate: [20, 260]
+        rotation: 0
+        state: enabled
+-   name: resample_19k
+    id: rational_resampler_xxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        decim: '50'
+        fbw: '0'
+        interp: '19'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        taps: '[]'
+        type: ccc
+    states:
+        coordinate: [500, 1230]
+        rotation: 0
+        state: enabled
+-   name: rrc_filter
+    id: root_raised_cosine_filter
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha: '1'
+        comment: ''
+        decim: '1'
+        gain: '1'
+        interp: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        ntaps: '151'
+        samp_rate: rds_samp_rate
+        sym_rate: rds_samp_rate/8
+        type: fir_filter_ccf
+    states:
+        coordinate: [840, 1200]
+        rotation: 0
+        state: enabled
+-   name: symbol_sync
+    id: digital_symbol_sync_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        constellation: digital.constellation_bpsk().base()
+        damping: '1'
+        loop_bw: '0.01'
+        max_dev: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        nfilters: '128'
+        osps: '1'
+        pfb_mf_taps: '[]'
+        resamp_type: digital.IR_MMSE_8TAP
+        sps: '16'
+        ted_gain: '1'
+        ted_type: digital.TED_ZERO_CROSSING
+        type: cc
+    states:
+        coordinate: [140, 1670]
+        rotation: 0
+        state: enabled
+-   name: throttle
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [410, 250]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"constellation_sink":[0,2,4,8],"out":[9,0,3,2],"qtgui_freq_sink_x_0":[0,10,6,16],"qtgui_freq_sink_x_0_0":[6,10,6,8],"qtgui_time_sink_x_0":[6,18,6,8],"rds_panel":[4,2,8,8],"recording":[0,26,12,2],"volume":[0,0,9,2]}'
+        row_height: '60'
+    states:
+        coordinate: [2830, 10]
+        rotation: 0
+        state: enabled
+connections:
+- [agc, '0', symbol_sync, '0']
+- [analog_nbfm_rx_0, '0', blocks_selector_0, '1']
+- [analog_nbfm_rx_0, '0', blocks_selector_0_0, '1']
+- [analog_wfm_rcv_pll_0, '0', blocks_selector_0, '0']
+- [analog_wfm_rcv_pll_0, '1', blocks_selector_0_0, '0']
+- [biphase_delay, '0', biphase_sub, '0']
+- [biphase_sub, '0', agc, '0']
+- [blocks_multiply_const_vxx_0, '0', audio_sink_0, '0']
+- [blocks_multiply_const_vxx_0, '0', qtgui_time_sink_x_0, '0']
+- [blocks_multiply_const_vxx_0_0, '0', audio_sink_0, '1']
+- [blocks_selector_0, '0', blocks_multiply_const_vxx_0, '0']
+- [blocks_selector_0_0, '0', blocks_multiply_const_vxx_0_0, '0']
+- [constellation_receiver, '0', diff_decoder, '0']
+- [constellation_receiver, '1', blocks_null_sink_0, '0']
+- [constellation_receiver, '2', blocks_null_sink_0_0, '0']
+- [constellation_receiver, '3', blocks_null_sink_0_1, '0']
+- [constellation_receiver, '4', constellation_sink, '0']
+- [diff_decoder, '0', rds_decoder, '0']
+- [filter_fft_low_pass_filter_0, '0', rational_resampler_xxx_0_0, '0']
+- [mpx_to_complex, '0', rds_mixer, '0']
+- [mpx_to_complex, '0', rds_mixer_0, '1']
+- [quad_demod, '0', mpx_to_complex, '0']
+- [quad_demod, '0', qtgui_freq_sink_x_0_0, '0']
+- [rational_resampler_xxx_0, '0', analog_wfm_rcv_pll_0, '0']
+- [rational_resampler_xxx_0_0, '0', analog_nbfm_rx_0, '0']
+-   src_blk_id: rds_decoder
+    src_port_id: out
+    snk_blk_id: rds_parser
+    snk_port_id: in
+- [rds_lo, '0', rds_mixer, '1']
+- [rds_lo_0, '0', rds_mixer_0, '0']
+- [rds_lpf, '0', resample_19k, '0']
+- [rds_mixer, '0', rds_lpf, '0']
+- [rds_mixer_0, '0', filter_fft_low_pass_filter_0, '0']
+-   src_blk_id: rds_parser
+    src_port_id: out
+    snk_blk_id: rds_panel
+    snk_port_id: in
+- [recording, '0', throttle, '0']
+- [resample_19k, '0', rrc_filter, '0']
+- [rrc_filter, '0', biphase_delay, '0']
+- [rrc_filter, '0', biphase_sub, '1']
+- [symbol_sync, '0', constellation_receiver, '0']
+- [throttle, '0', qtgui_freq_sink_x_0, '0']
+- [throttle, '0', quad_demod, '0']
+- [throttle, '0', rational_resampler_xxx_0, '0']
+metadata:
+    file_format: 2
+    grc_version: 3.11.0.0
