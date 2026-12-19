@@ -3,7 +3,7 @@ options:
         author: "Gerardo Gonz\xE1lez Cordero"
         comment: ''
         copyright: ''
-        description: 'FM stereo receiver with rds and sca '
+        description: FM stereo receiver with rds and sca from recording
         generate_options: qt_gui
         hier_block_src_path: ''
         id: FM_stereo_receiver_with_rds_and_sca
@@ -491,7 +491,7 @@ blocks:
         marker9: '-1'
         maxoutbuf: '0'
         minoutbuf: '0'
-        name: Spectrum
+        name: RF Spectrum
         nconnections: '1'
         norm_window: 'False'
         style1: '1'
@@ -587,7 +587,7 @@ blocks:
         marker9: '-1'
         maxoutbuf: '0'
         minoutbuf: '0'
-        name: Spectrum
+        name: FM multiplex spectrum
         nconnections: '1'
         norm_window: 'False'
         style1: '1'
