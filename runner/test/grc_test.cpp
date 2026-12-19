@@ -9,6 +9,7 @@
 
 #include <cassert>
 #include <iostream>
+#include <set>
 #include <string>
 
 using nlohmann::json;
@@ -349,6 +350,325 @@ int main() {
             "blocks: []\n"
             "connections: []\n";
         assert(grc_lower::lower(grc_yaml::parse(absent)).at("scheduler") == "");
+    }
+
+    // Virtual Source/Sink (issue #37): stream-routing sugar that must lower to
+    // the same direct connections native GRC generates, with the virtual
+    // blocks themselves dropped before the factory registry sees them.
+    {
+        const char* virt =
+            "options:\n"
+            "    parameters: {id: virt}\n"
+            "blocks:\n"
+            "-   name: sig\n"
+            "    id: analog_sig_source_x\n"
+            "    parameters:\n"
+            "        samp_rate: '32000'\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: vks\n"
+            "    id: virtual_sink\n"
+            "    parameters:\n"
+            "        stream_id: data\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: vs\n"
+            "    id: virtual_source\n"
+            "    parameters:\n"
+            "        stream_id: data\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: snk1\n"
+            "    id: qtgui_time_sink_x\n"
+            "    parameters:\n"
+            "        size: '1024'\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: snk2\n"
+            "    id: blocks_null_sink\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: orphan_vs\n"
+            "    id: virtual_source\n"
+            "    parameters:\n"
+            "        stream_id: missing\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: lonely\n"
+            "    id: blocks_null_sink\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "connections:\n"
+            "- [sig, '0', vks, '0']\n"
+            "- [vs, '0', snk1, '0']\n"
+            "- [vs, '0', snk2, '0']\n"
+            "- [orphan_vs, '0', lonely, '0']\n";
+        const json low = grc_lower::lower(grc_yaml::parse(virt));
+        const json& lb = low.at("blocks");
+        // The three virtual blocks never reach the registry; every real block
+        // does, including the sink the orphaned source was wired to.
+        assert(lb.size() == 4);
+        for (const char* gone : {"vks", "vs", "orphan_vs"})
+            assert(find_block(lb, gone) == nullptr);
+        // Fan-out: one producer feeds both consumers of the virtual stream.
+        // The Virtual Source whose stream id matches no Virtual Sink resolves
+        // to nothing, so `lonely` stays unconnected -- exactly what native GRC
+        // generates for the same file.
+        std::set<std::string> pairs;
+        for (const auto& c : low.at("connections")) {
+            assert(c[0] != "vks" && c[0] != "vs" && c[0] != "orphan_vs");
+            assert(c[2] != "vks" && c[2] != "vs" && c[2] != "orphan_vs");
+            pairs.insert(c[0].get<std::string>() + ">" + c[2].get<std::string>());
+        }
+        assert(pairs.count("sig>snk1") && pairs.count("sig>snk2") &&
+               pairs.size() == 2);
+    }
+
+    // A disabled Virtual Sink takes its stream with it: the matching Virtual
+    // Source resolves to no producers and its wires vanish. A disabled
+    // Virtual Source drops its own wires the same way.
+    {
+        const char* virt_off =
+            "options:\n"
+            "    parameters: {id: virt_off}\n"
+            "blocks:\n"
+            "-   name: sig\n"
+            "    id: blocks_null_source\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: vks\n"
+            "    id: virtual_sink\n"
+            "    parameters:\n"
+            "        stream_id: data\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: disabled\n"
+            "-   name: vs\n"
+            "    id: virtual_source\n"
+            "    parameters:\n"
+            "        stream_id: data\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: vs_dead\n"
+            "    id: virtual_source\n"
+            "    parameters:\n"
+            "        stream_id: other\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: disabled\n"
+            "-   name: snk\n"
+            "    id: blocks_null_sink\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "connections:\n"
+            "- [sig, '0', vks, '0']\n"
+            "- [vs, '0', snk, '0']\n"
+            "- [vs_dead, '0', snk, '0']\n";
+        const json low = grc_lower::lower(grc_yaml::parse(virt_off));
+        assert(low.at("connections").empty());
+        assert(low.at("blocks").size() == 2);
+    }
+
+    // Virtual pairs chain: a Virtual Source wired into another stream's Virtual
+    // Sink feeds that stream's consumers, resolved recursively to the real
+    // producer -- the same recursion _virtual_connections.py performs.
+    {
+        const char* chain =
+            "options:\n"
+            "    parameters: {id: chain}\n"
+            "blocks:\n"
+            "-   name: sig\n"
+            "    id: blocks_null_source\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: vks_a\n"
+            "    id: virtual_sink\n"
+            "    parameters:\n"
+            "        stream_id: a\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: vs_a\n"
+            "    id: virtual_source\n"
+            "    parameters:\n"
+            "        stream_id: a\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: vks_b\n"
+            "    id: virtual_sink\n"
+            "    parameters:\n"
+            "        stream_id: b\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: vs_b\n"
+            "    id: virtual_source\n"
+            "    parameters:\n"
+            "        stream_id: b\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: snk\n"
+            "    id: blocks_null_sink\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "connections:\n"
+            "- [sig, '0', vks_a, '0']\n"
+            "- [vs_a, '0', vks_b, '0']\n"
+            "- [vs_b, '0', snk, '0']\n";
+        const json low = grc_lower::lower(grc_yaml::parse(chain));
+        assert(low.at("blocks").size() == 2);
+        assert(low.at("connections").size() == 1);
+        const json& c = low.at("connections").at(0);
+        assert(c[0] == "sig" && c[2] == "snk");
+    }
+
+    // A bypassed producer feeding a Virtual Sink resolves through its own
+    // inputs, the same hop resolveDown gives a bypassed block on the way out.
+    {
+        const char* bypass =
+            "options:\n"
+            "    parameters: {id: bypass}\n"
+            "blocks:\n"
+            "-   name: sig\n"
+            "    id: blocks_null_source\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: mid\n"
+            "    id: blocks_null_source\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: bypassed\n"
+            "-   name: vks\n"
+            "    id: virtual_sink\n"
+            "    parameters:\n"
+            "        stream_id: data\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: vs\n"
+            "    id: virtual_source\n"
+            "    parameters:\n"
+            "        stream_id: data\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: snk\n"
+            "    id: blocks_null_sink\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "connections:\n"
+            "- [sig, '0', mid, '0']\n"
+            "- [mid, '0', vks, '0']\n"
+            "- [vs, '0', snk, '0']\n";
+        const json low = grc_lower::lower(grc_yaml::parse(bypass));
+        assert(low.at("blocks").size() == 2);   // mid is bypassed: dropped
+        std::set<std::string> pairs;
+        for (const auto& c : low.at("connections"))
+            pairs.insert(c[0].get<std::string>() + ">" + c[2].get<std::string>());
+        assert(pairs.count("sig>snk") && pairs.size() == 1);
+    }
+
+    // Duplicate stream ids are a validation error natively
+    // (validate_stream_id), but if a hand-written .grc carries one anyway the
+    // lowering resolves through *every* matching Virtual Sink -- the union of
+    // their inputs is what _virtual_connections.py produces, so two producers
+    // land on the consumer rather than the graph silently picking one.
+    {
+        const char* dup =
+            "options:\n"
+            "    parameters: {id: dup}\n"
+            "blocks:\n"
+            "-   name: sig1\n"
+            "    id: blocks_null_source\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: sig2\n"
+            "    id: blocks_null_source\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: vks_a\n"
+            "    id: virtual_sink\n"
+            "    parameters:\n"
+            "        stream_id: data\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: vks_b\n"
+            "    id: virtual_sink\n"
+            "    parameters:\n"
+            "        stream_id: data\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: vs\n"
+            "    id: virtual_source\n"
+            "    parameters:\n"
+            "        stream_id: data\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "-   name: snk\n"
+            "    id: blocks_null_sink\n"
+            "    states:\n"
+            "        coordinate: [0, 0]\n"
+            "        rotation: 0\n"
+            "        state: enabled\n"
+            "connections:\n"
+            "- [sig1, '0', vks_a, '0']\n"
+            "- [sig2, '0', vks_b, '0']\n"
+            "- [vs, '0', snk, '0']\n";
+        const json low = grc_lower::lower(grc_yaml::parse(dup));
+        std::set<std::string> pairs;
+        for (const auto& c : low.at("connections"))
+            pairs.insert(c[0].get<std::string>() + ">" + c[2].get<std::string>());
+        assert(pairs.count("sig1>snk") && pairs.count("sig2>snk") &&
+               pairs.size() == 2);
     }
 
     std::cout << "grc_test: parser + lowering OK\n";

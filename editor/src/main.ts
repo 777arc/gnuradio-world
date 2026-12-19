@@ -821,6 +821,12 @@ function portType(inst: Inst, kind: 'in' | 'out', i: number): string {
   const d = defFor(inst);
   const meta = portMeta(inst, kind, i);
   if (meta.domain === 'message') return 'message';
+  // A port whose declared per-port dtype is the empty string is GRC's
+  // wildcard -- the virtual blocks' only port -- and adopts whatever stream
+  // type connects to it. Report '' so the connection validator skips the
+  // type check, the same answer it gives an unresolved ${...} template.
+  const declared = kind === 'in' ? d.inTypes : d.outTypes;
+  if (declared?.[i] === '') return '';
   if (meta.dtype) {
     // GRC's optional-IQ idiom: `${ 'complex' if iq else 'float' }`. expandPorts
     // only normalizes a bare `${ name }`, so this arrives as the raw template.

@@ -176,6 +176,16 @@ in a browser, that is the right trade.
       snk_blk_id: b
       snk_port_id: in
   ```
+- **Virtual Source/Sink are graph routing, not blocks.** A `virtual_source` /
+  `virtual_sink` pair (Core ▸ Misc, `stream_id` parameter) stands for "wire
+  whatever feeds the sink's input to everything the source's output touches",
+  exactly as in native GRC. The runner's lowering resolves each `stream_id` to
+  direct connections before the registry sees the graph, so neither block ever
+  reaches the runtime and a wire between two virtual blocks does nothing.
+  Matching follows native `validate_stream_id`: sink ids must be unique among
+  enabled sinks, and a source's id must name one of them — the editor reports
+  the same violations, and the runner drops unresolved wires rather than
+  failing, the way native codegen leaves them unconnected.
 - Parameter **expressions** depend on how the flowgraph reaches the runner. On
   the editor's Run path they are fine: `resolveParamsForRun()` in
   `editor/src/main.ts` evaluates every numeric/`raw` parameter through

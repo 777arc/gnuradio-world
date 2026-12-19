@@ -110,6 +110,12 @@ export function validateFlowgraph(
     .filter(block => active(block) && isVariableBlock(block.id) &&
       activeNames.get(String(block.name || '').trim()) === 1)
     .map(block => String(block.name || '').trim()));
+  // The stream ids the enabled Virtual Sinks publish, for the Virtual
+  // Source/Sink checks below -- native's validate_stream_id
+  // (grc/core/params/dtypes.py) reads the same set.
+  const virtualSinkStreamIds = blocks
+    .filter(block => active(block) && block.id === 'virtual_sink')
+    .map(block => String(block.params?.stream_id ?? '').trim());
 
   const add = (block: Inst, field: string, message: string, connection?: Conn) => {
     // Disabled blocks do not participate in the generated flowgraph, so there
@@ -219,6 +225,18 @@ export function validateFlowgraph(
           add(block, param.id,
             `${param.label} may reference a live control only on its own, not inside an expression.`);
       }
+    }
+
+    // Mirror native validate_stream_id: a Virtual Sink's Stream ID must be
+    // unique among the enabled sinks, and a Virtual Source's must name one of
+    // them -- the runner's lowering resolves on exactly this pairing.
+    if (block.id === 'virtual_sink' || block.id === 'virtual_source') {
+      const streamId = String(block.params?.stream_id ?? '').trim();
+      if (block.id === 'virtual_sink' &&
+          virtualSinkStreamIds.filter(id => id === streamId).length > 1)
+        add(block, 'stream_id', `Stream ID "${streamId}" is not unique.`);
+      else if (block.id === 'virtual_source' && !virtualSinkStreamIds.includes(streamId))
+        add(block, 'stream_id', `Stream ID "${streamId}" is not found.`);
     }
 
     // Mirror the constraints enforced by the C++ Range widget constructor.
