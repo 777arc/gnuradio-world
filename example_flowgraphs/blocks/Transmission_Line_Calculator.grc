@@ -1,0 +1,1128 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: ''
+        copyright: ''
+        description: "Computes key RF and line parameters\u2014including Vmax, Vmin, VSWR, Reflection Coefficient, Transmission Coefficient, Efficiency, Loss, Return Loss, Delivered Power, and Mismatch Loss\u2014from user-defined Forward Power, Reflected Power, and Characteristic Impedance (Zo). All metrics are evaluated dynamically using basic mathematical functions and operations (such as addition, subtraction, multiplication, division, square roots, and logarithms) across signal streams and custom blocks"
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: Transmission_Line_Calculator
+        title: Transmission Line Calculator
+    states:
+        coordinate: [8, 8]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: Pi
+    id: variable_qtgui_entry
+    parameters:
+        comment: ''
+        entry_signal: editingFinished
+        label: Forward Power (W)
+        type: real
+        value: '10'
+    states:
+        coordinate: [300, 20]
+        rotation: 0
+        state: enabled
+-   name: Pr
+    id: variable_qtgui_entry
+    parameters:
+        comment: ''
+        entry_signal: editingFinished
+        label: Reflected Power (W)
+        type: real
+        value: '1'
+    states:
+        coordinate: [600, 20]
+        rotation: 0
+        state: enabled
+-   name: Zo
+    id: variable_qtgui_entry
+    parameters:
+        comment: ''
+        entry_signal: editingFinished
+        label: Line Impedance Zo (Ohm.)
+        type: real
+        value: '50'
+    states:
+        coordinate: [880, 20]
+        rotation: 0
+        state: enabled
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: '32000'
+    states:
+        coordinate: [1190, 30]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0_1_0
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: Pi
+        const: Pi
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [30, 250]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0_1_0_0
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: Pr
+        const: Pr
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [30, 520]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0_1_1
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: Zo
+        const: Zo
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [30, 380]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_1
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [1350, 830]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_1_0
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '100'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [1640, 1130]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_xx_0
+    id: blocks_add_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: Vmax=Vi+Vr
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1420, 310]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_xx_0_0
+    id: blocks_add_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1710, 800]
+        rotation: 0
+        state: enabled
+-   name: blocks_divide_xx_0
+    id: blocks_divide_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: VSWR
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1780, 380]
+        rotation: 0
+        state: enabled
+-   name: blocks_divide_xx_0_0
+    id: blocks_divide_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1990, 730]
+        rotation: 0
+        state: enabled
+-   name: blocks_divide_xx_0_1
+    id: blocks_divide_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: VSWR
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [220, 720]
+        rotation: 90
+        state: enabled
+-   name: blocks_divide_xx_0_1_0
+    id: blocks_divide_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: Pi/PL
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [450, 640]
+        rotation: 0
+        state: enabled
+-   name: blocks_multiply_const_vxx_0
+    id: blocks_multiply_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '100'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        mode: scalar
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1640, 1230]
+        rotation: 0
+        state: enabled
+-   name: blocks_multiply_xx_0
+    id: blocks_multiply_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1360, 1220]
+        rotation: 0
+        state: enabled
+-   name: blocks_multiply_xx_1
+    id: blocks_multiply_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [910, 300]
+        rotation: 0
+        state: enabled
+-   name: blocks_multiply_xx_1_0
+    id: blocks_multiply_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [900, 490]
+        rotation: 0
+        state: enabled
+-   name: blocks_nlog10_ff_0
+    id: blocks_nlog10_ff
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        k: '0'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        n: '10'
+        vlen: '1'
+    states:
+        coordinate: [350, 880]
+        rotation: 0
+        state: enabled
+-   name: blocks_nlog10_ff_0_0
+    id: blocks_nlog10_ff
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        k: '0'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        n: '10'
+        vlen: '1'
+    states:
+        coordinate: [680, 650]
+        rotation: 0
+        state: enabled
+-   name: blocks_null_sink_0
+    id: blocks_null_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [670, 1210]
+        rotation: 0
+        state: enabled
+-   name: blocks_null_source_0
+    id: blocks_null_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [80, 1210]
+        rotation: 0
+        state: enabled
+-   name: blocks_sub_xx_0
+    id: blocks_sub_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: Vmin=Vi-Vr
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1420, 470]
+        rotation: 0
+        state: enabled
+-   name: blocks_sub_xx_0_0
+    id: blocks_sub_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1710, 670]
+        rotation: 0
+        state: enabled
+-   name: blocks_sub_xx_0_0_0
+    id: blocks_sub_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1920, 1000]
+        rotation: 0
+        state: enabled
+-   name: blocks_sub_xx_0_1
+    id: blocks_sub_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: PL=Pi-Pr
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [380, 150]
+        rotation: 0
+        state: enabled
+-   name: blocks_sub_xx_1
+    id: blocks_sub_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1990, 1200]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [330, 1190]
+        rotation: 0
+        state: enabled
+-   name: epy_block_0_0
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":[],"cls":"blk","decim":1,"doc":"","history":1,"interp":1,"itemsizes_in":[4],"itemsizes_out":[4],"label":"sqrt","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[],"relative_rate":1,"sinks":[["0","float",1]],"sources":[["0","float",1]],"tag_propagation_policy":1}'
+        _source_code: "\"\"\"\nsqrt\n\"\"\"\n\nimport numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):  \n\n    def __init__(self):  \n        \n        gr.sync_block.__init__(\n            self,\n            name='sqrt',   # will show up in GRC\n            in_sig=[np.float32],\n            out_sig=[np.float32]\n        )\n\n    def work(self, input_items, output_items):\n        output_items[0][:] = np.sqrt(input_items[0])\n        return len(output_items[0])\n"
+        affinity: ''
+        alias: ''
+        comment: ''
+    states:
+        coordinate: [1140, 310]
+        rotation: 0
+        state: enabled
+-   name: epy_block_0_0_0
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":[],"cls":"blk","decim":1,"doc":"","history":1,"interp":1,"itemsizes_in":[4],"itemsizes_out":[4],"label":"sqrt","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[],"relative_rate":1,"sinks":[["0","float",1]],"sources":[["0","float",1]],"tag_propagation_policy":1}'
+        _source_code: "\"\"\"\nsqrt\n\"\"\"\n\nimport numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):  \n\n    def __init__(self):  \n        \n        gr.sync_block.__init__(\n            self,\n            name='sqrt',   # will show up in GRC\n            in_sig=[np.float32],\n            out_sig=[np.float32]\n        )\n\n    def work(self, input_items, output_items):\n        output_items[0][:] = np.sqrt(input_items[0])\n        return len(output_items[0])\n"
+        affinity: ''
+        alias: ''
+        comment: ''
+    states:
+        coordinate: [1140, 500]
+        rotation: 0
+        state: enabled
+-   name: note_0
+    id: note
+    parameters:
+        affinity: ''
+        alias: ''
+        bgcolor: '#b9a9e5'
+        comment: ''
+        note: "Computes key RF and line parameters\u2014including Vmax, Vmin, VSWR, Reflection Coefficient, Transmission Coefficient, Efficiency, Loss, Return Loss, Delivered Power, and Mismatch Loss\u2014from user-defined Forward Power, Reflected Power, and Characteristic Impedance (Zo). All metrics are evaluated dynamically using basic mathematical functions and operations (such as addition, subtraction, multiplication, division, square roots, and logarithms) across signal streams and custom blocks"
+    states:
+        coordinate: [1660, 20]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_0
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'False'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ("black", "black")
+        color2: ("black", "black")
+        color3: ("black", "black")
+        color4: ("black", "black")
+        color5: ("black", "black")
+        color6: ("black", "black")
+        color7: ("black", "black")
+        color8: ("black", "black")
+        color9: ("black", "black")
+        comment: ''
+        factor1: '1'
+        factor10: '1'
+        factor2: '1'
+        factor3: '1'
+        factor4: '1'
+        factor5: '1'
+        factor6: '1'
+        factor7: '1'
+        factor8: '1'
+        factor9: '1'
+        graph_type: qtgui.NUM_GRAPH_NONE
+        gui_hint: ''
+        label1: VSWR
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '10'
+        min: '0'
+        name: ''
+        nconnections: '1'
+        type: float
+        unit1: ''
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [2260, 360]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_0_0
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'False'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ("black", "black")
+        color2: ("black", "black")
+        color3: ("black", "black")
+        color4: ("black", "black")
+        color5: ("black", "black")
+        color6: ("black", "black")
+        color7: ("black", "black")
+        color8: ("black", "black")
+        color9: ("black", "black")
+        comment: ''
+        factor1: '1'
+        factor10: '1'
+        factor2: '1'
+        factor3: '1'
+        factor4: '1'
+        factor5: '1'
+        factor6: '1'
+        factor7: '1'
+        factor8: '1'
+        factor9: '1'
+        graph_type: qtgui.NUM_GRAPH_HORIZ
+        gui_hint: ''
+        label1: Reflection Coefficient
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '10'
+        min: '0'
+        name: ''
+        nconnections: '1'
+        type: float
+        unit1: ''
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [2250, 710]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_0_0_0
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'False'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ("black", "black")
+        color2: ("black", "black")
+        color3: ("black", "black")
+        color4: ("black", "black")
+        color5: ("black", "black")
+        color6: ("black", "black")
+        color7: ("black", "black")
+        color8: ("black", "black")
+        color9: ("black", "black")
+        comment: ''
+        factor1: '1'
+        factor10: '1'
+        factor2: '1'
+        factor3: '1'
+        factor4: '1'
+        factor5: '1'
+        factor6: '1'
+        factor7: '1'
+        factor8: '1'
+        factor9: '1'
+        graph_type: qtgui.NUM_GRAPH_NONE
+        gui_hint: ''
+        label1: Loss
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '100'
+        min: '0'
+        name: ''
+        nconnections: '1'
+        type: float
+        unit1: '%'
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [1990, 1330]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_0_0_0_0
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'False'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ("black", "black")
+        color2: ("black", "black")
+        color3: ("black", "black")
+        color4: ("black", "black")
+        color5: ("black", "black")
+        color6: ("black", "black")
+        color7: ("black", "black")
+        color8: ("black", "black")
+        color9: ("black", "black")
+        comment: ''
+        factor1: '1'
+        factor10: '1'
+        factor2: '1'
+        factor3: '1'
+        factor4: '1'
+        factor5: '1'
+        factor6: '1'
+        factor7: '1'
+        factor8: '1'
+        factor9: '1'
+        graph_type: qtgui.NUM_GRAPH_NONE
+        gui_hint: ''
+        label1: Efficiency
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '100'
+        min: '0'
+        name: ''
+        nconnections: '1'
+        type: float
+        unit1: '%'
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [2260, 1180]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_0_0_1
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'False'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ("black", "black")
+        color2: ("black", "black")
+        color3: ("black", "black")
+        color4: ("black", "black")
+        color5: ("black", "black")
+        color6: ("black", "black")
+        color7: ("black", "black")
+        color8: ("black", "black")
+        color9: ("black", "black")
+        comment: ''
+        factor1: '1'
+        factor10: '1'
+        factor2: '1'
+        factor3: '1'
+        factor4: '1'
+        factor5: '1'
+        factor6: '1'
+        factor7: '1'
+        factor8: '1'
+        factor9: '1'
+        graph_type: qtgui.NUM_GRAPH_HORIZ
+        gui_hint: ''
+        label1: Transmission Coefficient
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '10'
+        min: '0'
+        name: ''
+        nconnections: '1'
+        type: float
+        unit1: ''
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [2240, 980]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_0_1
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'True'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ("black", "black")
+        color2: ("black", "black")
+        color3: ("black", "black")
+        color4: ("black", "black")
+        color5: ("black", "black")
+        color6: ("black", "black")
+        color7: ("black", "black")
+        color8: ("black", "black")
+        color9: ("black", "black")
+        comment: ''
+        factor1: '1'
+        factor10: '1'
+        factor2: '1'
+        factor3: '1'
+        factor4: '1'
+        factor5: '1'
+        factor6: '1'
+        factor7: '1'
+        factor8: '1'
+        factor9: '1'
+        graph_type: qtgui.NUM_GRAPH_NONE
+        gui_hint: ''
+        label1: Vmax
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '10'
+        min: '0'
+        name: ''
+        nconnections: '1'
+        type: float
+        unit1: V
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [1290, 140]
+        rotation: 180
+        state: enabled
+-   name: qtgui_number_sink_0_1_0
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'False'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ("black", "black")
+        color2: ("black", "black")
+        color3: ("black", "black")
+        color4: ("black", "black")
+        color5: ("black", "black")
+        color6: ("black", "black")
+        color7: ("black", "black")
+        color8: ("black", "black")
+        color9: ("black", "black")
+        comment: ''
+        factor1: '1'
+        factor10: '1'
+        factor2: '1'
+        factor3: '1'
+        factor4: '1'
+        factor5: '1'
+        factor6: '1'
+        factor7: '1'
+        factor8: '1'
+        factor9: '1'
+        graph_type: qtgui.NUM_GRAPH_NONE
+        gui_hint: ''
+        label1: Vmin
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '10'
+        min: '0'
+        name: ''
+        nconnections: '1'
+        type: float
+        unit1: V
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [1290, 600]
+        rotation: 180
+        state: enabled
+-   name: qtgui_number_sink_0_2
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'False'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ("black", "black")
+        color2: ("black", "black")
+        color3: ("black", "black")
+        color4: ("black", "black")
+        color5: ("black", "black")
+        color6: ("black", "black")
+        color7: ("black", "black")
+        color8: ("black", "black")
+        color9: ("black", "black")
+        comment: ''
+        factor1: '1'
+        factor10: '1'
+        factor2: '1'
+        factor3: '1'
+        factor4: '1'
+        factor5: '1'
+        factor6: '1'
+        factor7: '1'
+        factor8: '1'
+        factor9: '1'
+        graph_type: qtgui.NUM_GRAPH_NONE
+        gui_hint: ''
+        label1: Return Loss
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '10'
+        min: '0'
+        name: ''
+        nconnections: '1'
+        type: float
+        unit1: dB
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [600, 850]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_0_2_0
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'False'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ("black", "black")
+        color2: ("black", "black")
+        color3: ("black", "black")
+        color4: ("black", "black")
+        color5: ("black", "black")
+        color6: ("black", "black")
+        color7: ("black", "black")
+        color8: ("black", "black")
+        color9: ("black", "black")
+        comment: ''
+        factor1: '1'
+        factor10: '1'
+        factor2: '1'
+        factor3: '1'
+        factor4: '1'
+        factor5: '1'
+        factor6: '1'
+        factor7: '1'
+        factor8: '1'
+        factor9: '1'
+        graph_type: qtgui.NUM_GRAPH_NONE
+        gui_hint: ''
+        label1: Delivered Power
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '10'
+        min: '0'
+        name: ''
+        nconnections: '1'
+        type: float
+        unit1: W
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [650, 130]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_0_2_0_0
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'False'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ("black", "black")
+        color2: ("black", "black")
+        color3: ("black", "black")
+        color4: ("black", "black")
+        color5: ("black", "black")
+        color6: ("black", "black")
+        color7: ("black", "black")
+        color8: ("black", "black")
+        color9: ("black", "black")
+        comment: ''
+        factor1: '1'
+        factor10: '1'
+        factor2: '1'
+        factor3: '1'
+        factor4: '1'
+        factor5: '1'
+        factor6: '1'
+        factor7: '1'
+        factor8: '1'
+        factor9: '1'
+        graph_type: qtgui.NUM_GRAPH_NONE
+        gui_hint: ''
+        label1: Mismatch Loss
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '10'
+        min: '0'
+        name: ''
+        nconnections: '1'
+        type: float
+        unit1: dB
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [930, 620]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"Pi":[0,0,4,1],"Pr":[4,0,4,1],"Zo":[8,0,4,1],"qtgui_number_sink_0":[0,7,6,3],"qtgui_number_sink_0_0":[6,1,6,3],"qtgui_number_sink_0_0_0":[0,10,6,3],"qtgui_number_sink_0_0_0_0":[6,7,6,3],"qtgui_number_sink_0_0_1":[6,4,6,3],"qtgui_number_sink_0_1":[0,1,6,3],"qtgui_number_sink_0_1_0":[0,4,6,3],"qtgui_number_sink_0_2":[6,10,6,3],"qtgui_number_sink_0_2_0":[0,13,6,3],"qtgui_number_sink_0_2_0_0":[6,13,6,3]}'
+        row_height: '60'
+    states:
+        coordinate: [2780, 50]
+        rotation: 0
+        state: enabled
+connections:
+- [analog_const_source_x_0_1_0, '0', blocks_divide_xx_0_1, '0']
+- [analog_const_source_x_0_1_0, '0', blocks_divide_xx_0_1_0, '0']
+- [analog_const_source_x_0_1_0, '0', blocks_multiply_xx_1, '0']
+- [analog_const_source_x_0_1_0, '0', blocks_sub_xx_0_1, '0']
+- [analog_const_source_x_0_1_0_0, '0', blocks_divide_xx_0_1, '1']
+- [analog_const_source_x_0_1_0_0, '0', blocks_multiply_xx_1_0, '1']
+- [analog_const_source_x_0_1_0_0, '0', blocks_sub_xx_0_1, '1']
+- [analog_const_source_x_0_1_1, '0', blocks_multiply_xx_1, '1']
+- [analog_const_source_x_0_1_1, '0', blocks_multiply_xx_1_0, '0']
+- [analog_const_source_x_1, '0', blocks_add_xx_0_0, '1']
+- [analog_const_source_x_1, '0', blocks_sub_xx_0_0, '1']
+- [analog_const_source_x_1, '0', blocks_sub_xx_0_0_0, '0']
+- [analog_const_source_x_1_0, '0', blocks_sub_xx_1, '0']
+- [blocks_add_xx_0, '0', blocks_divide_xx_0, '0']
+- [blocks_add_xx_0, '0', qtgui_number_sink_0_1, '0']
+- [blocks_add_xx_0_0, '0', blocks_divide_xx_0_0, '1']
+- [blocks_divide_xx_0, '0', blocks_add_xx_0_0, '0']
+- [blocks_divide_xx_0, '0', blocks_sub_xx_0_0, '0']
+- [blocks_divide_xx_0, '0', qtgui_number_sink_0, '0']
+- [blocks_divide_xx_0_0, '0', blocks_multiply_xx_0, '0']
+- [blocks_divide_xx_0_0, '0', blocks_multiply_xx_0, '1']
+- [blocks_divide_xx_0_0, '0', blocks_sub_xx_0_0_0, '1']
+- [blocks_divide_xx_0_0, '0', qtgui_number_sink_0_0, '0']
+- [blocks_divide_xx_0_1, '0', blocks_nlog10_ff_0, '0']
+- [blocks_divide_xx_0_1_0, '0', blocks_nlog10_ff_0_0, '0']
+- [blocks_multiply_const_vxx_0, '0', blocks_sub_xx_1, '1']
+- [blocks_multiply_const_vxx_0, '0', qtgui_number_sink_0_0_0, '0']
+- [blocks_multiply_xx_0, '0', blocks_multiply_const_vxx_0, '0']
+- [blocks_multiply_xx_1, '0', epy_block_0_0, '0']
+- [blocks_multiply_xx_1_0, '0', epy_block_0_0_0, '0']
+- [blocks_nlog10_ff_0, '0', qtgui_number_sink_0_2, '0']
+- [blocks_nlog10_ff_0_0, '0', qtgui_number_sink_0_2_0_0, '0']
+- [blocks_null_source_0, '0', blocks_throttle2_0, '0']
+- [blocks_sub_xx_0, '0', blocks_divide_xx_0, '1']
+- [blocks_sub_xx_0, '0', qtgui_number_sink_0_1_0, '0']
+- [blocks_sub_xx_0_0, '0', blocks_divide_xx_0_0, '0']
+- [blocks_sub_xx_0_0_0, '0', qtgui_number_sink_0_0_1, '0']
+- [blocks_sub_xx_0_1, '0', blocks_divide_xx_0_1_0, '1']
+- [blocks_sub_xx_0_1, '0', qtgui_number_sink_0_2_0, '0']
+- [blocks_sub_xx_1, '0', qtgui_number_sink_0_0_0_0, '0']
+- [blocks_throttle2_0, '0', blocks_null_sink_0, '0']
+- [epy_block_0_0, '0', blocks_add_xx_0, '0']
+- [epy_block_0_0, '0', blocks_sub_xx_0, '0']
+- [epy_block_0_0_0, '0', blocks_add_xx_0, '1']
+- [epy_block_0_0_0, '0', blocks_sub_xx_0, '1']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0
