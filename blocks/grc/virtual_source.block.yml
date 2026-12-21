@@ -1,0 +1,36 @@
+id: virtual_source
+label: Virtual Source
+category: '[Core]/Misc'
+flags: [cpp]
+
+# Native GRC's Virtual Source/Sink are built-in Python blocks
+# (gnuradio/grc/core/blocks/virtual.py), not .block.yml files, so this
+# definition exists only to give the editor's palette and .grc importer the
+# same metadata desktop GRC derives from the class. There is no C++ factory:
+# grc_lower.hpp resolves matching stream ids into direct connections before
+# the registry ever sees them, exactly as native GRC's workflow does.
+
+documentation: |-
+    Marks one end of a virtual stream connection.
+
+    Wire a Virtual Sink's input to whatever produces the stream, give both
+    blocks the same Stream ID, and wire this block's output to every block
+    that should receive it. The runner replaces the pair with direct
+    connections at run time, so a long flowgraph can cross the canvas without
+    a wire.
+
+    This block exists only as flowgraph structure -- it has no GNU Radio block
+    behind it, exactly as in desktop GRC.
+
+parameters:
+-   id: stream_id
+    label: Stream ID
+    dtype: stream_id
+    default: ''
+
+outputs:
+-   domain: stream
+    dtype: ''
+    id: '0'
+
+file_format: 1

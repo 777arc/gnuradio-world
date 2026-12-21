@@ -34,6 +34,20 @@ inline bool is_variable_control(const std::string& id) {
            id == "qtgui_msgdigitalnumbercontrol";
 }
 
+// GRC's Virtual Source and Virtual Sink (grc/core/blocks/virtual.py) are
+// stream-routing abstractions, not DSP blocks: a Virtual Sink collects the
+// stream ids its input is wired to and a Virtual Source with the same
+// `stream_id` parameter fans that stream out to its own connections. Native
+// GRC resolves the pair away while generating code (grc/workflows/common.py's
+// _connections(), over grc/core/ports/_virtual_connections.py), so neither
+// block ever reaches the runtime -- which is why lower() drops them here and
+// rewrites the wires instead of registering factories for them.
+inline bool is_virtual_source_id(const std::string& id) { return id == "virtual_source"; }
+inline bool is_virtual_sink_id(const std::string& id) { return id == "virtual_sink"; }
+inline bool is_virtual_id(const std::string& id) {
+    return is_virtual_source_id(id) || is_virtual_sink_id(id);
+}
+
 // The flowgraph's chosen scheduler, from the browser-only `scheduler` key on the
 // options block. Empty means "whatever the runner's default is".
 //
@@ -143,8 +157,11 @@ inline json lower(const json& g) {
     const json& rawconns = (g.contains("connections") && g["connections"].is_array()) ? g["connections"] : empty_arr;
 
     std::map<std::string, std::string> stateOf;
+    std::map<std::string, std::string> idOf;
     for (const auto& b : blocks) {
         if (!b.contains("name") || !b["name"].is_string()) continue;
+        const std::string bname = b["name"].get<std::string>();
+        idOf[bname] = b.value("id", std::string());
         std::string st = "enabled";
         if (b.contains("states") && b["states"].is_object()) {
             // GRC writes `state: enabled|disabled|bypassed`, but files saved by
@@ -157,7 +174,7 @@ inline json lower(const json& g) {
             else if (it != s.end() && it->is_string())
                 st = it->get<std::string>();
         }
-        stateOf[b["name"].get<std::string>()] = st;
+        stateOf[bname] = st;
     }
     auto enabled = [&](const std::string& n) { auto it = stateOf.find(n); return it != stateOf.end() && it->second != "disabled"; };
     auto bypassed = [&](const std::string& n) { auto it = stateOf.find(n); return it != stateOf.end() && it->second == "bypassed"; };
@@ -197,12 +214,103 @@ inline json lower(const json& g) {
         return r;
     };
 
-    // Stream adjacency for bypass hopping.
-    std::multimap<std::string, std::pair<std::string, std::string>> outStream;
+    // Virtual Source/Sink resolution, mirroring native GRC
+    // (grc/core/ports/_virtual_connections.py over grc/workflows/common.py).
+    // A Virtual Sink's `stream_id` names a stream; every enabled Virtual
+    // Source carrying the same id distributes whatever feeds the sink's input
+    // to its own connections. Neither block reaches the runtime, so wires that
+    // touch one are rewritten into direct producer->consumer connections here.
+    auto virtualKind = [&](const std::string& name) -> int {
+        auto it = idOf.find(name);
+        if (it == idOf.end()) return 0;
+        if (is_virtual_source_id(it->second)) return 1;
+        if (is_virtual_sink_id(it->second)) return 2;
+        return 0;
+    };
+    std::map<std::string, std::string> virtualSid;
+    std::multimap<std::string, std::string> vksBySid;   // stream id -> sink name, active only
+    for (const auto& b : blocks) {
+        const std::string name = b.value("name", std::string());
+        if (virtualKind(name) == 0 || name.empty()) continue;
+        std::string sid;
+        if (b.contains("parameters") && b["parameters"].is_object() &&
+            b["parameters"].contains("stream_id"))
+            sid = scalar_to_str(b["parameters"]["stream_id"]);
+        virtualSid[name] = sid;
+        if (virtualKind(name) == 2 && active(name)) vksBySid.emplace(sid, name);
+    }
+    // Stream adjacency into each block, over the *raw* connections: resolveUp
+    // needs it both for the wires feeding a Virtual Sink and for hopping a
+    // bypassed block's inputs, and either may itself be a virtual wire.
+    std::multimap<std::string, std::pair<std::string, std::string>> inStream;
     for (const auto& c : rawconns)
         if (c.is_array() && c.size() >= 4 && c[0].is_string() && c[2].is_string())
-            outStream.emplace(c[0].get<std::string>(),
-                              std::make_pair(c[2].get<std::string>(), scalar_to_str(c[3])));
+            inStream.emplace(c[2].get<std::string>(),
+                             std::make_pair(c[0].get<std::string>(), scalar_to_str(c[1])));
+    // Walk from a port back to the real producer ports feeding it. A Virtual
+    // Source follows its stream id to every matching Virtual Sink and on to
+    // their inputs; a bypassed block contributes whatever feeds its inputs,
+    // the upstream mirror of resolveDown's hop; anything disabled or unknown
+    // contributes nothing. `seen` is taken by value so sibling branches do not
+    // prune each other -- only a true loop (a virtual pair wired back into
+    // itself) stops the walk, which native reports as a LoopError.
+    std::function<std::vector<std::pair<std::string, std::string>>(
+        const std::string&, const std::string&, std::set<std::string>)>
+        resolveUp = [&](const std::string& name, const std::string& port,
+                        std::set<std::string> seen) {
+        std::vector<std::pair<std::string, std::string>> res;
+        const int kind = virtualKind(name);
+        if (kind == 1) {
+            if (!active(name) || !seen.insert(name).second) return res;
+            auto range = vksBySid.equal_range(virtualSid[name]);
+            for (auto vit = range.first; vit != range.second; ++vit) {
+                auto in = inStream.equal_range(vit->second);
+                for (auto iit = in.first; iit != in.second; ++iit)
+                    for (auto& r : resolveUp(iit->second.first, iit->second.second, seen))
+                        res.push_back(r);
+            }
+            return res;
+        }
+        if (kind == 2) return res;                    // a sink has no outputs
+        if (active(name)) { res.emplace_back(name, port); return res; }
+        if (!bypassed(name) || !seen.insert(name).second) return res;
+        auto in = inStream.equal_range(name);
+        for (auto iit = in.first; iit != in.second; ++iit)
+            for (auto& r : resolveUp(iit->second.first, iit->second.second, seen))
+                res.push_back(r);
+        return res;
+    };
+
+    // Devirtualize the stream wires: every connection that touches a virtual
+    // block becomes the direct connections native GRC would have generated.
+    // A wire into a Virtual Sink is the stream's upstream end and is dropped;
+    // a wire out of a Virtual Source is replaced by one wire per resolved
+    // producer. A wire between two virtual blocks resolves to nothing, as it
+    // does natively.
+    struct StreamConn { std::string src, dst, sp, dp; };
+    std::vector<StreamConn> eff;
+    for (const auto& c : rawconns) {
+        if (!(c.is_array() && c.size() >= 4 && c[0].is_string() && c[2].is_string()))
+            continue;
+        const std::string src = c[0].get<std::string>();
+        const std::string dst = c[2].get<std::string>();
+        const std::string sp = scalar_to_str(c[1]);
+        const std::string dp = scalar_to_str(c[3]);
+        if (virtualKind(src) == 1) {
+            if (virtualKind(dst)) continue;
+            for (const auto& r : resolveUp(src, sp, {}))
+                eff.push_back({ r.first, dst, r.second, dp });
+        } else if (virtualKind(src) || virtualKind(dst)) {
+            continue;
+        } else {
+            eff.push_back({ src, dst, sp, dp });
+        }
+    }
+
+    // Stream adjacency for bypass hopping, over the devirtualized wires.
+    std::multimap<std::string, std::pair<std::string, std::string>> outStream;
+    for (const auto& e : eff)
+        outStream.emplace(e.src, std::make_pair(e.dst, e.dp));
     std::function<std::vector<std::pair<std::string, std::string>>(const std::string&, const std::string&, std::set<std::string>&)>
         resolveDown = [&](const std::string& name, const std::string& port, std::set<std::string>& seen) {
             std::vector<std::pair<std::string, std::string>> res;
@@ -219,24 +327,28 @@ inline json lower(const json& g) {
 
     json connsOut = json::array();
     std::set<std::string> emitted;
+    for (const auto& e : eff) {
+        if (!active(e.src)) continue;
+        std::set<std::string> seen;
+        for (auto& d : resolveDown(e.dst, e.dp, seen)) {
+            const std::string key = e.src + "|" + e.sp + ">" + d.first + "|" + d.second;
+            if (!emitted.insert(key).second) continue;
+            json conn = json::array();
+            conn.push_back(e.src);
+            conn.push_back(static_cast<int>(std::strtol(e.sp.c_str(), nullptr, 10)));
+            conn.push_back(d.first);
+            conn.push_back(static_cast<int>(std::strtol(d.second.c_str(), nullptr, 10)));
+            connsOut.push_back(std::move(conn));
+        }
+    }
     for (const auto& c : rawconns) {
-        if (c.is_array() && c.size() >= 4 && c[0].is_string() && c[2].is_string()) {
-            const std::string src = c[0].get<std::string>(), sp = scalar_to_str(c[1]);
-            if (!active(src)) continue;
-            std::set<std::string> seen;
-            for (auto& d : resolveDown(c[2].get<std::string>(), scalar_to_str(c[3]), seen)) {
-                const std::string key = src + "|" + sp + ">" + d.first + "|" + d.second;
-                if (!emitted.insert(key).second) continue;
-                json conn = json::array();
-                conn.push_back(src);
-                conn.push_back(static_cast<int>(std::strtol(sp.c_str(), nullptr, 10)));
-                conn.push_back(d.first);
-                conn.push_back(static_cast<int>(std::strtol(d.second.c_str(), nullptr, 10)));
-                connsOut.push_back(std::move(conn));
-            }
-        } else if (c.is_object()) {                       // message connection
+        if (c.is_object()) {                       // message connection
             const std::string src = c.value("src_blk_id", std::string());
             const std::string dst = c.value("snk_blk_id", std::string());
+            // Virtual blocks have stream ports only; a message wire naming one
+            // is malformed, and emitting it would dangle at byname.at() in the
+            // runner. Native GRC cannot produce one either.
+            if (virtualKind(src) || virtualKind(dst)) continue;
             if (!active(src) || !active(dst)) continue;
             json conn = json::array();
             conn.push_back(src); conn.push_back(c.value("src_port_id", std::string()));
@@ -252,9 +364,11 @@ inline json lower(const json& g) {
         // `note` is a canvas annotation (GRC's comment block) and
         // `wasm_challenge` states a challenge's success criteria: both carry
         // text for the editor only and have no GNU Radio block behind them, so
-        // neither ever reaches the factory registry.
+        // neither ever reaches the factory registry. The virtual blocks are the
+        // same story one level down -- they are stream-routing sugar whose
+        // wires lower() already rewrote into direct connections above.
         if (id == "options" || id == "variable" || id == "note" ||
-            id == "wasm_challenge" || !active(name)) continue;
+            id == "wasm_challenge" || is_virtual_id(id) || !active(name)) continue;
         json nb = json::object();
         nb["name"] = name; nb["id"] = id;
         nb["params"] = (b.contains("parameters") && b["parameters"].is_object())
