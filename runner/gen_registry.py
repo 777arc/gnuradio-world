@@ -161,6 +161,19 @@ def brace_block(text: str, open_index: int) -> str:
     return text[open_index:]
 
 
+# The reverse direction: methods a Function Probe can poll, which a factory
+# declares by filling `numeric_getters`. Read back out of the C++ for the same
+# reason the setters are, and carried to the editor so it can refuse a function
+# name before the runner has to.
+GETTER_INDEX_RE = re.compile(r'numeric_getters\[\s*"([^"]+)"\s*\]')
+GETTER_ADD_RE = re.compile(r'add_numeric_getter\(\s*\w+\s*,\s*"([^"]+)"')
+
+
+def getter_functions(cpp: str) -> list[str]:
+    """The methods this factory lets a Function Probe call, first named first."""
+    return list(dict.fromkeys(GETTER_INDEX_RE.findall(cpp) + GETTER_ADD_RE.findall(cpp)))
+
+
 def setter_params(cpp: str) -> set[str]:
     """The GRC parameter ids this snippet of C++ installs a numeric setter for.
 
@@ -1034,10 +1047,18 @@ def render_block(block: dict[str, Any]) -> tuple[list[str], str]:
         else:
             indent = "        "
         lines.extend(indent + line for line in make.splitlines())
-        if not setters and not compound:
+        probes = [str(name) for name in block.get("probes") or []]
+        if not setters and not compound and not probes:
             lines.append(indent + "return { block, nullptr };")
         else:
             lines.append(indent + "BuiltBlock built{ block };")
+            for name in probes:
+                # A template, so a method that returns something a variable
+                # cannot hold (Probe Signal's level() on a complex stream) adds
+                # no getter for that type rather than failing the compile.
+                lines.append(
+                    f'{indent}wasm_registry::add_numeric_getter(built, '
+                    f'{json.dumps(name)}, [block] {{ return block->{name}(); }});')
             simple = {pid: (method, cast) for pid, method, cast in setters}
             compound_state: dict[str, tuple[str, str]] = {}
             calls_by_param: dict[str, list[str]] = defaultdict(list)
@@ -1142,6 +1163,11 @@ def load_blocks() -> list[dict[str, Any]]:
             override = BLOCK_OVERRIDES.get(str(block["id"]))
             if override:
                 block_overrides.apply(block, override)
+                if override.get("probes") and block["id"] in CUSTOM_IDS:
+                    raise SystemExit(
+                        f"{override['__source']}: '{block['id']}'.probes does nothing "
+                        f"for a hand-written factory; fill numeric_getters in "
+                        f"registry.cpp instead")
                 if override.get("hidden"):
                     continue
             if "cpp" not in (block.get("flags") or []) or not block.get("cpp_templates"):
@@ -1161,8 +1187,12 @@ def load_blocks() -> list[dict[str, Any]]:
     # gr-audio's two blocks are rebuilt on Web Audio in blocks/src/browser_audio.cpp
     # because the component is not built at all). Their overlays are real all the
     # same, and without these ids validate() cannot tell one of them from a typo.
-    for component in ("gr-qtgui", "gr-audio"):
-        for path in sorted((GR / component / "grc").rglob("*.block.yml")):
+    # grc/blocks is GRC's own handful (Variable, Note, Function Probe), which
+    # belong to no component at all.
+    for component, directory in (("gr-qtgui", GR / "gr-qtgui" / "grc"),
+                                 ("gr-audio", GR / "gr-audio" / "grc"),
+                                 ("gr-grc", GR / "grc" / "blocks")):
+        for path in sorted(directory.rglob("*.block.yml")):
             try:
                 block = yaml.safe_load(path.read_text())
             except Exception:
@@ -1242,6 +1272,25 @@ def load_runtime_module_blocks() -> dict[str, str]:
                 f"runner/modules.json runtime_modules")
         found[str(block["id"])] = str(module)
     return found
+
+
+def runtime_live_params(block_id: str) -> list[str]:
+    """The setters a runtime module's factory installs. It is hand-written like
+    registry.cpp's, but lives with the block's implementation in blocks/src/."""
+    head = re.compile(rf"\bBuiltBlock\s+make_{re.escape(block_id)}\s*\([^)]*\)\s*\{{")
+    for path in sorted((WORLD / "blocks" / "src").glob("*.cpp")):
+        source = path.read_text()
+        if match := head.search(source):
+            return sorted(setter_params(brace_block(source, match.end() - 1)))
+    raise SystemExit(f"no blocks/src/*.cpp defines make_{block_id}()")
+
+
+def js_live_params(block_id: str) -> list[str]:
+    """A repo JS block's numeric parameters, every one of which the generic JS
+    factory gives a setter at run time (numericParams in js_runtime.js)."""
+    block = yaml.safe_load((JS_GRC_DIR / f"{block_id}.block.yml").read_text())
+    return sorted(str(param["id"]) for param in block.get("parameters") or []
+                  if str(param.get("dtype")) in {"int", "real", "float"})
 
 
 def write_runtime_registrar(output_dir: Path, module: str, block_ids: list[str]) -> None:
@@ -1577,6 +1626,9 @@ def generate(output_dir: Path, manifest: Path) -> None:
     # of the yaml it came from: a `callbacks:` entry this generator could not
     # render is not a parameter the running flowgraph can change.
     live_params: dict[str, list[str]] = dict(read_custom_live_params())
+    probe_functions = {block_id: functions
+                       for block_id, body in CUSTOM_FACTORY_TABLE.items()
+                       if (functions := getter_functions(body))}
 
     for block in load_blocks():
         module = block["__module"]
@@ -1590,6 +1642,8 @@ def generate(output_dir: Path, manifest: Path) -> None:
         live = setter_params(factory)
         if live:
             live_params[str(block["id"])] = sorted(live)
+        if functions := getter_functions(factory):
+            probe_functions[str(block["id"])] = functions
         supported.append(str(block["id"]))
         counts[module] += 1
         if module in DEFERRED_MODULES:
@@ -1626,6 +1680,8 @@ def generate(output_dir: Path, manifest: Path) -> None:
         for bid in ids:
             block_module[bid] = module
             counts[module] += 1
+            if live := runtime_live_params(bid):
+                live_params[bid] = live
         supported.extend(ids)
 
     write_module_map(output_dir, block_module)
@@ -1637,6 +1693,9 @@ def generate(output_dir: Path, manifest: Path) -> None:
     js_blocks = load_js_blocks()
     write_js_registrar(output_dir, js_blocks)
     supported.extend(js_blocks)
+    for bid in js_blocks:
+        if live := js_live_params(bid):
+            live_params[bid] = live
 
     manifest_content = json.dumps({
         "supported": sorted(set(supported)),
@@ -1654,6 +1713,9 @@ def generate(output_dir: Path, manifest: Path) -> None:
         # editor underlines these in the Properties dialog, as native GRC does.
         "live_params": {block_id: live_params[block_id]
                         for block_id in sorted(live_params)},
+        # Methods a Function Probe can poll on each block, i.e. the ones its
+        # factory installed a numeric getter for.
+        "probe_functions": dict(sorted(probe_functions.items())),
         # blocks/js/<id>.js, fetched at run time rather than linked in.
         "js_blocks": js_blocks,
     }, indent=2) + "\n"

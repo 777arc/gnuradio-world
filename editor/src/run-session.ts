@@ -2,6 +2,7 @@ import { AUDIO_SOURCE_ID, prepareAudioCapture } from './audio';
 import { activeGrWireBlocks, prepareGrWire } from './grwire';
 import type { GrcDoc } from './grc';
 import type { GraphSnapshot, Inst, ValidationIssue } from './graph-model';
+import type { FlowgraphWarning } from './validation';
 import type { EditorGraphState } from './editor-state';
 import type { TrainingSession } from './training';
 import type { UsbPreparationProblem, UsbRadio } from './usb-radio';
@@ -52,6 +53,7 @@ export interface RunSessionDeps {
   trainingSession(): TrainingSession | null;
   log(message: string): void;
   validateGraph(): ValidationIssue[];
+  graphWarnings(): FlowgraphWarning[];
   select(uid: string | null): void;
   askToRunUnpacedFlowgraph(): Promise<boolean>;
   /** The dialog's own predicate, for a caller that cannot show the dialog. */
@@ -213,6 +215,12 @@ async function prepareFlowgraph(deps: RunSessionDeps, session: RunSessionState,
     }
     select(first.uid);
     return null;
+  }
+  // A slider that moves and changes nothing looks exactly like a working one, so
+  // it is said on every run rather than only in the block's own dialog.
+  for (const warning of deps.graphWarnings()) {
+    const block = state.insts.find(inst => inst.uid === warning.uid);
+    log(`warning: ${block?.name || block?.id || warning.uid}: ${warning.message}`);
   }
   // Both singletons are placed automatically, so neither counts as something
   // the reader put on the canvas to run.

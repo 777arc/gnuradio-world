@@ -18,6 +18,9 @@
 #include <gnuradio/analog/pll_carriertracking_cc.h>
 #include <gnuradio/analog/pll_freqdet_cf.h>
 #include <gnuradio/analog/pll_refout_cc.h>
+#include <gnuradio/analog/probe_avg_mag_sqrd_c.h>
+#include <gnuradio/analog/probe_avg_mag_sqrd_cf.h>
+#include <gnuradio/analog/probe_avg_mag_sqrd_f.h>
 #include <gnuradio/analog/pwr_squelch_cc.h>
 #include <gnuradio/analog/pwr_squelch_ff.h>
 #include <gnuradio/analog/quadrature_demod_cf.h>
@@ -1179,30 +1182,35 @@ void register_generated_blocks(std::map<std::string, Factory>& registry)
         if (wasm_registry::text(p, "type", "complex") == "complex") {
             auto block = blocks::probe_rate::make(sizeof(gr_complex)*wasm_registry::number<int>(p, "vlen", 1), wasm_registry::number<double>(p, "mintime", 500.0), wasm_registry::number<double>(p, "alpha", 0.15), wasm_registry::text(p, "name", ""));
             BuiltBlock built{ block };
+            wasm_registry::add_numeric_getter(built, "rate", [block] { return block->rate(); });
             built.numeric_setters["alpha"] = [block](double value) { block->set_alpha(static_cast<double>(value)); };
             return built;
         }
         else if (wasm_registry::text(p, "type", "complex") == "float") {
             auto block = blocks::probe_rate::make(sizeof(float)*wasm_registry::number<int>(p, "vlen", 1), wasm_registry::number<double>(p, "mintime", 500.0), wasm_registry::number<double>(p, "alpha", 0.15), wasm_registry::text(p, "name", ""));
             BuiltBlock built{ block };
+            wasm_registry::add_numeric_getter(built, "rate", [block] { return block->rate(); });
             built.numeric_setters["alpha"] = [block](double value) { block->set_alpha(static_cast<double>(value)); };
             return built;
         }
         else if (wasm_registry::text(p, "type", "complex") == "int") {
             auto block = blocks::probe_rate::make(sizeof(int)*wasm_registry::number<int>(p, "vlen", 1), wasm_registry::number<double>(p, "mintime", 500.0), wasm_registry::number<double>(p, "alpha", 0.15), wasm_registry::text(p, "name", ""));
             BuiltBlock built{ block };
+            wasm_registry::add_numeric_getter(built, "rate", [block] { return block->rate(); });
             built.numeric_setters["alpha"] = [block](double value) { block->set_alpha(static_cast<double>(value)); };
             return built;
         }
         else if (wasm_registry::text(p, "type", "complex") == "short") {
             auto block = blocks::probe_rate::make(sizeof(short)*wasm_registry::number<int>(p, "vlen", 1), wasm_registry::number<double>(p, "mintime", 500.0), wasm_registry::number<double>(p, "alpha", 0.15), wasm_registry::text(p, "name", ""));
             BuiltBlock built{ block };
+            wasm_registry::add_numeric_getter(built, "rate", [block] { return block->rate(); });
             built.numeric_setters["alpha"] = [block](double value) { block->set_alpha(static_cast<double>(value)); };
             return built;
         }
         else if (wasm_registry::text(p, "type", "complex") == "byte") {
             auto block = blocks::probe_rate::make(sizeof(char)*wasm_registry::number<int>(p, "vlen", 1), wasm_registry::number<double>(p, "mintime", 500.0), wasm_registry::number<double>(p, "alpha", 0.15), wasm_registry::text(p, "name", ""));
             BuiltBlock built{ block };
+            wasm_registry::add_numeric_getter(built, "rate", [block] { return block->rate(); });
             built.numeric_setters["alpha"] = [block](double value) { block->set_alpha(static_cast<double>(value)); };
             return built;
         }
@@ -1234,23 +1242,33 @@ void register_generated_blocks(std::map<std::string, Factory>& registry)
     registry.emplace("blocks_probe_signal_x", [](const nlohmann::json& p) -> BuiltBlock {
         if (wasm_registry::text(p, "type", "complex") == "complex") {
             auto block = blocks::probe_signal_c::make();
-            return { block, nullptr };
+            BuiltBlock built{ block };
+            wasm_registry::add_numeric_getter(built, "level", [block] { return block->level(); });
+            return built;
         }
         else if (wasm_registry::text(p, "type", "complex") == "float") {
             auto block = blocks::probe_signal_f::make();
-            return { block, nullptr };
+            BuiltBlock built{ block };
+            wasm_registry::add_numeric_getter(built, "level", [block] { return block->level(); });
+            return built;
         }
         else if (wasm_registry::text(p, "type", "complex") == "int") {
             auto block = blocks::probe_signal_i::make();
-            return { block, nullptr };
+            BuiltBlock built{ block };
+            wasm_registry::add_numeric_getter(built, "level", [block] { return block->level(); });
+            return built;
         }
         else if (wasm_registry::text(p, "type", "complex") == "short") {
             auto block = blocks::probe_signal_s::make();
-            return { block, nullptr };
+            BuiltBlock built{ block };
+            wasm_registry::add_numeric_getter(built, "level", [block] { return block->level(); });
+            return built;
         }
         else if (wasm_registry::text(p, "type", "complex") == "byte") {
             auto block = blocks::probe_signal_b::make();
-            return { block, nullptr };
+            BuiltBlock built{ block };
+            wasm_registry::add_numeric_getter(built, "level", [block] { return block->level(); });
+            return built;
         }
         throw std::runtime_error("unsupported type selection for blocks_probe_signal_x");
     });
@@ -2349,6 +2367,33 @@ void register_generated_blocks(std::map<std::string, Factory>& registry)
         built.numeric_setters["max_freq"] = [block](double value) { block->set_max_freq(static_cast<double>(value)); };
         built.numeric_setters["min_freq"] = [block](double value) { block->set_min_freq(static_cast<double>(value)); };
         return built;
+    });
+    registry.emplace("analog_probe_avg_mag_sqrd_x", [](const nlohmann::json& p) -> BuiltBlock {
+        if (wasm_registry::text(p, "type", "c") == "c") {
+            auto block = analog::probe_avg_mag_sqrd_c::make(wasm_registry::number<double>(p, "threshold", 0.0), wasm_registry::number<double>(p, "alpha", 1.0));
+            BuiltBlock built{ block };
+            wasm_registry::add_numeric_getter(built, "level", [block] { return block->level(); });
+            built.numeric_setters["alpha"] = [block](double value) { block->set_alpha(static_cast<double>(value)); };
+            built.numeric_setters["threshold"] = [block](double value) { block->set_threshold(static_cast<double>(value)); };
+            return built;
+        }
+        else if (wasm_registry::text(p, "type", "c") == "f") {
+            auto block = analog::probe_avg_mag_sqrd_f::make(wasm_registry::number<double>(p, "threshold", 0.0), wasm_registry::number<double>(p, "alpha", 1.0));
+            BuiltBlock built{ block };
+            wasm_registry::add_numeric_getter(built, "level", [block] { return block->level(); });
+            built.numeric_setters["alpha"] = [block](double value) { block->set_alpha(static_cast<double>(value)); };
+            built.numeric_setters["threshold"] = [block](double value) { block->set_threshold(static_cast<double>(value)); };
+            return built;
+        }
+        else if (wasm_registry::text(p, "type", "c") == "cf") {
+            auto block = analog::probe_avg_mag_sqrd_cf::make(wasm_registry::number<double>(p, "threshold", 0.0), wasm_registry::number<double>(p, "alpha", 1.0));
+            BuiltBlock built{ block };
+            wasm_registry::add_numeric_getter(built, "level", [block] { return block->level(); });
+            built.numeric_setters["alpha"] = [block](double value) { block->set_alpha(static_cast<double>(value)); };
+            built.numeric_setters["threshold"] = [block](double value) { block->set_threshold(static_cast<double>(value)); };
+            return built;
+        }
+        throw std::runtime_error("unsupported type selection for analog_probe_avg_mag_sqrd_x");
     });
     registry.emplace("analog_pwr_squelch_xx", [](const nlohmann::json& p) -> BuiltBlock {
         if (wasm_registry::text(p, "type", "complex") == "complex") {

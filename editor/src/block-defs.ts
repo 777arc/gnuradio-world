@@ -69,6 +69,9 @@ export interface RunnableDef {
   // from blocks.json rather than inferred from the hand-written stream-port
   // counts, which intentionally omit some optional message ports.
   nativeOutputBuffers?: boolean;
+  // Methods a Function Probe can poll: the ones the block's factory installed a
+  // numeric getter for, by way of blocks.json, as `live` is for its setters.
+  probeFunctions?: string[];
   dtype?: string; inTypes?: string[]; outTypes?: string[];
   inDomains?: string[]; outDomains?: string[]; inIds?: string[]; outIds?: string[];
   inLabels?: string[]; outLabels?: string[];

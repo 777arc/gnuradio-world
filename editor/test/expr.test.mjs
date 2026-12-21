@@ -3,6 +3,8 @@ import { build } from 'esbuild';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { readFile } from 'node:fs/promises';
+import { bundleModule } from './bundle-module.mjs';
 
 // expr.ts is TypeScript; bundle it to an importable mjs (same as grc.test.mjs).
 const out = join(tmpdir(), `expr-test-${process.pid}.mjs`);
@@ -268,6 +270,51 @@ ser('numpy.arange(0, 3, 1)', '[0, 1, 2]');
   const s = serializeForRunner(r.value);
   assert.ok(/^\[-?\d/.test(s) && s.endsWith(']'), 'firdes taps serialize to a list literal');
   passed++;
+}
+
+// Python's own answers where JavaScript's differ. The live-expression table below
+// holds the rest; these are the ones a fixed parameter meets.
+ok('round(2.5)', '2');
+ok('round(1.005, 2)', '1');
+ok('1 // 0.1', '9');
+for (const src of ['1/0', '1//0', '1%0', '0**-1'])
+  assert.equal(evaluate(src).ok, false, `${src} raises, as it does in Python`), passed++;
+
+// Expressions over live variables. The runner recalculates them from what
+// live-expr.ts compiles, so one table is run through both halves: this one, and
+// runner/src/live_expr.hpp by way of runner/test/grc_test.cpp.
+{
+  const { compileLive } = await bundleModule('../src/live-expr.ts');
+  const table = JSON.parse(await readFile(
+    new URL('../../runner/test/live_expr_cases.json', import.meta.url), 'utf8'));
+  const compile = (source, live, variables = {}) => compileLive(source, {
+    scope: table.fixed, live: new Set(live), variables: new Map(Object.entries(variables)),
+  });
+  for (const { source, live, program, value } of table.cases) {
+    const compiled = compile(source, Object.keys(live));
+    assert.equal(compiled.program, `__live__ ${program}`, `compiling ${source}`);
+    assert.deepEqual(compiled.names.sort(), Object.keys(live).sort());
+    const result = evaluate(source, { ...table.fixed, ...live });
+    if (value === null) assert.equal(result.ok, false, `${source} raises`);
+    else assert.ok(Math.abs(result.value - value) < 1e-9, `${source} = ${result.value}, not ${value}`);
+    passed++;
+  }
+  // A plain variable computed from a control stands for its own expression.
+  assert.equal(compile('int(half) + 1', ['freq'], { half: 'freq/2' }).program,
+    '__live__ $freq 2 / int 1 +');
+  assert.equal(compile('a', ['freq'], { a: 'b', b: 'a' }).kind, 'fixed', 'a cycle terminates');
+  assert.equal(compile('samp_rate/2', ['freq']).kind, 'fixed');
+  assert.equal(compile('freq + nope', ['freq']).kind, 'fixed',
+    'an undefined name is an ordinary error, not an unsupported live expression');
+  for (const [source, what] of [
+    ['firdes.low_pass(1, samp_rate, freq, 1000)', 'firdes.low_pass()'],
+    ['[freq]', 'a list'], ['freq << 2', 'the << operator'],
+  ]) {
+    const compiled = compile(source, ['freq']);
+    assert.equal(compiled.kind, 'unsupported', source);
+    assert.equal(compiled.what, what);
+  }
+  passed += 7;
 }
 
 console.log(`expr.test: ${passed} assertions passed`);

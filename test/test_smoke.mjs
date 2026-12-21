@@ -179,6 +179,14 @@ const CASES = [
     grc: 'test/fixtures/deterministic_chain.grc',
     deterministic: true, exactWorkers: 4, expectedDspThreads: 1, expectedPool: 8,
     expectedItems: 4096000 },
+  // Function Probe: the runner polls a Probe Signal reading a constant 5 and
+  // drives three multipliers with it, each starting from the probe's default of
+  // 0. `undefined` divides by zero once the 5 arrives, so it has to keep the
+  // -0.2 it started with. The `__live__` programs are what the editor compiles
+  // `int(probed)*2+3` and `1/(probed-5)` to; see docs/blocks.md.
+  { name: 'Function Probe and expressions over a live variable',
+    grc: 'test/fixtures/wasm_function_probe.grc',
+    expectValues: { source_probe: 5, probe_bare: 25, probe_expression: 65, probe_undefined: -1 } },
   // The QT GUI controls. Their widgets need a click to say anything, which this
   // harness has no way to deliver, so what the logs prove is the half that runs
   // without one: a Message Strobe drives the Digital Number Control's `valuein`
@@ -472,9 +480,16 @@ async function runCase(test) {
     : blocks.filter(b => b.items !== test.expectedItems)
             .map(b => `${b.name}=${b.items}`);
 
+  // What a Probe Signal ended up reading, for a case about a value rather than
+  // about samples moving at all.
+  const wrongValues = Object.entries(test.expectValues || {})
+    .map(([name, expected]) => ({ name, expected, got: blocks.find(b => b.name === name)?.value }))
+    .filter(({ expected, got }) => !(Math.abs(got - expected) < 1e-5))
+    .map(({ name, expected, got }) => `${name}=${got}, expected ${expected}`);
+
   const ok = started && blocks.length > 0 && idle.length === 0 && monitorOk && audioRingOk &&
     missingLogs.length === 0 && rejectedLogs.length === 0 && !repeatMismatch &&
-    wrongItems.length === 0;
+    wrongItems.length === 0 && wrongValues.length === 0;
   await page.close();
 
   const lines = [];
@@ -497,6 +512,7 @@ async function runCase(test) {
       `expected ${test.expectedAudioRingFrames} frames`);
   if (wrongItems.length)
     lines.push(`   expected every block at ${test.expectedItems} items: ${wrongItems.join(' ')}`);
+  if (wrongValues.length) lines.push(`   wrong value: ${wrongValues.join('; ')}`);
   if (repeatMismatch) lines.push(`   two runs disagreed: ${repeatMismatch}`);
   else if (test.deterministic) lines.push('   two runs produced identical item counts');
   if (!ok && logs.length) lines.push('   logs: ' + logs.slice(-4).join('\n         '));

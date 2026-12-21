@@ -1,0 +1,453 @@
+options:
+    parameters:
+        author: ''
+        comment: ''
+        copyright: ''
+        description: 'A noise radar whose target moves on its own: a Function Probe reads a slow sine wave out of a Probe Signal block, and the Delay block follows it while the flowgraph runs.'
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: Moving_Target_with_a_Function_Probe
+        title: Moving Target with a Function Probe
+    states:
+        coordinate: [10, 10]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: N
+    id: variable
+    parameters:
+        comment: 'FFT size: one correlation per N samples'
+        value: '4096'
+    states:
+        coordinate: [760, 10]
+        rotation: 0
+        state: enabled
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: '32000'
+    states:
+        coordinate: [590, 10]
+        rotation: 0
+        state: enabled
+-   name: target_delay
+    id: variable_function_probe
+    parameters:
+        block_id: s1
+        comment: "Calls s1.level() ten times a second.\nBlocks use the result as target_delay."
+        function_args: ''
+        function_name: level
+        poll_rate: '10'
+        value: '500'
+    states:
+        coordinate: [930, 10]
+        rotation: 0
+        state: enabled
+-   name: correlate
+    id: blocks_multiply_conjugate_cc
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        vlen: N
+    states:
+        coordinate: [90, 630]
+        rotation: 0
+        state: enabled
+-   name: delay_readout
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'False'
+        avg: '1'
+        color1: ("black", "black")
+        color10: ''
+        color2: ''
+        color3: ''
+        color4: ''
+        color5: ''
+        color6: ''
+        color7: ''
+        color8: ''
+        color9: ''
+        comment: ''
+        factor1: '1'
+        factor10: ''
+        factor2: ''
+        factor3: ''
+        factor4: ''
+        factor5: ''
+        factor6: ''
+        factor7: ''
+        factor8: ''
+        factor9: ''
+        graph_type: qtgui.NUM_GRAPH_HORIZ
+        gui_hint: ''
+        label1: Delay
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '1000'
+        min: '0'
+        name: Target delay
+        nconnections: '1'
+        type: float
+        unit1: samples
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [690, 930]
+        rotation: 0
+        state: enabled
+-   name: echo_fft
+    id: fft_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        fft_size: N
+        forward: 'True'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        nthreads: '1'
+        shift: 'True'
+        type: complex
+        window: window.blackmanharris(N)
+    states:
+        coordinate: [1210, 390]
+        rotation: 0
+        state: enabled
+-   name: echo_vector
+    id: blocks_stream_to_vector
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_items: N
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [920, 380]
+        rotation: 0
+        state: enabled
+-   name: lag_stream
+    id: blocks_vector_to_stream
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_items: N
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [790, 640]
+        rotation: 0
+        state: enabled
+-   name: magnitude
+    id: blocks_complex_to_mag
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        vlen: '1'
+    states:
+        coordinate: [1080, 640]
+        rotation: 0
+        state: enabled
+-   name: noise
+    id: analog_noise_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: '1'
+        comment: The radar waveform
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        noise_type: analog.GR_GAUSSIAN
+        seed: '0'
+        type: complex
+    states:
+        coordinate: [10, 250]
+        rotation: 0
+        state: enabled
+-   name: noise_throttle
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [310, 240]
+        rotation: 0
+        state: enabled
+-   name: range_plot
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: blue
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: Correlation
+        label10: Signal 10
+        label2: Signal 2
+        label3: Signal 3
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Target range (peak position = delay)
+        nconnections: '1'
+        size: N
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '1'
+        ymin: '-1'
+        yunit: ''
+    states:
+        coordinate: [1360, 620]
+        rotation: 0
+        state: enabled
+-   name: reference_fft
+    id: fft_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        fft_size: N
+        forward: 'True'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        nthreads: '1'
+        shift: 'True'
+        type: complex
+        window: window.blackmanharris(N)
+    states:
+        coordinate: [1210, 230]
+        rotation: 0
+        state: enabled
+-   name: reference_vector
+    id: blocks_stream_to_vector
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_items: N
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [920, 250]
+        rotation: 0
+        state: enabled
+-   name: s1
+    id: blocks_probe_signal_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: Holds the latest sample
+        type: float
+    states:
+        coordinate: [690, 830]
+        rotation: 0
+        state: enabled
+-   name: sine
+    id: analog_sig_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: '400'
+        comment: "The target's range over time:\n100 to 900 samples, once every 10 s"
+        freq: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        offset: '500'
+        phase: '0'
+        samp_rate: samp_rate
+        type: float
+        waveform: analog.GR_COS_WAVE
+    states:
+        coordinate: [10, 790]
+        rotation: 0
+        state: enabled
+-   name: sine_throttle
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [360, 810]
+        rotation: 0
+        state: enabled
+-   name: target
+    id: blocks_delay
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: The echo, moved by the sine wave
+        delay: int(target_delay)
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [640, 380]
+        rotation: 0
+        state: enabled
+-   name: to_lag
+    id: fft_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: "Back to the time domain:\npeak at the echo's delay"
+        fft_size: N
+        forward: 'True'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        nthreads: '1'
+        shift: 'False'
+        type: complex
+        window: window.rectangular(N)
+    states:
+        coordinate: [400, 610]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"delay_readout":[0,0,12,2],"range_plot":[0,2,12,8]}'
+        row_height: '60'
+    states:
+        coordinate: [300, 10]
+        rotation: 0
+        state: enabled
+connections:
+- [correlate, '0', to_lag, '0']
+- [echo_fft, '0', correlate, '1']
+- [echo_vector, '0', echo_fft, '0']
+- [lag_stream, '0', magnitude, '0']
+- [magnitude, '0', range_plot, '0']
+- [noise, '0', noise_throttle, '0']
+- [noise_throttle, '0', reference_vector, '0']
+- [noise_throttle, '0', target, '0']
+- [reference_fft, '0', correlate, '0']
+- [reference_vector, '0', reference_fft, '0']
+- [sine, '0', sine_throttle, '0']
+- [sine_throttle, '0', delay_readout, '0']
+- [sine_throttle, '0', s1, '0']
+- [target, '0', echo_vector, '0']
+- [to_lag, '0', lag_stream, '0']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0

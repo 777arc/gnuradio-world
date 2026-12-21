@@ -791,3 +791,52 @@ audio_source:
     remembers the answer for this site. Leave Input Device blank for the system
     default; a name here is matched against the browser's audio input devices,
     by device id or by any part of the device label.
+
+# Function Probe polls a method of another block and publishes the answer as a
+# live variable. Natively that is a Python thread calling whatever name was
+# typed; here the method has to be compiled into the probed block's factory, so
+# each block that can be polled lists its methods under `probes`. The poller is
+# in runner.cpp, and see "Function Probe" in docs/blocks.md.
+variable_function_probe:
+  # The one value a live variable can hold is a double.
+  parameter_dtypes:
+    value: real
+  documentation: |-
+    Periodically calls a function of another block and sets this variable to the
+    result, so a parameter that uses this variable follows the running flowgraph.
+
+    Block ID is the ID of the block to read, and Function Name is the function to
+    call on it. The blocks and functions available in the browser are:
+
+        Probe Signal: level (every type except complex)
+        Probe Avg Mag^2: level
+        Probe Rate: rate
+        MPSK SNR Estimator Probe: snr, signal, noise
+
+    To follow a stream, connect it to a Probe Signal, name that block here with
+    the function level, and use this block's ID in the parameter that should move.
+    Use int(...) where the parameter needs a whole number, as Delay does.
+
+    The signal is only read Poll Rate times a second (60 at most in the browser),
+    so anything in it faster than half that rate is not followed.
+
+blocks_probe_signal_x:
+  probes: [level]
+
+blocks_probe_rate:
+  probes: [rate]
+
+digital_probe_mpsk_snr_est_c:
+  probes: [snr, signal, noise]
+
+# An ordinary C++ block upstream only ever declared Python generation for.
+analog_probe_avg_mag_sqrd_x:
+  flags: [python, cpp]
+  cpp_templates:
+    includes: ['#include <gnuradio/analog/probe_avg_mag_sqrd_${type}.h>']
+    declarations: 'analog::probe_avg_mag_sqrd_${type}::sptr ${id};'
+    make: 'this->${id} = analog::probe_avg_mag_sqrd_${type}::make(${threshold}, ${alpha});'
+    callbacks:
+    - set_alpha(${alpha})
+    - set_threshold(${threshold})
+  probes: [level]
