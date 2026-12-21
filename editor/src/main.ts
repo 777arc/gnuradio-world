@@ -47,7 +47,11 @@ import { missingBlockDefinition, missingPortIndex, missingPorts } from './missin
 import {
   installAudioResumeRelay,
 } from './audio';
-import { EVALUATED_DTYPES, effectiveDtype, isVariableBlock, validateFlowgraph } from './validation';
+import {
+  EVALUATED_DTYPES, effectiveDtype, frozenLiveParameters, isVariableBlock, liveContext,
+  liveProgram, validateFlowgraph, type FlowgraphWarning,
+} from './validation';
+import type { LiveContext } from './live-expr';
 import {
   type UsbPreparationProblem,
   type UsbRadio,
@@ -821,6 +825,12 @@ function portType(inst: Inst, kind: 'in' | 'out', i: number): string {
   const d = defFor(inst);
   const meta = portMeta(inst, kind, i);
   if (meta.domain === 'message') return 'message';
+  // A port whose declared per-port dtype is the empty string is GRC's
+  // wildcard -- the virtual blocks' only port -- and adopts whatever stream
+  // type connects to it. Report '' so the connection validator skips the
+  // type check, the same answer it gives an unresolved ${...} template.
+  const declared = kind === 'in' ? d.inTypes : d.outTypes;
+  if (declared?.[i] === '') return '';
   if (meta.dtype) {
     // GRC's optional-IQ idiom: `${ 'complex' if iq else 'float' }`. expandPorts
     // only normalizes a bare `${ name }`, so this arrives as the raw template.
@@ -995,6 +1005,8 @@ function wrapValidationMessage(message: string, maxCharacters: number): string[]
   return lines;
 }
 
+const graphWarnings = (blocks: Inst[] = state.insts): FlowgraphWarning[] =>
+  frozenLiveParameters(blocks, defFor);
 function validateGraph(blocks: Inst[] = state.insts, connections: Conn[] = state.conns): ValidationIssue[] {
   const issues = validateFlowgraph(blocks, connections,
                                    { portCount, portMeta, portType, def: defFor });
@@ -1953,9 +1965,11 @@ function grcConnectionKey(c: GrcScalar[] | Record<string, GrcScalar>): string {
 // expressions for desktop byte-compatibility.
 //
 // The run scope excludes the live variable-control blocks (qtgui_range/chooser/
-// push_button): a parameter that references a control (`freq`, or `freq/2`) then
-// fails static evaluation and is left as raw text, so the runner still wires it
-// to the live block instead of freezing it at the control's initial value.
+// push_button, Function Probe): a parameter that references a control then fails
+// static evaluation rather than freezing at the control's initial value. Named on
+// its own (`freq`) it is left as raw text, which is what the runner wires to the
+// live block; inside an expression (`freq/2`) it is compiled, by ./live-expr,
+// into something the runner can recalculate.
 function buildRunScope(): Scope {
   return buildScope(state.insts.filter(i => i.id === 'variable'));
 }
@@ -1966,7 +1980,7 @@ function variableNames(): Set<string> {
 }
 // The Run path's parameter values: every expression parameter evaluated against
 // the flowgraph's variables, so the runner receives concrete numbers and taps.
-function resolveParamsForRun(inst: Inst, scope: Scope): Record<string, any> {
+function resolveParamsForRun(inst: Inst, scope: Scope, live?: LiveContext): Record<string, any> {
   const def = defFor(inst);
   const out: Record<string, any> = { ...inst.params };
   if (!def) return out;
@@ -1997,9 +2011,10 @@ function resolveParamsForRun(inst: Inst, scope: Scope): Record<string, any> {
     if (!s || Number.isFinite(Number(s))) continue; // empty or a plain number already
     const r = evalExpr(s, scope);
     // Only substitute a concrete (non-string) result; symbolic values (enum
-    // constants) and anything referencing a live control are left as raw text.
+    // constants) and a live control's own name are left as raw text.
     if (r.ok && typeof r.value !== 'string')
       out[p.id] = serializeForRunner(r.value, dtype === 'complex_vector' || dtype === 'complex_matrix');
+    else if (!r.ok && live) out[p.id] = liveProgram(inst, def, p, live) ?? raw;
   }
   return out;
 }
@@ -2017,8 +2032,9 @@ function withoutUnsetNoteColor(inst: Inst, params: Record<string, any>): Record<
 
 function buildGrcDoc(resolve = false): GrcDoc {
   const runScope = resolve ? buildRunScope() : {};
+  const live = resolve ? liveContext(state.insts) : undefined;
   const paramsOf = (i: Inst) => grcParams(withoutUnsetNoteColor(
-    i, resolve ? resolveParamsForRun(i, runScope) : i.params));
+    i, resolve ? resolveParamsForRun(i, runScope, live) : i.params));
   const byUid = (u: string) => state.insts.find(i => i.uid === u);
   // options: a top-level block (not in `blocks`), carrying flowgraph metadata.
   const opt = state.insts.find(i => i.id === OPTIONS_ID);
@@ -2632,6 +2648,7 @@ const propertiesDialogDeps: PropertiesDialogDeps = {
   sigmfOutputDirsByToken,
   log,
   validateGraph,
+  graphWarnings,
   remapConnectionsForPortChange,
   render,
   guiWidgets,
@@ -3871,6 +3888,7 @@ const runSessionDeps: RunSessionDeps = {
   trainingSession: () => trainingSession,
   log,
   validateGraph,
+  graphWarnings,
   select,
   askToRunUnpacedFlowgraph,
   // Whether the dialog above *would be shown*, which is the question an
@@ -4784,13 +4802,20 @@ function showTypesDialog() {
 function showErrorsDialog() {
   openDialog('Flowgraph Errors', body => {
     const issues = validateGraph();
-    if (!issues.length) { body.textContent = 'No errors — the flowgraph is valid.'; return; }
-    for (const issue of issues) {
-      const b = state.insts.find(i => i.uid === issue.uid);
-      const row = document.createElement('div'); row.className = 'err-row';
-      row.textContent = `${b?.name || b?.id || issue.uid}: ${issue.message}`;
-      body.appendChild(row);
+    const warnings = graphWarnings();
+    if (!issues.length && !warnings.length) {
+      body.textContent = 'No errors — the flowgraph is valid.'; return;
     }
+    const list = (items: readonly { uid: string; message: string }[], prefix = '') => {
+      for (const item of items) {
+        const b = state.insts.find(i => i.uid === item.uid);
+        const row = document.createElement('div'); row.className = 'err-row';
+        row.textContent = `${prefix}${b?.name || b?.id || item.uid}: ${item.message}`;
+        body.appendChild(row);
+      }
+    };
+    list(issues);
+    list(warnings, 'Warning: ');
   }, true);
 }
 const WELCOME_KEY = 'gnuradio_world_welcome_seen';
@@ -5335,7 +5360,10 @@ function aiToolDependencies(): AiReadDeps {
     entries: aiCatalogEntries,
     definition: value => typeof value === 'string' ? RUNNABLE[value] : defFor(value),
     ports: aiPorts,
-    validate: () => validateGraph(),
+    // Warnings go to Graham with the rest, marked as what they are: a model that
+    // wired a slider to a parameter that cannot move has no other way to know.
+    validate: () => [...validateGraph(),
+      ...graphWarnings().map(warning => ({ ...warning, blocking: false }))],
     addBlock: (id, requestedName) => {
       if (!RUNNABLE[id] || PALETTE_HIDDEN.has(id))
         throw new Error(`block "${id}" is not in the runnable index`);

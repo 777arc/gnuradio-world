@@ -1,14 +1,19 @@
-import type { ValidationIssue } from './graph-model';
-
-export function fieldIssue(issues: ValidationIssue[], uid: string, field: string): string {
+export function fieldIssue(
+  issues: readonly { uid: string; field: string; message: string }[], uid: string, field: string,
+): string {
   return issues.find(issue => issue.uid === uid && issue.field === field)?.message || '';
 }
 
-export function setFieldError(node: HTMLElement, errorNode: HTMLElement, message: string): void {
+/** An error wins over a warning; a warning leaves the field itself valid. */
+export function setFieldError(
+  node: HTMLElement, errorNode: HTMLElement, message: string, warning = '',
+): void {
+  const shown = message || warning;
   node.classList.toggle('field-invalid', !!message);
   node.setAttribute('aria-invalid', String(!!message));
-  if (message) node.setAttribute('title', message);
+  if (shown) node.setAttribute('title', shown);
   else node.removeAttribute('title');
-  errorNode.textContent = message;
-  errorNode.hidden = !message;
+  errorNode.classList.toggle('field-warning', !message && !!warning);
+  errorNode.textContent = shown;
+  errorNode.hidden = !shown;
 }

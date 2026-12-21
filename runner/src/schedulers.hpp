@@ -96,7 +96,10 @@ inline bool blocks_in_work(const std::string& block_id) {
 // flowgraph -- so the runner warns about both when a deterministic scheduler is
 // chosen.
 inline bool wall_clock_block(const std::string& block_id) {
-    return block_id.find("throttle") != std::string::npos;
+    // A Function Probe polls on a timer, so *when* in the stream a value is read
+    // differs from run to run.
+    return block_id.find("throttle") != std::string::npos ||
+           block_id == "variable_function_probe";
 }
 
 namespace detail {

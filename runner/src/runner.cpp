@@ -6,6 +6,7 @@
 #include "registry.hpp"
 #include "grc_yaml.hpp"
 #include "grc_lower.hpp"
+#include "live_expr.hpp"
 #include "gui_layout.hpp"
 #include "js_block.hpp"
 #include "plot_data.hpp"
@@ -223,7 +224,7 @@ struct VariableControl {
     BuiltBlock built;
 };
 
-// Variable controls (Range/Chooser/Button) are built once up front so their
+// Variable controls (Range/Chooser/Button, Function Probe) are built once up front so their
 // value is resolvable regardless of graph order. (Definition in grc_lower.hpp.)
 using grc_lower::is_variable_control;
 
@@ -322,6 +323,18 @@ static nlohmann::json resolve_variables(
         auto variable = variables.find(expression);
         if (variable != variables.end())
             item.value() = variable->second.value;
+        if (!live_expr::is_program(expression))
+            continue;
+        std::map<std::string, double> starting;
+        for (const auto& [name, control] : variables)
+            starting[name] = control.value;
+        const auto value = live_expr::Program(expression).evaluate(starting);
+        if (!value)
+            throw std::runtime_error(
+                "parameter '" + item.key() + "' has no value to start with: its "
+                "expression divides by zero, or is otherwise undefined, at the "
+                "starting value of the controls it uses");
+        item.value() = *value;
     }
     return resolved;
 }
@@ -341,6 +354,8 @@ struct StatBlock {
     double item_rate = 0.0;
 };
 static std::vector<StatBlock> g_stats;
+// One polling timer per Function Probe; see build_function_probe().
+static std::vector<std::unique_ptr<QTimer>> g_function_probes;
 static int g_scheduler_workers = 0;
 // Blocks whose hardware has not finished coming up. A USRP opens its device
 // lazily on the first work() call -- the only place it safely can, see
@@ -693,6 +708,7 @@ extern "C" EMSCRIPTEN_KEEPALIVE void gr_read_plot_data(const char* only,
 extern "C" EMSCRIPTEN_KEEPALIVE void gr_shutdown_flowgraph() {
     if (!g_sched)
         return;
+    g_function_probes.clear();
     try {
         g_sched->stop();
     } catch (...) {
@@ -925,6 +941,8 @@ static void start_prepared_flowgraph(unsigned int generation) {
     // 100000000 is top_block::start()'s own default for max_noutput_items.
     g_sched = g_plugin->make(g_ffg, 100000000, /*catch_exceptions=*/true);
     g_run_start = std::chrono::steady_clock::now();
+    for (const auto& probe : g_function_probes)
+        probe->start();
     // Where the detached top_block::run() used to be. run() is start() + wait();
     // the wait half still needs a thread of its own, so a graph that finishes by
     // itself is reaped without the main thread ever blocking. This thread is the
@@ -1022,12 +1040,103 @@ static double declared_item_rate(const nlohmann::json& params) {
     return vlen > 0.0 ? rate / vlen : rate;
 }
 
+// A setter as a live variable may call it. A slider is bounded by its own range,
+// but an expression or a probed stream is not, and an exception out of a setter
+// would unwind through Qt's event loop and take the whole runtime with it. So a
+// value the block cannot use leaves the parameter where it was, and says so once
+// rather than at the poll rate.
+static std::function<void(double)> guarded_setter(std::function<void(double)> setter,
+                                                  const std::string& block,
+                                                  const std::string& param) {
+    auto reported = std::make_shared<bool>(false);
+    return [setter = std::move(setter), reported, block, param](double value) {
+        std::string problem;
+        if (!std::isfinite(value)) {
+            problem = "not a finite number";
+        } else {
+            try {
+                setter(value);
+                return;
+            } catch (const std::exception& e) {
+                problem = std::to_string(value) + ": " + e.what();
+            }
+        }
+        if (*reported)
+            return;
+        *reported = true;
+        post_info_to_editor("warning: " + block + ": " + param +
+                            " kept its last value, because the new one was not usable (" +
+                            problem + ")");
+    };
+}
+
+// ---- Function Probe ---------------------------------------------------------
+// Natively a Python thread per probe, calling a method of the generated block
+// object. Here a timer on the browser main thread, which is where a Range's
+// setters already run -- so a setter sees one caller, whichever kind of variable
+// moved it. Built in run_now(), started with the scheduler.
+
+// Every poll runs on the main thread and may take a block's setlock, so the rate
+// is a cost the page pays. Nothing on screen can show more than this anyway.
+static constexpr double kMaxProbeRateHz = 60.0;
+
+static void build_function_probe(
+    const std::string& name,
+    const nlohmann::json& params,
+    std::function<void(double)> publish,
+    double initial,
+    const std::map<std::string, std::map<std::string, std::function<double()>>>& getters) {
+    const auto text = [&params](const char* key) {
+        auto item = params.find(key);
+        return item != params.end() && item->is_string() ? item->get<std::string>()
+                                                         : std::string();
+    };
+    const std::string target = text("block_id");
+    const std::string function = text("function_name");
+    const std::string where =
+        "block '" + name + "' (variable_function_probe): ";
+    auto block = getters.find(target);
+    if (block == getters.end())
+        throw std::runtime_error(where + "no block with the ID '" + target + "'");
+    auto getter = block->second.find(function);
+    if (getter == block->second.end())
+        throw std::runtime_error(where + "'" + target +
+                                 "' has no function '" + function +
+                                 "' that returns a number");
+    double rate = numeric_param(params, "poll_rate");
+    if (rate <= 0.0)
+        throw std::runtime_error(where + "poll_rate must be greater than zero");
+    if (rate > kMaxProbeRateHz) {
+        post_info_to_editor("note: " + name + " polls " +
+                            std::to_string(static_cast<int>(kMaxProbeRateHz)) +
+                            " times a second, the most the browser allows");
+        rate = kMaxProbeRateHz;
+    }
+    auto timer = std::make_unique<QTimer>();
+    timer->setInterval(static_cast<int>(
+        std::min(1000.0 / rate, static_cast<double>(std::numeric_limits<int>::max()))));
+    auto last = std::make_shared<double>(initial);
+    QObject::connect(timer.get(), &QTimer::timeout,
+                     [read = getter->second, publish = std::move(publish), last] {
+        const double value = read();
+        // An unchanged value is not republished, unlike a set_<var>() natively:
+        // some setters redesign a filter whether or not anything moved.
+        if (value == *last || !std::isfinite(value))
+            return;
+        *last = value;
+        publish(value);
+    });
+    g_function_probes.push_back(std::move(timer));
+}
+
 static int usrp_device_count(const nlohmann::json& j);
 
 static void run_now(const std::string& json_source) {
     try {
         auto j = nlohmann::json::parse(json_source);
         g_runtime_failed = false;
+        // The probes hold the old blocks, and would go on polling them.
+        g_function_probes.clear();
         // Tear the previous run down in scheduler -> flat graph -> top block
         // order. Unlike gr_shutdown_flowgraph() this one *does* join: it is
         // re-running the graph, so the old blocks have to be finished with their
@@ -1147,6 +1256,20 @@ static void run_now(const std::string& json_source) {
             variables.emplace(name, VariableControl{ built.variable_value, std::move(built) });
         }
 
+        // What each live variable holds now, for the expressions over them.
+        // Subscribed here, ahead of any parameter, so an expression reading two
+        // variables never sees the one that just moved at its old value.
+        auto live_values = std::make_shared<std::map<std::string, double>>();
+        for (const auto& [name, control] : variables) {
+            (*live_values)[name] = control.value;
+            if (control.built.subscribe)
+                control.built.subscribe([live_values, name = name](double value) {
+                    (*live_values)[name] = value;
+                });
+        }
+        // Every block's pollable methods, for the Function Probes below.
+        std::map<std::string, std::map<std::string, std::function<double()>>> getters;
+
         // Typed GRC variables such as constellation objects are not scheduler
         // blocks, but downstream hierarchy factories need their C++ objects.
         // Construct all of them first so references work regardless of file order.
@@ -1173,7 +1296,12 @@ static void run_now(const std::string& json_source) {
                 throw std::runtime_error("unknown block id: " + id);
             nlohmann::json source_params =
                 blk.value("params", nlohmann::json::object());
-            nlohmann::json params = resolve_variables(source_params, variables);
+            nlohmann::json params;
+            try {
+                params = resolve_variables(source_params, variables);
+            } catch (const std::exception& e) {
+                throw std::runtime_error("block '" + name + "' (" + id + "): " + e.what());
+            }
             params["__name"] = name;
             BuiltBlock bb;
             if (is_variable_control(id)) {
@@ -1190,6 +1318,7 @@ static void run_now(const std::string& json_source) {
                                              "): " + e.what());
                 }
             }
+            getters[name] = bb.numeric_getters;
             apply_output_buffer_limits(bb.block, params);
             if (bb.block)
                 byname[name] = bb.block;
@@ -1209,6 +1338,27 @@ static void run_now(const std::string& json_source) {
                     continue;
                 const std::string variable_name =
                     source_param.value().get<std::string>();
+                // Or an expression over several, which the editor compiled: rerun
+                // it whenever any of them moves. Only ever written for a
+                // parameter that has a setter (see compileLive() in the editor).
+                if (live_expr::is_program(variable_name)) {
+                    auto setter = bb.numeric_setters.find(source_param.key());
+                    if (setter == bb.numeric_setters.end())
+                        continue;
+                    auto program = std::make_shared<live_expr::Program>(variable_name);
+                    auto apply = guarded_setter(setter->second, name, source_param.key());
+                    for (const std::string& used : program->names()) {
+                        auto control = variables.find(used);
+                        if (control == variables.end() || !control->second.built.subscribe)
+                            continue;
+                        control->second.built.subscribe([program, live_values, apply](double) {
+                            apply(program->evaluate(*live_values).value_or(std::nan("")));
+                        });
+                    }
+                    if (is_variable_control(id) && params[source_param.key()].is_number())
+                        apply(params[source_param.key()].get<double>());
+                    continue;
+                }
                 auto variable = variables.find(variable_name);
                 if (variable == variables.end())
                     continue;
@@ -1226,7 +1376,8 @@ static void run_now(const std::string& json_source) {
                 // A control that publishes nothing (Msg Push Button, whose value
                 // is only ever the message's) has no subscriber list to join.
                 if (variable->second.built.subscribe)
-                    variable->second.built.subscribe(setter->second);
+                    variable->second.built.subscribe(
+                        guarded_setter(setter->second, name, source_param.key()));
                 // The controls are built before this loop, from *unresolved*
                 // parameters, because that is the only order in which each one's
                 // value is available to the others. So one referencing another
@@ -1246,6 +1397,16 @@ static void run_now(const std::string& json_source) {
                 entry.item_rate = declared_item_rate(params);
                 g_stats.push_back(std::move(entry));
             }
+        }
+
+        // Every block exists now, so a probe can find the one it names.
+        for (const auto& blk : j.at("blocks")) {
+            if (blk.at("id").get<std::string>() != "variable_function_probe")
+                continue;
+            const std::string name = blk.at("name").get<std::string>();
+            const VariableControl& variable = variables.at(name);
+            build_function_probe(name, blk.value("params", nlohmann::json::object()),
+                                 variable.built.publish, variable.value, getters);
         }
 
         // Every widget exists now, so the window can be arranged. Done before
@@ -1707,8 +1868,23 @@ static nlohmann::json python_prepare_request(const nlohmann::json& lowered) {
         const auto& params = b["params"];
         nlohmann::json values = nlohmann::json::object();
         for (const auto& item : params.items())
-            if (item.key() != "_source_code" && item.key() != "_io_cache")
+            if (item.key() != "_source_code" && item.key() != "_io_cache") {
                 values[item.key()] = item.value();
+                // An expression over live controls: Python gets the number it
+                // starts at, and the callback follows it from there.
+                if (!item.value().is_string() ||
+                    !live_expr::is_program(item.value().get<std::string>()))
+                    continue;
+                const auto scope = lowered.value("variables", nlohmann::json::object());
+                std::map<std::string, double> starting;
+                for (const auto& variable : scope.items())
+                    if (variable.value().is_number())
+                        starting[variable.key()] = variable.value().get<double>();
+                if (const auto value =
+                        live_expr::Program(item.value().get<std::string>())
+                            .evaluate(starting))
+                    values[item.key()] = *value;
+            }
         nlohmann::json entry = nlohmann::json::object();
         entry["name"] = b.value("name", std::string());
         entry["source"] = params.value("_source_code", std::string());

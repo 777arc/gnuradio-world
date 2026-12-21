@@ -69,6 +69,9 @@ export interface RunnableDef {
   // from blocks.json rather than inferred from the hand-written stream-port
   // counts, which intentionally omit some optional message ports.
   nativeOutputBuffers?: boolean;
+  // Methods a Function Probe can poll: the ones the block's factory installed a
+  // numeric getter for, by way of blocks.json, as `live` is for its setters.
+  probeFunctions?: string[];
   dtype?: string; inTypes?: string[]; outTypes?: string[];
   inDomains?: string[]; outDomains?: string[]; inIds?: string[]; outIds?: string[];
   inLabels?: string[]; outLabels?: string[];
@@ -281,6 +284,26 @@ export const RUNNABLE: Record<string, RunnableDef> = {
       { id: CHALLENGE_CRITERIA_PARAM, label: 'Success Criteria', type: 'string',
         def: '[]', multiline: true },
     ],
+  },
+  // Native GRC's Virtual Source/Sink (grc/core/blocks/virtual.py): stream
+  // routing sugar with no GNU Radio block behind it. The .grc keeps the
+  // virtual wires; the runner's grc_lower resolves matching stream ids into
+  // direct connections before the registry sees them, exactly as native GRC's
+  // workflow does. Their one port each declares the empty dtype -- GRC's
+  // wildcard -- which portType() reports as '' so any stream type connects.
+  virtual_source: {
+    label: 'Virtual Source', inputs: 0, outputs: 1, params: [
+      { id: 'stream_id', label: 'Stream ID', type: 'string', def: '' },
+    ],
+    outTypes: [''], outIds: ['0'], outStreamIndices: [0],
+    outLabels: ['out'], outLabelBase: 'out',
+  },
+  virtual_sink: {
+    label: 'Virtual Sink', inputs: 1, outputs: 0, params: [
+      { id: 'stream_id', label: 'Stream ID', type: 'string', def: '' },
+    ],
+    inTypes: [''], inIds: ['0'], inStreamIndices: [0],
+    inLabels: ['in'], inLabelBase: 'in',
   },
   // ---- sources ----
   analog_sig_source_x: {

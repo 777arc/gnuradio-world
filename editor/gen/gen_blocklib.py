@@ -435,6 +435,8 @@ def main(out_path):
     # yaml `callbacks:` -- but a callback this runtime never rendered is not a
     # parameter that can be changed here, so the factory is the authority.
     live_params = manifest.get("live_params", {})
+    # Methods a Function Probe can poll, from the factories' numeric getters.
+    probe_functions = manifest.get("probe_functions", {})
     blocks_by_id = {}
     for mod in MODULES:
         # Source provenance is deliberately separate from `block_module` above:
@@ -543,6 +545,8 @@ def main(out_path):
                 "gui": block_id in gui,
                 # ... but only while this parameter is True, where there is one.
                 **({"gui_when": gui_when[block_id]} if block_id in gui_when else {}),
+                **({"probe_functions": probe_functions[block_id]}
+                   if block_id in probe_functions else {}),
                 # Which downloadable chunk supplies this block's code; "core" is
                 # always present, others are fetched on first use.
                 "module": block_module.get(block_id, "core"),

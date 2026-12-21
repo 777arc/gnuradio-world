@@ -18,6 +18,12 @@ struct BuiltBlock {
     // Live QT GUI variable controls bind to these by parameter name.
     std::map<std::string, std::function<void(double)>> numeric_setters;
 
+    // The reverse of a setter: argument-free methods a Function Probe may poll,
+    // by name. Called on the browser main thread while the block's own thread is
+    // inside work(), so a getter must be safe to race -- as it has to be natively,
+    // where the poll is a Python thread.
+    std::map<std::string, std::function<double()>> numeric_getters;
+
     // Variable controls have no GNU Radio block. Instead they publish their
     // initial value and accept subscribers which are called on user changes.
     bool is_variable = false;
@@ -27,6 +33,10 @@ struct BuiltBlock {
     // user had, so its widget follows and its subscribers fire. Thread-safe:
     // Message Pair to Var calls it from a message handler on a GR thread.
     std::function<void(double)> set_value;
+
+    // Hands a new value to every subscriber, for a variable the runner itself
+    // drives (Function Probe). Main thread only, unlike set_value.
+    std::function<void(double)> publish;
 
     // The reverse of numeric_setters: a block whose parameter *names* a control
     // it wants to drive, rather than be driven by. The runner hands each entry

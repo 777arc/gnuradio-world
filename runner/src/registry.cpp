@@ -1421,6 +1421,23 @@ struct ControlState {
     }
 };
 
+// Function Probe: a variable with no widget, whose value the runner polls out of
+// another block. Everything about the poll itself -- finding the block, the
+// timer -- is in runner.cpp, because the block it names does not exist yet when
+// this runs.
+BuiltBlock make_function_probe(const json& p)
+{
+    auto state = std::make_shared<ControlState>();
+    BuiltBlock result;
+    result.is_variable = true;
+    result.variable_value = number_from(p, "value", 0.0);
+    result.subscribe = [state](std::function<void(double)> subscriber) {
+        state->subscribers.push_back(std::move(subscriber));
+    };
+    result.publish = [state](double value) { state->publish(value); };
+    return result;
+}
+
 // Split a comma-separated field into trimmed, unquoted pieces. Accepts GRC's
 // bracketed raw form ("[0, 1, 2]") as well as a plain list ("0, 1, 2").
 QStringList split_list(const QString& text)
@@ -2408,6 +2425,8 @@ static std::map<std::string, Factory>& registry_storage() {
       register_generated_blocks(reg);
       const std::map<std::string, Factory> custom = {
         // ---- variables / controls ----
+        {"variable_function_probe",
+         [](const json& p) -> BuiltBlock { return make_function_probe(p); }},
         {"variable_qtgui_range", [](const json& p) -> BuiltBlock {
              return make_range(p);
          }},

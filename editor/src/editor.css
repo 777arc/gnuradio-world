@@ -1167,6 +1167,8 @@ svg text { user-select:none; -webkit-user-select:none; -moz-user-select:none; }
 .dlgrow select:disabled, .dlgrow input:disabled { color:#9aa7c6; opacity:1; cursor:default; }
 .field-error { display:block; color:#ff7b72; font-size:16px; line-height:1.35; margin-top:4px; }
 .field-error[hidden] { display:none; }
+/* Worth knowing, but the flowgraph runs as it is. */
+.field-error.field-warning { color:#e3b341; }
 .field-invalid { border-color:#ff4d5e !important; box-shadow:0 0 0 1px #ff4d5e66; }
 .dlgfoot { padding:12px 18px; display:flex; gap:10px; justify-content:flex-end; border-top:1px solid #333a4d; }
 .unpaced-run-warning .dlgbody p { color:#c5cce0; font-size:16px; line-height:1.5; }

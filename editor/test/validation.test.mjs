@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { bundleModule } from './bundle-module.mjs';
 import { editorSource as main, cssSource as css } from './editor-contract-source.mjs';
 
-const { validateFlowgraph, NAME_FIELD, BLOCK_FIELD, VARIABLE_CONTROL_IDS } =
+const {
+  validateFlowgraph, frozenLiveParameters, NAME_FIELD, BLOCK_FIELD, VARIABLE_CONTROL_IDS,
+} =
   await bundleModule('../src/validation.ts');
 // The hand-written schemas the cases below use (analog_sig_source_x, variable,
 // the null sink) come from block-defs, which is where validateFlowgraph's
@@ -157,9 +159,9 @@ assert.ok(invalid.some(issue => issue.message.includes('unsupported value')));
     'module access this evaluator does not model is not a missing variable');
 }
 
-// A vector parameter may name a live control, but only on its own -- the runner
+// A vector parameter may name a live control, but not inside a list -- the runner
 // binds a control to a parameter by matching the whole value against the
-// control's ID. Wrapping it in a list, which is how a one-element vector reads
+// control's ID, or recalculates a single number. Wrapping it in a list, which is how a one-element vector reads
 // to anyone writing one by hand, silently reaches the runner as literal text.
 {
   const control = inst('ctl', 'variable_qtgui_range', 'target_range', {
@@ -175,7 +177,7 @@ assert.ok(invalid.some(issue => issue.message.includes('unsupported value')));
                       dtype: 'real_vector', def: '' }] }) })
     .filter(issue => issue.field === 'range'); };
 
-  assert.ok(withRange('[target_range]').some(issue => issue.message.includes('only on its own')),
+  assert.ok(withRange('[target_range]').some(issue => issue.message.includes('through a list')),
     'a live control wrapped in a list literal is reported');
   assert.deepEqual(withRange('target_range'), [],
     "GRC's own spelling -- the control on its own -- is accepted");
@@ -212,10 +214,75 @@ const live = inst('range', 'variable_qtgui_range', 'freq', {
 });
 signal.params.freq = 'freq/2';
 const liveIssues = validateFlowgraph([live, signal], [], ports);
-assert.ok(liveIssues.some(issue => issue.message.includes('only on its own')));
 assert.ok(liveIssues.some(issue => issue.field === 'stop'));
 assert.ok(liveIssues.some(issue => issue.field === 'step'));
 assert.ok(liveIssues.some(issue => issue.field === 'min_len'));
+
+// Live variables inside expressions, and Function Probe. `live` and
+// `probeFunctions` come from the runner's factories by way of blocks.json, so
+// these definitions spell them out.
+{
+  const def = (label, params, extra = {}) => ({ label, inputs: 0, outputs: 0, params, ...extra });
+  const number = (id, label, isLive) => ({ id, label, type: 'number', def: 0, live: isLive });
+  const defs = {
+    ...DEFS,
+    delay: def('Delay', [number('delay', 'Delay', true), number('vlen', 'Vector Length', false)]),
+    blocks_probe_signal_x: def('Probe Signal', [], { probeFunctions: ['level'] }),
+    blocks_msgpair_to_var: def('Message Pair to Var', [number('target', 'Target', false)]),
+    variable_function_probe: def('Function Probe', [
+      { id: 'block_id', label: 'Block ID', type: 'string', dtype: 'name', def: '' },
+      { id: 'function_name', label: 'Function Name', type: 'string', dtype: 'name', def: '' },
+      number('poll_rate', 'Poll Rate (Hz)'), number('value', 'Initial Value')]),
+  };
+  const access = { ...ports, def: block => defs[block.id] };
+  const range = inst('r', 'variable_qtgui_range', 'freq', {
+    label: '', rangeType: 'float', value: 10, start: 0, stop: 20, step: 1,
+    widget: 'slider', orient: 'QtCore.Qt.Horizontal', min_len: 100 });
+  const signalProbe = inst('s', 'blocks_probe_signal_x', 's1', { type: 'float' });
+  const functionProbe = params => inst('f', 'variable_function_probe', 'fp',
+    { block_id: 's1', function_name: 'level', function_args: '', poll_rate: 10, value: 0, ...params });
+  const check = (params, others = [range]) => {
+    const graph = [variable, ...others, inst('d', 'delay', 'd', { delay: 0, vlen: 1, ...params })];
+    return {
+      errors: validateFlowgraph(graph, [], access).map(issue => issue.message),
+      warnings: frozenLiveParameters(graph, access.def).map(issue => issue.message),
+    };
+  };
+  const clean = { errors: [], warnings: [] };
+
+  assert.deepEqual(check({ delay: 'int(freq/2) + samp_rate/1000' }), clean);
+  assert.deepEqual(check({ delay: 'int(fp)' }, [signalProbe, functionProbe()]), clean,
+    'a Function Probe is a live variable like any control');
+  const half = inst('h', 'variable', 'half', { value: 'freq/2' });
+  assert.deepEqual(check({ delay: 'half' }, [range, half]), clean,
+    'and may be reached through a plain variable');
+  assert.match(check({ delay: 'len([freq])' }).errors[0], /through len\(\): .*only arithmetic/);
+
+  // A parameter nothing can change: named on its own it has always run, at the
+  // starting value, so it is only warned about. An expression never has.
+  const frozen = check({ vlen: 'freq' });
+  assert.deepEqual(frozen.errors, []);
+  assert.match(frozen.warnings[0], /^Vector Length will not follow "freq"/);
+  const alias = check({ vlen: 'tone' }, [range, inst('t', 'variable', 'tone', { value: 'freq' })]);
+  assert.deepEqual([alias.errors.length, alias.warnings.length], [0, 1]);
+  assert.match(check({ vlen: 'freq*2' }).errors[0], /^Vector Length cannot follow "freq"/);
+  assert.deepEqual(check({}, [range, inst('m', 'blocks_msgpair_to_var', 'm', { target: 'freq' })]),
+    clean, 'a block that drives the control is not one that fails to follow it');
+
+  // Naming the probed block itself, which reads as though it should work.
+  assert.match(check({ delay: 'int(s1)' }, [signalProbe]).errors[0],
+    /"s1" is a Probe Signal block, not a variable\. .*Function Probe with Block ID "s1".*"level"/);
+
+  const probeError = (params, target = signalProbe) =>
+    check({}, [...(target ? [target] : []), functionProbe(params)]).errors.join('\n');
+  assert.match(probeError({}, null), /no active block with the ID "s1"/);
+  assert.match(probeError({ block_id: '' }), /probing the flowgraph itself is not supported/);
+  assert.match(probeError({ function_name: 'get_number' }), /Function Name must be level/);
+  assert.match(probeError({ function_args: '1' }), /Function Args must be blank/);
+  assert.match(probeError({ poll_rate: 0 }), /Poll Rate must be greater than zero/);
+  assert.match(probeError({ block_id: 'd' }), /no function that can be probed/);
+  assert.match(probeError({}, { ...signalProbe, params: { type: 'complex' } }), /complex value/);
+}
 
 // Desktop GRC stores an enum value with the quotes its own code generation needs
 // (`rangeType: '"float"'` against options spelled `float`), so both spellings
@@ -407,11 +474,11 @@ assert.deepEqual(validateFlowgraph([source, passthrough({ bypassed: true }), dra
   // runner/src/grc_lower.hpp, and the two disagreeing is silent in the worst
   // way: the runner resolves a parameter naming a control the editor does not
   // know is one, so the editor rejects a flowgraph that would have run — with
-  // the wrong reason ("only on its own, not inside an expression") for a
-  // reference that is on its own. Assert the C++ rule against what the palette
+  // the wrong reason for a reference that is perfectly good. Assert the C++ rule against what the palette
   // actually offers.
   const controls = (library.blocks || []).filter(block => block.runnable &&
     (String(block.id).startsWith('variable_qtgui_') ||
+     block.id === 'variable_function_probe' ||
      block.id === 'qtgui_msgdigitalnumbercontrol')).map(block => block.id);
   assert.deepEqual([...VARIABLE_CONTROL_IDS].sort(), controls.sort(),
     'VARIABLE_CONTROL_IDS must match is_variable_control() in grc_lower.hpp');

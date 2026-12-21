@@ -140,7 +140,7 @@ function lex(src: string): Tok[] {
 // --------------------------------------------------------------- parser ----
 // AST nodes are small tagged objects; evaluated directly against a scope.
 
-type Node =
+export type Node =
   | { k: 'num'; v: number }
   | { k: 'imag'; v: number }
   | { k: 'str'; v: string }
@@ -368,20 +368,60 @@ function div(a: Value, b: Value): Value {
     const x = toC(a), y = toC(b); const d = y.re * y.re + y.im * y.im;
     return simplifyC(new Complex((x.re * y.re + x.im * y.im) / d, (x.im * y.re - x.re * y.im) / d));
   }
-  return numish(a) / numish(b);                 // Python 3 true division
+  return numish(a) / nonZero(b);                // Python 3 true division
+}
+// ZeroDivisionError. Carrying JavaScript's Infinity on instead would hand the
+// runner a parameter Python refuses to compute.
+function nonZero(v: Value): number {
+  const divisor = numish(v);
+  if (divisor === 0) throw new Error('division by zero');
+  return divisor;
+}
+// Both by CPython's float algorithm (float_divmod): the remainder takes the
+// divisor's sign, and the floor comes from it rather than from a quotient that
+// has already been rounded, which gave 1 // 0.1 as 10 where Python says 9.
+function pyMod(x: number, y: number): number {
+  const rest = x % y;
+  return rest !== 0 && (rest < 0) !== (y < 0) ? rest + y : rest;
 }
 function floordiv(a: Value, b: Value): Value {
   if (anyNd(a, b)) return broadcast(floordiv, a, b);
-  return Math.floor(numish(a) / numish(b));
+  const x = numish(a), y = nonZero(b);
+  const quotient = (x - pyMod(x, y)) / y;
+  const whole = Math.floor(quotient);
+  return quotient - whole > 0.5 ? whole + 1 : whole;
 }
 function mod(a: Value, b: Value): Value {
   if (anyNd(a, b)) return broadcast(mod, a, b);
-  const x = numish(a), y = numish(b); return ((x % y) + y) % y;
+  return pyMod(numish(a), nonZero(b));
+}
+// Python's round(): a tie goes to the even neighbour. JavaScript's two ways of
+// rounding both send it up. With a digit count the tie has to be judged on the
+// exact binary value (2.675 is really 2.67499...), which toFixed() writes out.
+function pyRound(x: number, digits = 0): number {
+  if (!Number.isFinite(x)) return x;
+  if (digits < 0) {
+    const scale = 10 ** -digits;
+    return pyRound(x / scale) * scale;
+  }
+  if (digits === 0) {
+    const low = Math.floor(x), rest = x - low;
+    return rest < 0.5 || (rest === 0.5 && low % 2 === 0) ? low : low + 1;
+  }
+  const places = Math.min(digits, 40);
+  if (Math.abs(x) >= 1e21) return x;            // no fraction, and toFixed() gives up
+  const exact = Math.abs(x).toFixed(100);
+  const cut = exact.length - 100 + places;
+  const kept = exact.slice(0, cut);
+  if (/^50*$/.test(exact.slice(cut)) && Number(kept[cut - 1]) % 2 === 0)
+    return Math.sign(x) * Number(kept);
+  return Number(x.toFixed(places));
 }
 function pow(a: Value, b: Value): Value {
   if (anyNd(a, b)) return broadcast(pow, a, b);
   if (a instanceof Complex || b instanceof Complex) return cpow(toC(a), toC(b));
   const x = numish(a), y = numish(b);
+  if (x === 0 && y < 0) throw new Error('division by zero');
   if (x < 0 && !Number.isInteger(y)) return cpow(new Complex(x, 0), new Complex(y, 0)); // Python -> complex
   return Math.pow(x, y);
 }
@@ -554,7 +594,7 @@ const BUILTINS: Record<string, (args: Value[]) => Value> = {
   bool: a => !!a[0] && a[0] !== 0,
   str: a => formatValue(a[0]),
   abs: a => (a[0] instanceof Complex ? Math.hypot(a[0].re, a[0].im) : Math.abs(numish(a[0]))),
-  round: a => (a.length > 1 ? Number(numish(a[0]).toFixed(numish(a[1]))) : Math.round(numish(a[0]))),
+  round: a => pyRound(numish(a[0]), a.length > 1 ? Math.trunc(numish(a[1])) : 0),
   min: a => Math.min(...flat(a)),
   max: a => Math.max(...flat(a)),
   sum: a => flat(a).reduce((s, x) => s + x, 0),
@@ -1064,11 +1104,13 @@ const NS_FUNCS: Record<string, Record<string, (args: Value[]) => Value>> = {
 
 // ------------------------------------------------------------ public API ----
 
+export const parseExpression = (src: string): Node => new Parser(lex(src)).parse();
+export const evaluateNode = (node: Node, scope: Scope = {}): Value =>
+  new Evaluator(scope).eval(node);
+
 export function evaluate(src: string, scope: Scope = {}): EvalResult {
   try {
-    const ast = new Parser(lex(src)).parse();
-    const value = new Evaluator(scope).eval(ast);
-    return { ok: true, value };
+    return { ok: true, value: evaluateNode(parseExpression(src), scope) };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }

@@ -599,6 +599,9 @@ struct Registrar_digital {
             wasm_registry::number<int>(p, "msg_nsamples", 10000),
             wasm_registry::number<double>(p, "alpha", 0.001));
         BuiltBlock built{ block };
+        wasm_registry::add_numeric_getter(built, "snr", [block] { return block->snr(); });
+        wasm_registry::add_numeric_getter(built, "signal", [block] { return block->signal(); });
+        wasm_registry::add_numeric_getter(built, "noise", [block] { return block->noise(); });
         built.numeric_setters["msg_nsamples"] = [block](double value) { block->set_msg_nsample(static_cast<int>(value)); };
         built.numeric_setters["alpha"] = [block](double value) { block->set_alpha(static_cast<double>(value)); };
         return built;

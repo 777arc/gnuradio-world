@@ -1,5 +1,6 @@
 import type { ParamDef, RunnableDef } from './block-defs';
 import type { Inst, ValidationIssue } from './graph-model';
+import type { FlowgraphWarning } from './validation';
 import type { EditorGraphState } from './editor-state';
 import type { WidgetRef } from './gui-layout';
 import { layoutColumns, layoutRowHeight, parseTiles, serializeTiles } from './gui-layout';
@@ -94,6 +95,7 @@ export interface PropertiesDialogDeps {
   sigmfOutputDirsByToken: Map<string, FileSystemDirectoryHandle>;
   log(message: string): void;
   validateGraph(blocks?: Inst[]): ValidationIssue[];
+  graphWarnings(blocks?: Inst[]): FlowgraphWarning[];
   remapConnectionsForPortChange(inst: Inst, params: Record<string, any>): void;
   render(): void;
   guiWidgets(): WidgetRef[];
@@ -134,7 +136,7 @@ export function showPropertiesDialog(inst: Inst, deps: PropertiesDialogDeps) {
     sigmfBindingsByToken,
     sigmfOutputDirsByToken,
     log,
-    validateGraph,
+    validateGraph, graphWarnings,
     remapConnectionsForPortChange,
     render,
     guiWidgets,
@@ -315,8 +317,8 @@ export function showPropertiesDialog(inst: Inst, deps: PropertiesDialogDeps) {
       // The underline is decoration; this is the same fact in words, for anyone
       // who cannot see it -- and the only place the mechanism is spelled out.
       l.title = 'Can be changed while the flowgraph is running: give this ' +
-        'parameter the ID of a QT GUI control (a Range, for instance) and the ' +
-        'control will drive the live block.';
+        'parameter the ID of a QT GUI control (a Range, for instance) or a ' +
+        'Function Probe, or an expression using one, and it will drive the live block.';
     }
     const control = document.createElement('div'); control.className = 'field-control';
     const error = document.createElement('small'); error.className = 'field-error'; error.hidden = true;
@@ -1263,9 +1265,11 @@ export function showPropertiesDialog(inst: Inst, deps: PropertiesDialogDeps) {
 
   refreshValidation = () => {
     const candidate = { ...inst, name: tmp.name, params: tmp.params };
-    const issues = validateGraph(state.insts.map(block => block.uid === inst.uid ? candidate : block));
+    const blocks = state.insts.map(block => block.uid === inst.uid ? candidate : block);
+    const issues = validateGraph(blocks), warnings = graphWarnings(blocks);
     controls.forEach((control, field) =>
-      setFieldError(control.node, control.error, fieldIssue(issues, inst.uid, field)));
+      setFieldError(control.node, control.error, fieldIssue(issues, inst.uid, field),
+        fieldIssue(warnings, inst.uid, field)));
   };
 
   const foot = document.createElement('div'); foot.className = 'dlgfoot';
