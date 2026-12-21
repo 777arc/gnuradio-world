@@ -6,8 +6,11 @@
 //
 #include "grc_yaml.hpp"
 #include "grc_lower.hpp"
+#include "live_expr.hpp"
 
 #include <cassert>
+#include <cmath>
+#include <fstream>
 #include <iostream>
 #include <string>
 
@@ -349,6 +352,57 @@ int main() {
             "blocks: []\n"
             "connections: []\n";
         assert(grc_lower::lower(grc_yaml::parse(absent)).at("scheduler") == "");
+    }
+
+    // A Function Probe's names stay names, even where a variable shares one.
+    {
+        const json low = grc_lower::lower({
+            { "blocks", json::array({
+                { { "name", "level" }, { "id", "variable" },
+                  { "parameters", { { "value", "7" } } } },
+                { { "name", "fp" }, { "id", "variable_function_probe" },
+                  { "parameters", { { "block_id", "s1" }, { "function_name", "level" },
+                                    { "value", "3" } } } } }) },
+            { "connections", json::array() } });
+        assert(low.at("blocks").at(0).at("params").at("function_name") == "level");
+        assert(low.at("variables").at("fp") == 3);
+    }
+
+    // The runner's half of a live expression, over the same table the editor's
+    // half is checked against (editor/test/expr.test.mjs).
+    {
+        const std::string here = __FILE__;
+        const auto slash = here.find_last_of('/');
+        std::ifstream file((slash == std::string::npos ? "" : here.substr(0, slash + 1)) +
+                           "live_expr_cases.json");
+        assert(file.good());
+        const json table = json::parse(file);
+        for (const auto& item : table.at("cases")) {
+            const live_expr::Program program(live_expr::prefix() +
+                                             item.at("program").get<std::string>());
+            std::map<std::string, double> values;
+            for (const auto& live : item.at("live").items())
+                values[live.key()] = live.value().get<double>();
+            const auto result = program.evaluate(values);
+            const json& expected = item.at("value");
+            const bool same = expected.is_null()
+                ? !result
+                : result && std::fabs(*result - expected.get<double>()) < 1e-9;
+            if (!same) {
+                std::cerr << "live expression " << item.at("source") << " gave "
+                          << (result ? std::to_string(*result) : "nothing") << ", expected "
+                          << expected << "\n";
+                return 1;
+            }
+            assert(program.names().size() == values.size());
+        }
+        assert(!live_expr::Program("$gone 1 +").evaluate({}));
+        for (const char* broken : { "", "+", "$x $y", "$x frobnicate" }) {
+            bool threw = false;
+            try { live_expr::Program program{ std::string(broken) }; }
+            catch (const std::runtime_error&) { threw = true; }
+            assert(threw);
+        }
     }
 
     std::cout << "grc_test: parser + lowering OK\n";

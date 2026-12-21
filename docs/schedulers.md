@@ -227,7 +227,9 @@ this scheduler:
 
 - **A throttle** (`wall_clock_block()`) paces itself by elapsed time, so in a
   fixed number of rounds it produces however much the clock allowed. A
-  deterministic run does not need one — the budget is the brake.
+  deterministic run does not need one — the budget is the brake. A **Function
+  Probe** is on the same list: it polls on a timer, so which samples it catches
+  differs from run to run.
 - **Anything in `blocks_in_work()`**, which waits on something outside the
   flowgraph entirely, and stalls a shared thread besides.
 

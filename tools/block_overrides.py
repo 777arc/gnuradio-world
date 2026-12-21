@@ -65,6 +65,13 @@ Supported keys, all optional except where an entry would otherwise do nothing:
     Python generator never compiled), and a Python-only block rebuilt here as a
     ``hier_block2`` cannot expose its upstream setters at all -- ``callbacks: []``
     is how that rebuild says so.
+``probes``
+    Methods of the C++ class a Function Probe may poll (``[level]``), each taking
+    no argument and returning a number.  Native GRC calls whatever the user typed
+    on the generated Python object; there is no Python here, so a method has to
+    be compiled into the factory, as a ``numeric_getters`` entry, to be callable
+    at all.  Only for blocks with a *generated* factory: a hand-written one adds
+    the entry itself.
 ``parameter_dtypes`` / ``parameter_defaults`` / ``parameter_labels``
     Retype, re-default or relabel one parameter by id.  Retyping is used where
     upstream's dtype is ``raw`` holding an expression the generator cannot type:
@@ -125,7 +132,7 @@ IN_TREE_MODULE = "gnuradio"
 
 KEYS = {"flags", "category", "label", "cpp_templates", "callbacks", "documentation",
         "parameter_dtypes", "parameter_defaults", "parameter_labels",
-        "prune_options", "gui", "hidden"}
+        "prune_options", "probes", "gui", "hidden"}
 
 
 def overlay_grc_dir(module: str) -> Path:
@@ -196,6 +203,8 @@ def apply(block: dict[str, Any], override: dict[str, Any]) -> None:
         block["documentation"] = override["documentation"]
     if "gui" in override:
         block["gui"] = override["gui"]
+    if "probes" in override:
+        block["probes"] = override["probes"]
     block["cpp_templates"] = override.get(
         "cpp_templates", block.get("cpp_templates") or {})
     if "callbacks" in override:

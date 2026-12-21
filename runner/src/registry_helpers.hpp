@@ -117,6 +117,19 @@ void add_numeric_setter(BuiltBlock& built,
         };
 }
 
+// A method a Function Probe may poll. Adds nothing when the method returns
+// something a variable cannot hold, which is how one overlay entry covers every
+// type of a templated block: probe_signal_f::level() is a number,
+// probe_signal_c::level() is not.
+template <typename Read>
+void add_numeric_getter(BuiltBlock& built, const std::string& function, Read read)
+{
+    if constexpr (std::is_arithmetic_v<std::decay_t<decltype(read())>>)
+        built.numeric_getters[function] = [read = std::move(read)] {
+            return static_cast<double>(read());
+        };
+}
+
 inline gr_complex complex(const nlohmann::json& params,
                           const char* key,
                           gr_complex fallback = {})

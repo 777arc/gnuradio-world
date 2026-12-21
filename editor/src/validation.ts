@@ -2,6 +2,7 @@ import { RUNNABLE, type ParamDef, type ResolvedPort, type RunnableDef } from './
 import { serverProblem } from './grwire';
 import { buildScope, evaluate as evalExpr, undefinedNames, type Scope } from './expr';
 import type { Conn, Inst, ValidationIssue } from './graph-model';
+import { compileLive, LIVE_PREFIX, LIVE_SUPPORT, type LiveContext } from './live-expr';
 
 export interface GraphPortAccess {
   portCount(block: Inst, kind: 'in' | 'out'): number;
@@ -40,19 +41,21 @@ export const NAME_FIELD = '__name';
 export const BLOCK_FIELD = '__block';
 
 // Variable controls publish a numeric value that other blocks' numeric fields
-// may reference by the control's block ID. They run as live blocks in the
+// may reference by the control's block ID. Function Probe is one too: it has no
+// widget, but the runner polls it a value the same parameters bind to. They run as live blocks in the
 // runner, unlike the plain `variable` block, which the runner's lowering step
 // inlines away — which is why a `variable` may itself reference another one and
 // a control may not (see below). This list is `is_variable_control()` in
 // runner/src/grc_lower.hpp, block for block; the two have to agree, or the
 // editor accepts a reference the runner cannot resolve.
+export const FUNCTION_PROBE_ID = 'variable_function_probe';
 export const VARIABLE_CONTROL_IDS = new Set([
   'variable_qtgui_range', 'variable_qtgui_chooser', 'variable_qtgui_push_button',
   'variable_qtgui_check_box', 'variable_qtgui_entry', 'variable_qtgui_label',
   'variable_qtgui_numeric_entry', 'variable_qtgui_toggle_switch',
   'variable_qtgui_toggle_button_msg', 'variable_qtgui_msgcheckbox',
   'variable_qtgui_msg_push_button', 'variable_qtgui_dial_control',
-  'qtgui_msgdigitalnumbercontrol',
+  'qtgui_msgdigitalnumbercontrol', FUNCTION_PROBE_ID,
 ]);
 // ...but the *rule* is `is_variable_control()`'s, not the list's. The list above
 // is what the palette offers today and what the drift test asserts against; a
@@ -61,7 +64,8 @@ export const VARIABLE_CONTROL_IDS = new Set([
 // runner resolves fine. So every decision below goes through the predicate and
 // the list is only ever enumerated.
 export const isVariableControl = (id: string): boolean =>
-  id.startsWith('variable_qtgui_') || id === 'qtgui_msgdigitalnumbercontrol';
+  id.startsWith('variable_qtgui_') || id === FUNCTION_PROBE_ID ||
+  id === 'qtgui_msgdigitalnumbercontrol';
 // Every block ID that can be the target of a numeric variable reference.
 export const VARIABLE_IDS = new Set([...VARIABLE_CONTROL_IDS, 'variable']);
 export const isVariableBlock = (id: string): boolean =>
@@ -72,6 +76,90 @@ export const isVariableBlock = (id: string): boolean =>
 // Range drive a block's parameter: a QT GUI Label's Value may name a control and
 // then tracks it, which is the only thing that makes a Label worth placing.
 const TRACKING_PARAMS = new Set(['variable_qtgui_label:value']);
+// A control's parameters are read before the other controls exist (see above).
+const bindsLive = (block: Inst, param: ParamDef): boolean =>
+  !isVariableControl(block.id) || TRACKING_PARAMS.has(`${block.id}:${param.id}`);
+// The parameters that name a control in order to *set* it, rather than to be set
+// by it, so having no setter of their own is not a parameter that fails to move.
+const DRIVING_PARAMS = new Set(['blocks_msgpair_to_var:target']);
+
+const activeBlock = (block: Inst): boolean => block.enabled && !block.bypassed;
+const blockName = (block: Inst): string => String(block.name || '').trim();
+
+/** How the flowgraph's names read inside a parameter; see ./live-expr. */
+export function liveContext(blocks: readonly Inst[]): LiveContext {
+  const plain = blocks.filter(block => block.id === 'variable' && activeBlock(block));
+  return {
+    scope: buildScope(plain),
+    live: new Set(blocks.filter(block => activeBlock(block) && isVariableControl(block.id))
+      .map(blockName)),
+    variables: new Map(plain.map(block =>
+      [blockName(block), String(block.params?.value ?? '').trim()])),
+  };
+}
+
+/** Whether a parameter holds an expression, rather than text or a choice. */
+const isExpressionParam = (block: Inst, def: RunnableDef, param: ParamDef): boolean =>
+  param.type === 'number' || (param.type !== 'enum' && !param.options?.length &&
+    (!!param.raw || EVALUATED_DTYPES.has(effectiveDtype(block, def, param))));
+
+/**
+ * What the runner has to be sent for a parameter that moves with the flowgraph's
+ * live variables, or null for one that ./expr has already settled. A control
+ * named on its own is null as well: the runner binds that reference as it is.
+ */
+export function liveProgram(
+  block: Inst, def: RunnableDef, param: ParamDef, context: LiveContext,
+): string | null {
+  const value = block.params?.[param.id];
+  if (typeof value !== 'string' || !param.live || !bindsLive(block, param) ||
+      !isExpressionParam(block, def, param) || context.live.has(value.trim())) return null;
+  const compiled = compileLive(value.trim(), context);
+  return compiled.kind === 'live' ? compiled.program : null;
+}
+
+/**
+ * The live variable this text amounts to, whether named outright or through a
+ * plain variable that is only another name for it (`tone = freq`). The runner
+ * resolves both to the control itself.
+ */
+function liveReference(text: string, context: LiveContext): string {
+  if (context.live.has(text)) return text;
+  const compiled = compileLive(text, context);
+  return compiled.kind === 'live' && compiled.program === `${LIVE_PREFIX}$${compiled.names[0]}`
+    ? compiled.names[0] : '';
+}
+
+export interface FlowgraphWarning { uid: string; field: string; message: string }
+
+/**
+ * Parameters naming a live variable that can never follow it, because nothing in
+ * the runner can change them once the block exists. The flowgraph is valid and
+ * runs, at the variable's starting value, with a slider that moves and does
+ * nothing -- so this is said, and never enforced. An *expression* in the same
+ * place is refused by validateFlowgraph instead: those have never run.
+ */
+export function frozenLiveParameters(
+  blocks: readonly Inst[], definition: (block: Inst) => RunnableDef | undefined,
+): FlowgraphWarning[] {
+  const context = liveContext(blocks);
+  const warnings: FlowgraphWarning[] = [];
+  for (const block of blocks) {
+    const def = definition(block);
+    // A plain variable is only text here: whatever *uses* it is what can follow.
+    if (!def || block.missing || !activeBlock(block) || block.id === 'variable') continue;
+    for (const param of def.params) {
+      if (param.live || !bindsLive(block, param) || !isExpressionParam(block, def, param) ||
+          DRIVING_PARAMS.has(`${block.id}:${param.id}`)) continue;
+      const name = liveReference(String(block.params?.[param.id] ?? '').trim(), context);
+      if (!name) continue;
+      warnings.push({ uid: block.uid, field: param.id,
+        message: `${param.label} will not follow "${name}" while the flowgraph runs: this ` +
+          `block reads it once, at the start, so it keeps the starting value of "${name}".` });
+    }
+  }
+  return warnings;
+}
 
 // Whether a stored value picks a given option. GRC quotes an enum value whenever
 // its own code generation needs a Python string literal there -- QT GUI Range
@@ -100,7 +188,7 @@ export function validateFlowgraph(
   ports: GraphPortAccess,
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
-  const active = (block: Inst) => block.enabled && !block.bypassed;
+  const active = activeBlock;
   const activeNames = new Map<string, number>();
   for (const block of blocks.filter(active)) {
     const name = String(block.name || '').trim();
@@ -144,6 +232,41 @@ export function validateFlowgraph(
   const publishedNames: Scope = { ...fullScope };
   for (const name of activeNames.keys())
     if (!(name in publishedNames)) publishedNames[name] = 0;
+  const context = liveContext(blocks);
+  const quoted = (names: readonly string[]) => names.map(name => `"${name}"`).join(' and ');
+  // Why an expression over live variables cannot run, or '' for one that can,
+  // or that involves none.
+  const liveProblem = (block: Inst, param: ParamDef, text: string): string => {
+    // A plain variable may be computed from a control however it likes; it is
+    // whatever goes on to use it that has to be able to follow.
+    if (block.id === 'variable') return '';
+    const compiled = compileLive(text, context);
+    if (compiled.kind === 'fixed') return '';
+    const names = quoted(compiled.names);
+    if (!bindsLive(block, param))
+      return `${param.label} is read before ${names} has a value, so it cannot use it.`;
+    if (compiled.kind === 'unsupported')
+      return `${param.label} cannot follow ${names} through ${compiled.what}: while a ` +
+        `flowgraph runs, only ${LIVE_SUPPORT} are recalculated.`;
+    // Another name for a control is that control: see frozenLiveParameters.
+    return param.live || liveReference(text, context) ? '' :
+      `${param.label} cannot follow ${names}: this block reads it once, when the flowgraph ` +
+      `starts. Use a number or a plain variable instead.`;
+  };
+  // The commonest way to meet an undefined name: naming a block as though it
+  // were a variable. Point at the one block that turns one into the other.
+  const namesBlock = (text: string): string => {
+    for (const name of undefinedNames(text, fullScope)) {
+      const target = activeBlocks.find(block => blockName(block) === name);
+      if (!target || target.id.startsWith('variable')) continue;
+      const def = ports.def(target);
+      const probe = def?.probeFunctions?.[0];
+      return `"${name}" is a ${def?.label || target.id} block, not a variable.` + (probe
+        ? ` To follow its value, add a Function Probe with Block ID "${name}" and Function ` +
+          `Name "${probe}", and use the Function Probe's ID here.` : '');
+    }
+    return '';
+  };
   const evaluates = (value: any, scope: Scope) =>
     typeof value === 'string' && !!value.trim() && evalExpr(value.trim(), scope).ok;
   // The concrete number an expression resolves to, or null when it isn't one.
@@ -177,20 +300,17 @@ export function validateFlowgraph(
     for (const param of def.params) {
       const value = block.params?.[param.id];
       if (param.type === 'number') {
-        const binds = !isVariableControl(block.id) ||
-          TRACKING_PARAMS.has(`${block.id}:${param.id}`);
-        const variableReference = binds && typeof value === 'string' &&
-          activeVariables.has(value.trim());
-        if (!finiteNumber(value) && !variableReference && !evaluates(value, staticScope)) {
-          // An expression the live controls *could* satisfy is still rejected:
-          // the runner wires a control into a parameter only when the parameter
-          // is exactly the control's ID, so `freq/2` would never track the
-          // slider. Say so rather than reporting a generic bad expression.
-          const liveOnly = binds && evaluates(value, fullScope);
-          add(block, param.id, liveOnly
-            ? `${param.label} may reference a live control only on its own, not inside an expression.`
-            : `${param.label} must be a number, a variable ID, or an expression of them.`);
-        }
+        if (finiteNumber(value) || evaluates(value, staticScope)) continue;
+        const text = typeof value === 'string' ? value.trim() : '';
+        // A control named on its own is what the runner binds directly.
+        if (bindsLive(block, param) && context.live.has(text) && activeVariables.has(text))
+          continue;
+        const compiled = compileLive(text, context);
+        const problem = liveProblem(block, param, text);
+        if (problem) add(block, param.id, problem);
+        else if (compiled.kind !== 'live' && !activeVariables.has(text))
+          add(block, param.id, namesBlock(text) ||
+            `${param.label} must be a number, a variable ID, or an expression of them.`);
       } else if (param.type === 'enum' && param.options?.length &&
                  !param.options.some(option => sameChoice(option, value))) {
         add(block, param.id, `${param.label} has unsupported value "${String(value)}".`);
@@ -207,18 +327,48 @@ export function validateFlowgraph(
         for (const missing of undefinedNames(value.trim(), publishedNames))
           add(block, param.id,
             `${param.label} references "${missing}", which is not defined in this flowgraph.`);
-        // The same live-control rule the numeric branch enforces above, which a
-        // vector parameter needs just as much: the runner wires a control into a
-        // parameter only when the parameter is exactly the control's ID. Writing
-        // a one-target vector as `[target_range]` rather than GRC's own
-        // `target_range` reads as obviously equivalent and is not -- it reaches
-        // the runner as that literal text and kills the flowgraph at
-        // construction, which is a long way from where the mistake is.
-        if (!activeVariables.has(value.trim()) &&
-            !evaluates(value, staticScope) && evaluates(value, fullScope))
-          add(block, param.id,
-            `${param.label} may reference a live control only on its own, not inside an expression.`);
+        // The same live-variable rules the numeric branch enforces above. A
+        // vector needs them just as much: a one-target vector written
+        // `[target_range]` rather than GRC's own `target_range` reads as
+        // obviously equivalent and is not -- it would reach the runner as that
+        // literal text and kill the flowgraph at construction, which is a long
+        // way from where the mistake is. Only for what ./expr can read at all:
+        // a `raw` parameter may hold Python it has no opinion about.
+        if (!context.live.has(value.trim()) &&
+            !evaluates(value, staticScope) && evaluates(value, fullScope)) {
+          const problem = liveProblem(block, param, value.trim());
+          if (problem) add(block, param.id, problem);
+        }
       }
+    }
+
+    // What the runner's build_function_probe() would throw, said on the canvas.
+    if (block.id === FUNCTION_PROBE_ID) {
+      const targetName = String(block.params.block_id ?? '').trim();
+      const functionName = String(block.params.function_name ?? '').trim();
+      const target = activeBlocks.find(other => other !== block && blockName(other) === targetName);
+      const targetDef = target && ports.def(target);
+      const functions = targetDef?.probeFunctions || [];
+      if (!targetName)
+        add(block, 'block_id', 'Block ID must name a block: probing the flowgraph itself is ' +
+          'not supported in GNU Radio World.');
+      else if (!target)
+        add(block, 'block_id', `There is no active block with the ID "${targetName}".`);
+      else if (!functions.length)
+        add(block, 'block_id', `A ${targetDef?.label || target.id} block has no function that ` +
+          'can be probed in GNU Radio World. Connect the stream to a Probe Signal and probe that.');
+      else if (!functions.includes(functionName))
+        add(block, 'function_name', `Function Name must be ${functions.join(' or ')}, the ` +
+          `${functions.length === 1 ? 'function' : 'functions'} available on "${targetName}".`);
+      else if (target.id === 'blocks_probe_signal_x' && sameChoice('complex', target.params.type))
+        add(block, 'block_id', `"${targetName}" holds a complex value, and a variable can only ` +
+          'follow a real one. Convert the stream first, for example with Complex To Mag.');
+      if (String(block.params.function_args ?? '').trim())
+        add(block, 'function_args', 'Function Args must be blank: the functions available in ' +
+          'GNU Radio World take none.');
+      const pollRate = resolvedNumber(block.params.poll_rate, staticScope);
+      if (pollRate !== null && pollRate <= 0)
+        add(block, 'poll_rate', 'Poll Rate must be greater than zero.');
     }
 
     // Mirror the constraints enforced by the C++ Range widget constructor.
