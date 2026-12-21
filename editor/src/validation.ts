@@ -375,6 +375,7 @@ export function validateFlowgraph(
       const pollRate = resolvedNumber(block.params.poll_rate, staticScope);
       if (pollRate !== null && pollRate <= 0)
         add(block, 'poll_rate', 'Poll Rate must be greater than zero.');
+    }
 
     // Mirror native validate_stream_id: a Virtual Sink's Stream ID must be
     // unique among the enabled sinks, and a Virtual Source's must name one of

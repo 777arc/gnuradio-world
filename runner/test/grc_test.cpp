@@ -404,6 +404,7 @@ int main() {
             catch (const std::runtime_error&) { threw = true; }
             assert(threw);
         }
+    }
 
     // Virtual Source/Sink (issue #37): stream-routing sugar that must lower to
     // the same direct connections native GRC generates, with the virtual
