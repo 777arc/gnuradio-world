@@ -1,27 +1,26 @@
 name: PR Preview Cleanup
 
-# Tear down a PR's preview when it closes. Cloudflare keeps preview deployments
+# Tear down the previews of closed PRs. Cloudflare keeps preview deployments
 # indefinitely otherwise, so without this every PR leaves a permanently reachable
 # copy of whatever it happened to build.
 #
-# `pull_request_target` is used deliberately and is safe *here* because of what
-# this workflow does not do: it never checks out the PR, never installs its
-# dependencies, and never runs a line of its code. It runs this repository's copy
-# of this file against nothing but the event payload and two APIs. `pull_request`
-# would not work -- a fork PR gets no secrets, and deleting a deployment needs
-# the Cloudflare token. If you ever add a checkout step here, this becomes a
-# credential-theft primitive; move the work to a workflow_run job instead.
+# This is a daily sweep rather than a reaction to the PR closing because neither
+# event that reports a close can do the job: a fork's `pull_request` run gets no
+# secrets, and GitHub blocks `pull_request_target` by default in public
+# repositories. A schedule runs main's copy of this file, with the Cloudflare
+# token, and no pull request can trigger or edit it. It also retries whatever a
+# previous run missed. Run it by hand from the Actions tab to clean up sooner.
 on:
-  pull_request_target:
-    types: [closed]
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
 
 concurrency:
-  group: pr-preview-cleanup-${{ github.event.pull_request.number }}
+  group: pr-preview-cleanup
   cancel-in-progress: false
 
 permissions:
-  contents: read
-  pull-requests: write
+  pull-requests: write    # read PR state, retire the preview comment
 
 env:
   PAGES_PROJECT: gnuradio-world-previews
@@ -29,15 +28,17 @@ env:
 jobs:
   cleanup:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       # wrangler has no `pages deployment delete`, so this goes straight at the
       # REST API. force=true is required for the deployment currently serving the
       # branch alias, which is exactly the one worth removing.
-      - name: Delete the preview deployments
+      - name: Delete the previews of closed pull requests
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          BRANCH: pr-${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           if [ -z "${CF_API_TOKEN:-}" ] || [ -z "${CF_ACCOUNT_ID:-}" ]; then
@@ -45,51 +46,73 @@ jobs:
             exit 0
           fi
           api="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/pages/projects/$PAGES_PROJECT/deployments"
+          marker='<!-- gnuradio-world-preview -->'
 
-          ids=""
-          for page in $(seq 1 20); do
+          # List everything before deleting anything, or the pages would shift
+          # underneath the loop. One "<pr number> <deployment id>" per line; a
+          # branch not named pr-<n> is not ours and never makes the list.
+          : > deployments.txt
+          page=1
+          while :; do
             resp=$(curl -sS -H "Authorization: Bearer $CF_API_TOKEN" \
                      "$api?env=preview&per_page=25&page=$page")
             if [ "$(printf '%s' "$resp" | jq -r '.success')" != "true" ]; then
-              echo "::warning::Cloudflare API error listing deployments:"
+              echo "::error::Cloudflare API error listing deployments"
               printf '%s\n' "$resp" | jq -r '.errors // .' >&2
-              exit 0
+              exit 1
             fi
-            count=$(printf '%s' "$resp" | jq -r '.result | length')
-            [ "$count" -eq 0 ] && break
-            ids="$ids $(printf '%s' "$resp" | jq -r --arg b "$BRANCH" \
-              '.result[] | select(.deployment_trigger.metadata.branch == $b) | .id')"
+            printf '%s' "$resp" | jq -r '.result[]
+              | (.deployment_trigger.metadata.branch // "") as $b
+              | select($b | test("^pr-[0-9]+$"))
+              | "\($b | ltrimstr("pr-")) \(.id)"' >> deployments.txt
+            # Stop at the last page rather than asking for one past it.
+            more=$(printf '%s' "$resp" | jq -r --argjson page "$page" \
+              '(.result | length) == 25 and $page < (.result_info.total_pages // ($page + 1))')
+            [ "$more" = "true" ] || break
+            page=$((page + 1))
           done
+          echo "Found $(wc -l < deployments.txt) preview deployment(s)."
 
-          n=0
-          for id in $ids; do
-            code=$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE \
-                     -H "Authorization: Bearer $CF_API_TOKEN" "$api/$id?force=true")
-            echo "delete $id -> HTTP $code"
-            n=$((n + 1))
+          failed=0
+          for pr in $(cut -d' ' -f1 deployments.txt | sort -un); do
+            # Only a definite "closed" deletes anything.
+            if ! state=$(gh api "repos/$REPO/pulls/$pr" --jq .state); then
+              echo "::warning::could not look up PR #$pr — leaving its previews alone"
+              failed=1
+              continue
+            fi
+            if [ "$state" != "closed" ]; then
+              echo "PR #$pr is $state — keeping its previews."
+              continue
+            fi
+
+            ok=1
+            for id in $(awk -v pr="$pr" '$1 == pr { print $2 }' deployments.txt); do
+              code=$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE \
+                       -H "Authorization: Bearer $CF_API_TOKEN" "$api/$id?force=true") || code=000
+              echo "PR #$pr: delete $id -> HTTP $code"
+              case "$code" in 2??|404) ;; *) ok=0 ;; esac
+            done
+            if [ "$ok" -ne 1 ]; then
+              echo "::warning::some previews of PR #$pr were not deleted — the next run retries them"
+              failed=1
+              continue
+            fi
+
+            # Leave the PR's own record straight rather than a dead link in the
+            # timeline. Only edits a comment this repo wrote, if there is one.
+            body="$marker"$'\n'"### ▶ Preview build"$'\n\n'"The preview deployment for this pull request has been deleted now that it is closed."
+            if ! comment=$(gh api "repos/$REPO/issues/$pr/comments" --paginate \
+                             --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"$marker\"))) | .id"); then
+              echo "::warning::could not read the comments on PR #$pr"
+              failed=1
+              continue
+            fi
+            comment=${comment%%$'\n'*}
+            [ -n "$comment" ] || continue
+            if ! gh api -X PATCH "repos/$REPO/issues/comments/$comment" -f body="$body" --silent; then
+              echo "::warning::could not retire the preview comment on PR #$pr"
+              failed=1
+            fi
           done
-          echo "Removed $n deployment(s) for branch $BRANCH."
-
-      # Leave the PR's own record straight rather than a dead link in the
-      # timeline. Only edits a comment this repo wrote; if there is none, done.
-      - name: Retire the preview comment
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          set -euo pipefail
-          marker='<!-- gnuradio-world-preview -->'
-          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
-                 --jq "[.[] | select(.body | contains(\"$marker\")) | .id] | first // empty")
-          [ -n "$id" ] || exit 0
-          body=$(cat <<EOF
-          $marker
-          ### ▶ Preview build
-
-          The preview deployment for this pull request has been deleted now that
-          it is closed.
-          EOF
-          )
-          gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" --silent
+          exit "$failed"
