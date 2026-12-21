@@ -155,13 +155,14 @@ compiles a contributor's code cannot be the job that holds the Cloudflare token:
   head SHA keeps it correct when the PR has been pushed to again since the build
   started. `github.event.workflow_run.pull_requests` is empty for fork runs,
   which is why the number has to be carried at all.)
-- **`pr-preview-cleanup.yml`** (`pull_request_target: closed`) deletes the
-  branch's deployments through the Cloudflare REST API — wrangler has no
-  `pages deployment delete`, and `force=true` is needed for the one currently
-  serving the alias — then retires the comment. `pull_request_target` is safe
-  *only* because this workflow never checks out the PR, installs nothing, and
-  runs no code from it. Adding a checkout step here would turn it into a
-  credential-theft primitive; move such work to a `workflow_run` job instead.
+- **`pr-preview-cleanup.yml`** (daily `schedule`, or by hand from the Actions
+  tab) deletes the deployments of every PR that is now closed through the
+  Cloudflare REST API — wrangler has no `pages deployment delete`, and
+  `force=true` is needed for the one currently serving the alias — then retires
+  the comment. It is a sweep rather than a reaction to the close because a fork's
+  `pull_request: closed` run gets no secrets, and GitHub has blocked
+  `pull_request_target` by default in public repositories since December 2026.
+  So a preview outlives its PR by up to a day or so.
 
 Previews go to a **separate Pages project** (`gnuradio-world-previews`, no custom
 domain) rather than preview branches of `gnuradio-wasm`. The site is
@@ -207,35 +208,25 @@ plus `labeled` in its `types:` — the rest of the chain is unchanged.
 
 ## The pull request security gate
 
-Every pull request is analyzed before anything of its is compiled or run. The
-checks live in one reusable workflow, `security-analysis.yml`, and two workflows
-call it — the point of the duplication being that neither placement is
-sufficient alone:
+Every pull request is analyzed before anything of its is compiled. The checks
+live in a reusable workflow, `security-analysis.yml`, which
+**`pr-preview-build.yml`** (`pull_request`) calls as a job that `build` `needs:`.
+A flagged PR never reaches the ~30–45 min compile, and a failure skips `build`,
+fails the run and so keeps `pr-preview-deploy.yml`'s `conclusion == 'success'`
+from ever publishing a preview. The findings are in the run's job summary.
 
-- **`pr-preview-build.yml`** (`pull_request`) calls it as a job that `build`
-  `needs:`, so a flagged PR never reaches the ~30–45 min compile, and a failure
-  skips `build`, fails the run and so keeps `pr-preview-deploy.yml`'s
-  `conclusion == 'success'` from ever publishing a preview. But on this event
-  the workflow files come from the PR's own branch, so a contributor can delete
-  the gate in the very PR it screens. **This copy is a fast-fail, not a
-  boundary.**
-- **`pr-security.yml`** (`pull_request_target`) runs `main`'s copy, which the PR
-  cannot edit, and holds the two permissions a fork's token can never be
-  granted: `security-events: write` to file CodeQL results, and
-  `pull-requests: write` to leave the findings comment. **This is the check to
-  require in the branch protection rule.**
+**The gate is a fast-fail, not a boundary.** On `pull_request` the workflow files
+come from the PR's own branch, so a contributor can edit or delete the gate in
+the very PR it screens: a green check on a PR that touches `.github/` or
+`scripts/` proves nothing, and those changes have to be read by hand. What
+actually protects the repository is that nothing on this path holds a secret or a
+write token. Keep it that way.
 
-`pull_request_target` is elsewhere the most dangerous trigger there is, and it
-is safe here for one reason only: **nothing under it executes the PR's code.**
-The diff scan never checks the PR out at all — it fetches `refs/pull/<n>/head`
-into the object store and reads blobs with `git show`, leaving the working tree
-on the base branch — and CodeQL extraction with `build-mode: none` parses source
-without running it, with no dependencies installed for it to run. Its checkout
-therefore carries GitHub's explicit `allow-unsafe-pr-checkout: true` opt-in;
-that exception belongs only on this parse-only job. Adding an `npm ci`, a build,
-or a test over PR sources to that workflow turns it into a credential-theft
-primitive. Such work belongs in `pr-preview-build.yml`, which holds no secret by
-design; this is the same rule `pr-preview-cleanup.yml` carries.
+There used to be a second caller, `pr-security.yml`, running `main`'s copy on
+`pull_request_target`, where a PR could not edit it. GitHub has blocked that
+trigger by default in public repositories since December 2026, and it was removed
+rather than re-allowed. With it went the findings comment on the PR and the
+CodeQL uploads to the Security tab, both of which need a write token.
 
 Three checks run:
 
@@ -260,9 +251,8 @@ Three checks run:
   Emscripten build to find bugs in a module with no host attack surface. CodeQL
   never fails a job on its own, so `scripts/sarif-gate.mjs` reduces the run to
   the alerts a PR is responsible for — `security-severity >= 7.0`, in a file
-  that PR changed — and fails on those. Pre-existing debt stays an alert in the
-  Security tab rather than blocking a contributor over something they did not
-  write.
+  that PR changed — and fails on those, so pre-existing debt never blocks a
+  contributor over something they did not write.
 - **`actions/dependency-review-action`** for known-vulnerable dependencies,
   `fail-on-severity: high`. It requires the repository's **dependency graph** to
   be on (Settings ▸ Advanced Security); with it off the action does not report a
@@ -273,13 +263,9 @@ Three checks run:
   check as `⏭️ unavailable` with a pointer to the setting instead of failing.
   Every other failure — a real vulnerability, an API outage — still blocks.
 
-Two things to know before changing any of it. The reusable workflow declares
-**no `permissions:` blocks at all** — a called workflow's job may only *narrow*
-what the caller granted, so requesting `security-events: write` there would
-hard-error the fork path where the caller cannot grant it; inheriting instead
-lets one file serve both callers. And `test/test_pr_security_scan.mjs` runs
-*before* the scan, from the base branch, because a scanner that has stopped
-matching anything looks exactly like a clean PR.
+`test/test_pr_security_scan.mjs` runs *before* the scan, from the base branch,
+because a scanner that has stopped matching anything looks exactly like a clean
+PR.
 
 A blocking finding is not an accusation. It is a change that needs a human to
 say it was intended — adding a submodule or a new download host legitimately

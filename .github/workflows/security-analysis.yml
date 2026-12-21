@@ -1,32 +1,17 @@
 name: Security analysis
 
-# Static analysis of a pull request's diff, factored out so the two callers run
-# byte-identical steps. Callers:
+# Static analysis of a pull request's diff. pr-preview-build.yml calls it on
+# `pull_request`, and its `build` job needs the result, so a flagged PR stops
+# here rather than after a three-hour compile.
 #
-#   pr-preview-build.yml  pull_request — gates the build; the `build` job needs it
-#   pr-security.yml       pull_request_target — the authoritative copy, from main
+# This is a fast-fail, NOT a security boundary: on a `pull_request` event the
+# workflow files and CodeQL's checkout come from the PR's own branch, so a
+# contributor can edit or delete the gate in the same PR it is meant to screen.
+# Read any change under .github/ or scripts/ by hand. (A copy that a PR could
+# not edit used to run on `pull_request_target`, which GitHub now blocks by
+# default in public repositories.)
 #
-# Why twice: on a `pull_request` event the workflow files come from the PR's own
-# branch, so a contributor can delete the gate in the same PR it is meant to
-# screen. That copy exists to fail fast and save the three-hour compile. The
-# copy that cannot be edited is the pull_request_target one, which GitHub runs
-# from the base branch.
-#
-# SECURITY: nothing here may EXECUTE the pull request's code. No npm ci, no
-# build, no test run over PR sources -- the trusted caller has a write token in
-# scope, and a single `npm install` of a PR-authored package.json would hand it
-# over. Everything below only reads:
-#
-#   * the diff scan never checks the PR out at all. It fetches refs/pull/N/head
-#     into the object store and reads blobs with `git show`, so the working tree
-#     stays on the base branch.
-#   * CodeQL does check the PR out, with checkout's explicit
-#     `allow-unsafe-pr-checkout` opt-in, but analyzes javascript-typescript,
-#     python and actions with `build-mode: none` -- extraction parses source,
-#     it does not run it, and no dependencies are installed for it to run.
-#
-# Adding a step that runs PR code turns this into a credential-theft primitive.
-# Put such a step in pr-preview-build.yml, which holds no secret by design.
+# Keep it free of secrets and write permissions, since the PR controls it.
 on:
   workflow_call:
     inputs:
@@ -46,17 +31,6 @@ on:
         description: "PR head commit, likewise"
         type: string
         required: true
-      upload_sarif:
-        description: >-
-          Upload CodeQL results to the Security tab. Only possible from a
-          trusted event: a fork's GITHUB_TOKEN has no security-events: write,
-          and there is no way to grant it.
-        type: boolean
-        default: false
-      comment:
-        description: "Post the findings as a sticky comment on the PR"
-        type: boolean
-        default: false
 
 jobs:
   # -------------------------------------------------------------------------
@@ -121,26 +95,17 @@ jobs:
     name: CodeQL (${{ matrix.language }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # No `permissions:` block anywhere in this workflow. A called workflow's job
-    # may only narrow what the caller granted, so declaring `security-events:
-    # write` here would hard-error the fork path, where the caller cannot grant
-    # it. Inheriting instead lets one file serve both callers: the trusted one
-    # passes the write scopes down, the fork one passes contents: read.
     strategy:
       fail-fast: false
       matrix:
         language: [javascript-typescript, python, actions]
     steps:
-      # actions/checkout refuses fork PR heads under pull_request_target by
-      # default. This is the deliberately narrow exception: the remaining
-      # steps only parse these files with CodeQL build-mode:none. Never add an
-      # install, build, test or other PR-authored executable step to this job.
+      # Parsed, never run: build-mode is none, so no dependencies are installed.
       - uses: actions/checkout@v4
         with:
           ref: refs/pull/${{ inputs.pr_number }}/head
           fetch-depth: 0
           persist-credentials: false
-          allow-unsafe-pr-checkout: true
 
       - uses: github/codeql-action/init@v3
         with:
@@ -152,13 +117,13 @@ jobs:
         with:
           category: /language:${{ matrix.language }}
           output: sarif-results
-          # `never` on the fork path: the upload would fail on permissions and
-          # take the job with it, hiding the results that did come back.
-          upload: ${{ inputs.upload_sarif && 'always' || 'never' }}
+          # The caller's read-only token cannot write to the Security tab, and a
+          # failed upload would take the job, and its results, down with it.
+          upload: never
 
       # CodeQL never fails a job on its own. Reduce the run to alerts this PR is
       # responsible for -- high severity, in a file it changed -- and fail on
-      # those. Pre-existing debt stays an alert, not a blocked contributor.
+      # those, so pre-existing debt never blocks a contributor.
       - name: Gate on new high-severity alerts
         run: |
           git fetch --no-tags --quiet origin "+refs/heads/${{ inputs.base_ref }}:refs/basehead"
@@ -223,7 +188,7 @@ jobs:
           base-ref: ${{ inputs.base_sha }}
           head-ref: ${{ inputs.head_sha }}
           fail-on-severity: high
-          comment-summary-in-pr: ${{ inputs.comment && 'on-failure' || 'never' }}
+          comment-summary-in-pr: never
 
       - name: Upload the report
         if: always()
@@ -235,7 +200,7 @@ jobs:
           if-no-files-found: ignore
 
   # -------------------------------------------------------------------------
-  # One status the branch protection rule can require, and one comment.
+  # One status for the whole gate, and one report in the job summary.
   # -------------------------------------------------------------------------
   report:
     name: Security analysis
@@ -261,7 +226,6 @@ jobs:
           DEPS: ${{ needs.dependency-review.outputs.status == 'unavailable' && 'unavailable' || needs.dependency-review.result }}
         run: |
           {
-            echo "<!-- pr-security-report -->"
             echo "### 🔒 PR security analysis"
             echo
             echo "| check | result |"
@@ -284,23 +248,6 @@ jobs:
             echo "See docs/ci.md for how to suppress one.</sub>"
           } > report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
-
-      # Rewritten in place, the way the preview comment is, so a PR with many
-      # pushes does not accumulate a column of stale verdicts.
-      - name: Comment on the pull request
-        if: ${{ inputs.comment }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ inputs.pr_number }}
-          REPO: ${{ github.repository }}
-        run: |
-          existing=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
-            --jq '[.[] | select(.body | startswith("<!-- pr-security-report -->"))] | .[0].id // empty')
-          if [ -n "$existing" ]; then
-            gh api -X PATCH "repos/$REPO/issues/comments/$existing" -F body=@report.md >/dev/null
-          else
-            gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@report.md >/dev/null
-          fi
 
       - name: Fail if any check did not pass
         env:

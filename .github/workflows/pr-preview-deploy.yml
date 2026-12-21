@@ -168,7 +168,8 @@ jobs:
           Built from your branch and smoke-tested before publishing. The preview
           link follows this pull request and updates on every push; any **this
           build only** link stays pinned to \`$short\`. It is a throwaway
-          deployment on its own Pages project, deleted when this PR closes.
+          deployment on its own Pages project, deleted within a day or so of this
+          PR closing.
           EOF
           )
 
