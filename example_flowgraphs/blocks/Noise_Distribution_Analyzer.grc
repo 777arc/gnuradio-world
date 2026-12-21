@@ -1,0 +1,1435 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: ''
+        copyright: ''
+        description: An interactive signal processing application for generating and analyzing Impulsive, Uniform, Laplacian, and Gaussian noise signals. It provides real-time amplitude histograms, time-domain waveforms, and frequency-domain relative gain spectra with adjustable controls for amplitude, mean, number of points, and histogram bins
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: Noise_Distribution_Analyzer
+        title: Noise Distribution Analyzer
+    states:
+        coordinate: [10, 10]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: a
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Amplitude
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '0.1'
+        step: '0.01'
+        stop: '5'
+        value: '0.5'
+        widget: counter_slider
+    states:
+        coordinate: [550, 10]
+        rotation: 0
+        state: enabled
+-   name: m
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: mean
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '-5'
+        step: '0.1'
+        stop: '5'
+        value: '0'
+        widget: counter_slider
+    states:
+        coordinate: [830, 10]
+        rotation: 0
+        state: enabled
+-   name: nbins
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: number of bins
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '100'
+        step: '5'
+        stop: '1000'
+        value: '500'
+        widget: counter_slider
+    states:
+        coordinate: [1110, 10]
+        rotation: 0
+        state: enabled
+-   name: npoints
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: number of points
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '500'
+        step: '100'
+        stop: '10000'
+        value: '1000'
+        widget: counter_slider
+    states:
+        coordinate: [1390, 10]
+        rotation: 0
+        state: enabled
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: '100000'
+    states:
+        coordinate: [310, 10]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: m
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [50, 690]
+        rotation: 0
+        state: enabled
+-   name: analog_noise_source_x_0
+    id: analog_noise_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: a
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        noise_type: analog.GR_LAPLACIAN
+        seed: '0'
+        type: float
+    states:
+        coordinate: [50, 330]
+        rotation: 0
+        state: enabled
+-   name: analog_noise_source_x_0_0
+    id: analog_noise_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: a
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        noise_type: analog.GR_UNIFORM
+        seed: '0'
+        type: float
+    states:
+        coordinate: [50, 560]
+        rotation: 0
+        state: enabled
+-   name: analog_noise_source_x_0_0_0
+    id: analog_noise_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: a
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        noise_type: analog.GR_GAUSSIAN
+        seed: '0'
+        type: float
+    states:
+        coordinate: [50, 810]
+        rotation: 0
+        state: enabled
+-   name: analog_noise_source_x_0_0_1
+    id: analog_noise_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: a
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        noise_type: analog.GR_IMPULSE
+        seed: '0'
+        type: float
+    states:
+        coordinate: [50, 1000]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_xx_0
+    id: blocks_add_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [410, 570]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_xx_0_0
+    id: blocks_add_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [410, 790]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_xx_0_1
+    id: blocks_add_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [410, 1010]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_xx_1
+    id: blocks_add_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [400, 340]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [650, 330]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [650, 560]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0_0_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [660, 780]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0_0_1
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [660, 1000]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_x_0
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        average: '1.0'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: '1024'
+        freqhalf: 'True'
+        grid: 'False'
+        label: Relative Gain
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Laplacian
+        nconnections: '1'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: ''
+        type: float
+        units: dB
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_RECTANGULAR
+        ymax: '10'
+        ymin: '-140'
+    states:
+        coordinate: [1600, 310]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_x_0_0
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        average: '1.0'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: '1024'
+        freqhalf: 'True'
+        grid: 'False'
+        label: Relative Gain
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Uniform
+        nconnections: '1'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: ''
+        type: float
+        units: dB
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_RECTANGULAR
+        ymax: '10'
+        ymin: '-140'
+    states:
+        coordinate: [1600, 540]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_x_0_1
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        average: '1.0'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: '1024'
+        freqhalf: 'True'
+        grid: 'False'
+        label: Relative Gain
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Gaussian
+        nconnections: '1'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: ''
+        type: float
+        units: dB
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_RECTANGULAR
+        ymax: '10'
+        ymin: '-140'
+    states:
+        coordinate: [1600, 740]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_x_0_2
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        average: '1.0'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: '1024'
+        freqhalf: 'True'
+        grid: 'False'
+        label: Relative Gain
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Impulsive
+        nconnections: '1'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: ''
+        type: float
+        units: dB
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_RECTANGULAR
+        ymax: '10'
+        ymin: '-140'
+    states:
+        coordinate: [1600, 980]
+        rotation: 0
+        state: enabled
+-   name: qtgui_histogram_sink_x_0
+    id: qtgui_histogram_sink_x
+    parameters:
+        accum: 'False'
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: ''
+        alpha2: ''
+        alpha3: ''
+        alpha4: ''
+        alpha5: ''
+        alpha6: ''
+        alpha7: ''
+        alpha8: ''
+        alpha9: ''
+        autoscale: 'True'
+        axislabels: 'True'
+        bins: nbins
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        grid: 'False'
+        gui_hint: ''
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: ''
+        marker2: ''
+        marker3: ''
+        marker4: ''
+        marker5: ''
+        marker6: ''
+        marker7: ''
+        marker8: ''
+        marker9: ''
+        name: '""'
+        nconnections: '1'
+        size: npoints
+        style1: '1'
+        style10: ''
+        style2: ''
+        style3: ''
+        style4: ''
+        style5: ''
+        style6: ''
+        style7: ''
+        style8: ''
+        style9: ''
+        type: float
+        update_time: '0.1'
+        width1: '1'
+        width10: ''
+        width2: ''
+        width3: ''
+        width4: ''
+        width5: ''
+        width6: ''
+        width7: ''
+        width8: ''
+        width9: ''
+        xmax: '10'
+        xmin: '-10'
+    states:
+        coordinate: [1000, 290]
+        rotation: 0
+        state: enabled
+-   name: qtgui_histogram_sink_x_0_0
+    id: qtgui_histogram_sink_x
+    parameters:
+        accum: 'False'
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: ''
+        alpha2: ''
+        alpha3: ''
+        alpha4: ''
+        alpha5: ''
+        alpha6: ''
+        alpha7: ''
+        alpha8: ''
+        alpha9: ''
+        autoscale: 'True'
+        axislabels: 'True'
+        bins: nbins
+        color1: '"red"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        grid: 'False'
+        gui_hint: ''
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: ''
+        marker2: ''
+        marker3: ''
+        marker4: ''
+        marker5: ''
+        marker6: ''
+        marker7: ''
+        marker8: ''
+        marker9: ''
+        name: '""'
+        nconnections: '1'
+        size: npoints
+        style1: '1'
+        style10: ''
+        style2: ''
+        style3: ''
+        style4: ''
+        style5: ''
+        style6: ''
+        style7: ''
+        style8: ''
+        style9: ''
+        type: float
+        update_time: '0.1'
+        width1: '1'
+        width10: ''
+        width2: ''
+        width3: ''
+        width4: ''
+        width5: ''
+        width6: ''
+        width7: ''
+        width8: ''
+        width9: ''
+        xmax: '10'
+        xmin: '-10'
+    states:
+        coordinate: [1000, 520]
+        rotation: 0
+        state: enabled
+-   name: qtgui_histogram_sink_x_0_0_0
+    id: qtgui_histogram_sink_x
+    parameters:
+        accum: 'False'
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: ''
+        alpha2: ''
+        alpha3: ''
+        alpha4: ''
+        alpha5: ''
+        alpha6: ''
+        alpha7: ''
+        alpha8: ''
+        alpha9: ''
+        autoscale: 'True'
+        axislabels: 'True'
+        bins: nbins
+        color1: '"green"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        grid: 'False'
+        gui_hint: ''
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: ''
+        marker2: ''
+        marker3: ''
+        marker4: ''
+        marker5: ''
+        marker6: ''
+        marker7: ''
+        marker8: ''
+        marker9: ''
+        name: '""'
+        nconnections: '1'
+        size: npoints
+        style1: '1'
+        style10: ''
+        style2: ''
+        style3: ''
+        style4: ''
+        style5: ''
+        style6: ''
+        style7: ''
+        style8: ''
+        style9: ''
+        type: float
+        update_time: '0.1'
+        width1: '1'
+        width10: ''
+        width2: ''
+        width3: ''
+        width4: ''
+        width5: ''
+        width6: ''
+        width7: ''
+        width8: ''
+        width9: ''
+        xmax: '10'
+        xmin: '-10'
+    states:
+        coordinate: [1000, 740]
+        rotation: 0
+        state: enabled
+-   name: qtgui_histogram_sink_x_0_0_1
+    id: qtgui_histogram_sink_x
+    parameters:
+        accum: 'False'
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: ''
+        alpha2: ''
+        alpha3: ''
+        alpha4: ''
+        alpha5: ''
+        alpha6: ''
+        alpha7: ''
+        alpha8: ''
+        alpha9: ''
+        autoscale: 'True'
+        axislabels: 'True'
+        bins: nbins
+        color1: '"dark red"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        grid: 'False'
+        gui_hint: ''
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: ''
+        marker2: ''
+        marker3: ''
+        marker4: ''
+        marker5: ''
+        marker6: ''
+        marker7: ''
+        marker8: ''
+        marker9: ''
+        name: '""'
+        nconnections: '1'
+        size: npoints
+        style1: '1'
+        style10: ''
+        style2: ''
+        style3: ''
+        style4: ''
+        style5: ''
+        style6: ''
+        style7: ''
+        style8: ''
+        style9: ''
+        type: float
+        update_time: '0.1'
+        width1: '1'
+        width10: ''
+        width2: ''
+        width3: ''
+        width4: ''
+        width5: ''
+        width6: ''
+        width7: ''
+        width8: ''
+        width9: ''
+        xmax: '10'
+        xmin: '-10'
+    states:
+        coordinate: [1000, 960]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: blue
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: Signal 1
+        label10: Signal 10
+        label2: Signal 2
+        label3: Signal 3
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Laplacian
+        nconnections: '1'
+        size: '1024'
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '1'
+        ymin: '-1'
+        yunit: ''
+    states:
+        coordinate: [1330, 330]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_0_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: red
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: Signal 1
+        label10: Signal 10
+        label2: Signal 2
+        label3: Signal 3
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Uniform
+        nconnections: '1'
+        size: '1024'
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '1'
+        ymin: '-1'
+        yunit: ''
+    states:
+        coordinate: [1330, 560]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_0_1
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: green
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: Signal 1
+        label10: Signal 10
+        label2: Signal 2
+        label3: Signal 3
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Gaussian
+        nconnections: '1'
+        size: '1024'
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '1'
+        ymin: '-1'
+        yunit: ''
+    states:
+        coordinate: [1330, 770]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_0_2
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: dark red
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: Signal 1
+        label10: Signal 10
+        label2: Signal 2
+        label3: Signal 3
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Impulsive
+        nconnections: '1'
+        size: '1024'
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '1'
+        ymin: '-1'
+        yunit: ''
+    states:
+        coordinate: [1330, 1000]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"a":[0,56,6,2],"m":[6,56,6,2],"nbins":[6,58,6,2],"npoints":[0,58,6,2],"qtgui_freq_sink_x_0":[8,28,4,14],"qtgui_freq_sink_x_0_0":[8,14,4,14],"qtgui_freq_sink_x_0_1":[8,42,4,14],"qtgui_freq_sink_x_0_2":[8,0,4,14],"qtgui_histogram_sink_x_0":[0,28,4,14],"qtgui_histogram_sink_x_0_0":[0,14,4,14],"qtgui_histogram_sink_x_0_0_0":[0,42,4,14],"qtgui_histogram_sink_x_0_0_1":[0,0,4,14],"qtgui_time_sink_x_0":[4,28,4,14],"qtgui_time_sink_x_0_0":[4,14,4,14],"qtgui_time_sink_x_0_1":[4,42,4,14],"qtgui_time_sink_x_0_2":[4,0,4,14]}'
+        row_height: '60'
+    states:
+        coordinate: [2060, 20]
+        rotation: 0
+        state: enabled
+connections:
+- [analog_const_source_x_0, '0', blocks_add_xx_0, '1']
+- [analog_const_source_x_0, '0', blocks_add_xx_0_0, '0']
+- [analog_const_source_x_0, '0', blocks_add_xx_0_1, '1']
+- [analog_const_source_x_0, '0', blocks_add_xx_1, '1']
+- [analog_noise_source_x_0, '0', blocks_add_xx_1, '0']
+- [analog_noise_source_x_0_0, '0', blocks_add_xx_0, '0']
+- [analog_noise_source_x_0_0_0, '0', blocks_add_xx_0_0, '1']
+- [analog_noise_source_x_0_0_1, '0', blocks_add_xx_0_1, '0']
+- [blocks_add_xx_0, '0', blocks_throttle2_0_0, '0']
+- [blocks_add_xx_0_0, '0', blocks_throttle2_0_0_0, '0']
+- [blocks_add_xx_0_1, '0', blocks_throttle2_0_0_1, '0']
+- [blocks_add_xx_1, '0', blocks_throttle2_0, '0']
+- [blocks_throttle2_0, '0', qtgui_freq_sink_x_0, '0']
+- [blocks_throttle2_0, '0', qtgui_histogram_sink_x_0, '0']
+- [blocks_throttle2_0, '0', qtgui_time_sink_x_0, '0']
+- [blocks_throttle2_0_0, '0', qtgui_freq_sink_x_0_0, '0']
+- [blocks_throttle2_0_0, '0', qtgui_histogram_sink_x_0_0, '0']
+- [blocks_throttle2_0_0, '0', qtgui_time_sink_x_0_0, '0']
+- [blocks_throttle2_0_0_0, '0', qtgui_freq_sink_x_0_1, '0']
+- [blocks_throttle2_0_0_0, '0', qtgui_histogram_sink_x_0_0_0, '0']
+- [blocks_throttle2_0_0_0, '0', qtgui_time_sink_x_0_1, '0']
+- [blocks_throttle2_0_0_1, '0', qtgui_freq_sink_x_0_2, '0']
+- [blocks_throttle2_0_0_1, '0', qtgui_histogram_sink_x_0_0_1, '0']
+- [blocks_throttle2_0_0_1, '0', qtgui_time_sink_x_0_2, '0']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0
