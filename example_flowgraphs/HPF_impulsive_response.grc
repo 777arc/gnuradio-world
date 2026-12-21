@@ -1,0 +1,333 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: "Illustrate the impulse \nresponse of a high-pass filter\nfeaturing a variable cutoff frequency \nand transition band across both \nthe time and frequency domains.\nGerardo Gonz\xE1lez Cordero"
+        copyright: ''
+        description: Illustrate the impulse response of a high-pass filter featuring a variable cutoff frequency and transition band across both the time and frequency domains.
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: HPF_impulsive_response
+        title: HPF impulsive response
+    states:
+        coordinate: [10, 10]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: fc
+    id: variable_qtgui_range
+    parameters:
+        comment: variable HPF cutoff frequency
+        label: fc
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '1000'
+        step: '1000'
+        stop: '40000'
+        value: '10000'
+        widget: counter_slider
+    states:
+        coordinate: [160, 470]
+        rotation: 0
+        state: enabled
+-   name: fftsize
+    id: variable
+    parameters:
+        comment: size of FFT
+        value: 2**10
+    states:
+        coordinate: [500, 10]
+        rotation: 0
+        state: enabled
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: sample rate
+        value: '100000'
+    states:
+        coordinate: [310, 10]
+        rotation: 0
+        state: enabled
+-   name: tr
+    id: variable_qtgui_range
+    parameters:
+        comment: variable HPF transition
+        label: tr
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '1000'
+        step: '100'
+        stop: '20000'
+        value: '1000'
+        widget: counter_slider
+    states:
+        coordinate: [450, 470]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [460, 280]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: "input pulse\nfunction of FFT size"
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: '[fftsize] + [0] * (fftsize - 1)'
+        vlen: '1'
+    states:
+        coordinate: [30, 290]
+        rotation: 0
+        state: enabled
+-   name: high_pass_filter_0
+    id: high_pass_filter
+    parameters:
+        affinity: ''
+        alias: ''
+        beta: '6.76'
+        comment: ''
+        cutoff_freq: fc
+        decim: '1'
+        gain: '1'
+        interp: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samp_rate: samp_rate
+        type: fir_filter_fff
+        width: tr
+        win: window.WIN_HAMMING
+    states:
+        coordinate: [870, 240]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_x_0
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        average: '1.0'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"red"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: Display Frequency-domain response
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: fftsize
+        freqhalf: 'False'
+        grid: 'False'
+        label: Relative Gain
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Frequency-domain response
+        nconnections: '1'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: ''
+        type: float
+        units: dB
+        update_time: '0.1'
+        width1: '2'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_RECTANGULAR
+        ymax: '10'
+        ymin: '-140'
+    states:
+        coordinate: [1230, 370]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: blue
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: Display Time-domain impulse response
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: ''
+        label10: Signal 10
+        label2: Signal 2
+        label3: Signal 3
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Time-domain impulse response
+        nconnections: '1'
+        size: fftsize
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '2'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '1'
+        ymin: '-1'
+        yunit: ''
+    states:
+        coordinate: [1240, 170]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"fc":[0,0,6,1],"qtgui_freq_sink_x_0":[0,1,6,5],"qtgui_time_sink_x_0":[6,1,6,5],"tr":[6,0,6,1]}'
+        row_height: '60'
+    states:
+        coordinate: [670, 10]
+        rotation: 0
+        state: enabled
+connections:
+- [blocks_throttle2_0, '0', high_pass_filter_0, '0']
+- [blocks_vector_source_x_0, '0', blocks_throttle2_0, '0']
+- [high_pass_filter_0, '0', qtgui_freq_sink_x_0, '0']
+- [high_pass_filter_0, '0', qtgui_time_sink_x_0, '0']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0
