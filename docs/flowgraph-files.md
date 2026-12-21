@@ -205,7 +205,10 @@ in a browser, that is the right trade.
   side only inlines plain `variable` blocks and coerces numeric strings, so
   `1/8.0` or `255*8` fails there. That is the path `test_smoke.mjs` and
   `scripts/run.mjs` use, so any example added as a smoke case must have its
-  arithmetic pre-computed (referencing a `variable` by name is still fine).
+  arithmetic pre-computed (referencing a `variable` by name is still fine). An
+  expression over a *control* cannot be pre-computed; the editor compiles it to a
+  `__live__ …` program, and a fixture has to be written with that program in it —
+  see "Expressions over a live variable" in [blocks.md](blocks.md).
   `editor/test/example-flowgraphs.test.mjs` guards the editor half — it parses
   every example and asserts each arithmetic parameter evaluates against that
   flowgraph's own variable scope, which is the failure that otherwise only shows

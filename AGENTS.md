@@ -469,14 +469,20 @@ explanation lives in that doc — follow it before working in that area.
   `editor/src/gui-layout.ts`, and a factory that grows a `QWidget` without a
   `gui: true` declaration in the block's metadata silently loses its tile. See
   [docs/gui-layout.md](docs/gui-layout.md).
+- **An expression over a control is compiled by the editor, not evaluated by the
+  runner.** `int(probe)/2` reaches the runner as a postfix `__live__ …` program
+  that `live_expr.hpp` replays, and the two evaluators are held together by
+  `runner/test/live_expr_cases.json`. Function Probe is such a variable with no
+  widget, and can call only the getters a factory registers. See
+  [docs/blocks.md](docs/blocks.md).
 - **A QT GUI control is two objects, not one** — a variable that publishes a
   double under its block ID, plus (usually) a message block. See
   [docs/blocks.md](docs/blocks.md).
 - **A parameter a Range drives needs a `numeric_setters` entry, or it silently
   freezes.** The runner binds a Range to a block by GRC parameter id and skips
   the binding without a word when the factory has no setter for it — the slider
-  still moves and publishes, the block keeps its construction-time value.
-  Generated factories emit one per simple `callbacks:` entry in the yaml;
+  still moves and publishes, the block keeps its construction-time value. The
+  editor warns about it from the `live` flags the generator records. Generated factories emit one per simple `callbacks:` entry in the yaml;
   hand-written ones must add theirs. See [docs/blocks.md](docs/blocks.md).
 - **Four blocks read a file, one per place a file can be** — File Source (local
   raw samples, session-bound), SigMF Source (a local `.sigmf-data`/`.sigmf-meta`

@@ -18,8 +18,9 @@ namespace grc_lower {
 
 using nlohmann::json;
 
-// The QT GUI controls: widgets that publish a value other blocks' numeric
-// parameters bind to. They stay live in the graph (unlike plain `variable`
+// The live variables: the QT GUI controls, widgets that publish a value other
+// blocks' numeric parameters bind to, and the Function Probe, which publishes
+// one it polls from a block and has no widget. They stay live in the graph (unlike plain `variable`
 // blocks, whose values are inlined away), so run_now() builds them before
 // anything else and keeps them for the whole run.
 //
@@ -29,6 +30,7 @@ using nlohmann::json;
 // Number Control is the one whose id predates the naming convention.
 inline bool is_variable_control(const std::string& id) {
     return id.rfind("variable_qtgui_", 0) == 0 ||
+           id == "variable_function_probe" ||
            id == "qtgui_msgdigitalnumbercontrol";
 }
 
@@ -113,6 +115,10 @@ inline bool is_text_param(const std::string& block_id, const std::string& param)
                block_id == "wasm_grwire_source";
     if (param == "server" || param == "wire_format" || param == "gains")
         return block_id == "wasm_grwire_source";
+    // Names, not values: with a variable called `level` in the flowgraph, a
+    // Function Probe's `function_name: level` would become its number.
+    if (param == "block_id" || param == "function_name")
+        return block_id == "variable_function_probe";
     return false;
 }
 

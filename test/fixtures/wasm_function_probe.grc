@@ -1,0 +1,115 @@
+options:
+    parameters:
+        id: wasm_function_probe
+        title: Function Probe driving live parameters
+    states:
+        coordinate: [0, 0]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: probed
+    id: variable_function_probe
+    parameters:
+        block_id: source_probe
+        function_name: level
+        function_args: ''
+        poll_rate: '10'
+        value: '0'
+    states:
+        coordinate: [0, 0]
+        rotation: 0
+        state: enabled
+-   name: src
+    id: analog_const_source_x
+    parameters:
+        type: float
+        const: '5'
+    states:
+        coordinate: [0, 100]
+        rotation: 0
+        state: enabled
+-   name: throttle
+    id: blocks_throttle2
+    parameters:
+        type: float
+        samples_per_second: '32000'
+        vlen: '1'
+        ignoretag: 'True'
+    states:
+        coordinate: [200, 100]
+        rotation: 0
+        state: enabled
+-   name: source_probe
+    id: blocks_probe_signal_x
+    parameters:
+        type: float
+    states:
+        coordinate: [400, 0]
+        rotation: 0
+        state: enabled
+-   name: scale_bare
+    id: blocks_multiply_const_vxx
+    parameters:
+        type: float
+        mode: scalar
+        const: probed
+        vlen: '1'
+    states:
+        coordinate: [400, 100]
+        rotation: 0
+        state: enabled
+-   name: probe_bare
+    id: blocks_probe_signal_x
+    parameters:
+        type: float
+    states:
+        coordinate: [600, 100]
+        rotation: 0
+        state: enabled
+-   name: scale_expression
+    id: blocks_multiply_const_vxx
+    parameters:
+        type: float
+        mode: scalar
+        const: __live__ $probed int 2 * 3 +
+        vlen: '1'
+    states:
+        coordinate: [400, 200]
+        rotation: 0
+        state: enabled
+-   name: probe_expression
+    id: blocks_probe_signal_x
+    parameters:
+        type: float
+    states:
+        coordinate: [600, 200]
+        rotation: 0
+        state: enabled
+-   name: scale_undefined
+    id: blocks_multiply_const_vxx
+    parameters:
+        type: float
+        mode: scalar
+        const: __live__ 1 $probed 5 - /
+        vlen: '1'
+    states:
+        coordinate: [400, 300]
+        rotation: 0
+        state: enabled
+-   name: probe_undefined
+    id: blocks_probe_signal_x
+    parameters:
+        type: float
+    states:
+        coordinate: [600, 300]
+        rotation: 0
+        state: enabled
+connections:
+- [src, '0', throttle, '0']
+- [throttle, '0', source_probe, '0']
+- [throttle, '0', scale_bare, '0']
+- [scale_bare, '0', probe_bare, '0']
+- [throttle, '0', scale_expression, '0']
+- [scale_expression, '0', probe_expression, '0']
+- [throttle, '0', scale_undefined, '0']
+- [scale_undefined, '0', probe_undefined, '0']

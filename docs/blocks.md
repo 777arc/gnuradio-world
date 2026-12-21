@@ -136,7 +136,9 @@ parameter loop in [`runner/src/runner.cpp`](../runner/src/runner.cpp), which
 looks the setter up **by GRC parameter id** and skips the binding in silence
 when there is none. A parameter with no setter is frozen at its
 construction-time value while the slider still moves and still publishes, which
-is the failure that looks most like a working flowgraph.
+is the failure that looks most like a working flowgraph. The editor warns about
+it (see "A frozen parameter that names a control" below), because the runner
+cannot.
 
 `gen_registry.py` therefore emits one setter per translatable callback, so a
 generated factory is as live as a hand-written one. Simple callbacks — one
@@ -196,6 +198,56 @@ Two blocks are resolved in the editor instead, because their parameters are
 whatever the user's own source declares: the Embedded Python Block underlines
 the callbacks its introspection found, and the JS Block underlines every numeric
 parameter — which is exactly what each factory turns into setters at run time.
+Repo JS blocks (`blocks/js/`) follow the same rule from their `.block.yml`, and a
+`runtime_module` block's setters are read from its `make_<id>()` in
+`blocks/src/`.
+
+### A frozen parameter that names a control
+
+`live` also decides what the editor says about a parameter that uses a control
+and has no setter (`frozenLiveParameters()` in `editor/src/validation.ts`):
+
+- A **bare name** (`freq`) gets a *warning*: an amber note in the Properties
+  dialog, a line in the Errors dialog, and a line in the console on every Run.
+  It does not block Run, because starting from a slider's initial value is a
+  legitimate use and existing flowgraphs rely on it.
+- An **expression** (`freq/2`) is an *error*. Nothing could ever have loaded with
+  one, so refusing it breaks no flowgraph, and it has no value worth running with.
+
+A false warning therefore means `live_params` is missing a setter the factory
+does install. Fix `gen_registry.py`'s reading of that factory, not the warning.
+
+### Expressions over a live variable
+
+A parameter may be an expression over controls and Function Probes —
+`int(probe) + samp_rate/1000` — and follows them while the graph runs. There is
+no expression evaluator in the runner, and this does not add one:
+`compileLive()` in [`editor/src/live-expr.ts`](../editor/src/live-expr.ts) folds
+everything that is fixed for the run into numbers and writes what is left as a
+postfix program, which
+[`runner/src/live_expr.hpp`](../runner/src/live_expr.hpp) replays on each change:
+
+```
+int(probe) + samp_rate/1000   →   __live__ $probe int 32 +
+```
+
+The program exists only in the resolved `.grc` on the Run path, never in a saved
+file. What it covers is one scalar at a time: arithmetic, `**`, `//`, `%`,
+`int float abs min max round`, and the common `math`/`numpy` functions. A list, a
+string, a comparison or a `firdes` design over a live variable is refused by the
+editor with a message saying so.
+
+Two evaluators have to agree, so both run one table,
+`runner/test/live_expr_cases.json`: `editor/test/expr.test.mjs` compiles each
+expression and compares the program and its value, `runner/test/grc_test.cpp`
+replays the program. Add an operation to both evaluators and to that table
+together. Expected values come from CPython.
+
+A setter driven this way can be handed something no slider would send. The
+runner's `guarded_setter()` drops a value that is not finite and one the block
+throws on, keeps the last good value, and says so in the console once. What it
+does **not** do is know a block's own limits: a Delay accepts any integer and
+answers a negative or enormous one in its own way, as it does natively.
 
 ## Keeping a heavy dependency out of the main module: `runtime_module`
 
@@ -413,6 +465,34 @@ another origin must be served with permissive CORS headers, which is why the
 `example_flowgraphs/gr-paint/` examples paint same-origin assets from
 `editor/public/example_images/`.
 
+## Function Probe
+
+GRC's Function Probe (`variable_function_probe`) is a Python thread that calls a
+method of a generated block object and assigns the result to a variable. Here it
+is a live variable like a QT GUI Range, with no widget: a `QTimer` on the
+browser main thread calls a getter the block's factory registered, and publishes
+to the same subscribers a slider would (`build_function_probe()` in
+`runner.cpp`). It shares the main thread with the sliders so that a setter still
+has exactly one caller. Three differences from native follow:
+
+- **Only listed functions can be probed.** There is no Python to look a method
+  up by name. A generated block lists its own under the `probes` key of
+  `blocks/overlays/<module>/metadata.yml`; a hand-written factory calls
+  `add_numeric_getter(built, "level", ...)`. Each must take no arguments, return
+  a real number and be safe to call from the main thread while `work()` runs.
+  `gen_registry.py` reads the set back out of the C++, as it does for setters,
+  and it reaches the editor as `probe_functions`, which is how validation can say
+  "that block has no such function" and name the ones it has. Function Args must
+  be empty.
+- **The poll rate is capped at 60 Hz**, with a note in the console, and an
+  unchanged value is not republished — some setters redesign a filter whether or
+  not anything moved.
+- **It polls by the wall clock**, so it voids the deterministic scheduler's
+  guarantee the way a throttle does.
+
+`example_flowgraphs/blocks/function_probe_moving_target.grc` is the worked
+example and `test/fixtures/wasm_function_probe.grc` the smoke case.
+
 ## GUI blocks
 
 ### Two blocks cross between a variable and a message
@@ -472,7 +552,8 @@ control's own name. Three things follow, and none is guessable:
   The Msg Push Button deliberately does not: a momentary trigger announces an
   event, and an event that did not happen must not be announced.
 - **`isVariableControl()` in `editor/src/validation.ts` is that C++ rule**, spelled
-  the same way — the `variable_qtgui_` prefix plus Digital Number Control — so the
+  the same way — the `variable_qtgui_` prefix plus Digital Number Control and
+  Function Probe — so the
   editor cannot decide a block is not a control when the runner decides it is.
   Every editor-side judgement goes through it, including `isControlWidget()` in
   `gui-layout.ts`, which is what picks a one-row tile over a four-row one and has
