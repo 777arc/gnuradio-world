@@ -1,0 +1,443 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: "This flowgraph interactively visualizes\n two complex numbers (Z1 and Z2) \nalong with their sum (Z1 + Z2) and \ndifference (Z1 \u2212 Z2) on the complex plane.\n Real-time sliders allow you to adjust \nthe real and imaginary components \nof both vectors  and observe the resulting \nlines simultaneously"
+        copyright: ''
+        description: "This flowgraph interactively visualizes two complex numbers (Z1 and Z2) along with their sum (Z1 + Z2) and difference (Z1 \u2212 Z2) on the complex plane. Real-time sliders allow you to adjust the real and imaginary components of both vectors  and observe the resulting vector lines simultaneously"
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: Complex_Operations
+        title: Complex Operations
+    states:
+        coordinate: [30, 20]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: '100000'
+    states:
+        coordinate: [340, 20]
+        rotation: 0
+        state: enabled
+-   name: x1
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Z1.x
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '-100'
+        step: '0.1'
+        stop: '100'
+        value: '20'
+        widget: counter_slider
+    states:
+        coordinate: [520, 20]
+        rotation: 0
+        state: enabled
+-   name: x2
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Z2.x
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '-100'
+        step: '0.1'
+        stop: '100'
+        value: '60'
+        widget: counter_slider
+    states:
+        coordinate: [1100, 20]
+        rotation: 0
+        state: enabled
+-   name: y1
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Z1.y
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '-100'
+        step: '0.1'
+        stop: '100'
+        value: '60'
+        widget: counter_slider
+    states:
+        coordinate: [790, 20]
+        rotation: 0
+        state: enabled
+-   name: y2
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Z2.y
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '-100'
+        step: '0.1'
+        stop: '100'
+        value: '40'
+        widget: counter_slider
+    states:
+        coordinate: [1380, 20]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0_0
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: x1
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [30, 330]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0_0_0
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: y1
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [30, 430]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0_0_0_0
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: y2
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [30, 690]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0_0_1
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: x2
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [30, 590]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_xx_0
+    id: blocks_add_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [1120, 380]
+        rotation: 0
+        state: enabled
+-   name: blocks_float_to_complex_0
+    id: blocks_float_to_complex
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        vlen: '1'
+    states:
+        coordinate: [350, 370]
+        rotation: 0
+        state: enabled
+-   name: blocks_float_to_complex_0_0
+    id: blocks_float_to_complex
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        vlen: '1'
+    states:
+        coordinate: [350, 660]
+        rotation: 0
+        state: enabled
+-   name: blocks_multiply_xx_0
+    id: blocks_multiply_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [1410, 480]
+        rotation: 0
+        state: enabled
+-   name: blocks_multiply_xx_0_0
+    id: blocks_multiply_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [1410, 620]
+        rotation: 0
+        state: enabled
+-   name: blocks_multiply_xx_0_1
+    id: blocks_multiply_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [1410, 760]
+        rotation: 0
+        state: enabled
+-   name: blocks_multiply_xx_0_1_0
+    id: blocks_multiply_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [1410, 900]
+        rotation: 0
+        state: enabled
+-   name: blocks_sub_xx_1
+    id: blocks_sub_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [1120, 890]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [650, 650]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_1
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [640, 360]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: complex
+        vector: (0, 1)
+        vlen: '1'
+    states:
+        coordinate: [1080, 620]
+        rotation: 0
+        state: enabled
+-   name: qtgui_const_sink_x_0
+    id: qtgui_const_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        axislabels: 'True'
+        color1: '"black"'
+        color10: '"red"'
+        color2: '"red"'
+        color3: '"blue"'
+        color4: '"green"'
+        color5: '"blue"'
+        color6: '"red"'
+        color7: '"red"'
+        color8: '"red"'
+        color9: '"red"'
+        comment: ''
+        grid: 'True'
+        label1: Z1+Z2
+        label10: ''
+        label2: Z1
+        label3: Z2
+        label4: Z1-Z2
+        label5: Z2
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '0'
+        marker10: '0'
+        marker2: '0'
+        marker3: '0'
+        marker4: '0'
+        marker5: '0'
+        marker6: '0'
+        marker7: '0'
+        marker8: '0'
+        marker9: '0'
+        name: '""'
+        nconnections: '4'
+        size: '4'
+        style1: '1'
+        style10: '0'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '3'
+        style6: '0'
+        style7: '0'
+        style8: '0'
+        style9: '0'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_AUTO
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: '""'
+        update_time: '0.1'
+        width1: '5'
+        width10: '1'
+        width2: '3'
+        width3: '3'
+        width4: '5'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        xmax: '210'
+        xmin: '-210'
+        ymax: '210'
+        ymin: '-210'
+    states:
+        coordinate: [1730, 600]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"qtgui_const_sink_x_0":[0,0,7,11],"x1":[7,3,5,1],"x2":[7,6,5,1],"y1":[7,4,5,1],"y2":[7,7,5,1]}'
+        row_height: '60'
+    states:
+        coordinate: [1680, 20]
+        rotation: 0
+        state: enabled
+connections:
+- [analog_const_source_x_0_0, '0', blocks_float_to_complex_0, '0']
+- [analog_const_source_x_0_0_0, '0', blocks_float_to_complex_0, '1']
+- [analog_const_source_x_0_0_0_0, '0', blocks_float_to_complex_0_0, '1']
+- [analog_const_source_x_0_0_1, '0', blocks_float_to_complex_0_0, '0']
+- [blocks_add_xx_0, '0', blocks_multiply_xx_0, '0']
+- [blocks_float_to_complex_0, '0', blocks_throttle2_1, '0']
+- [blocks_float_to_complex_0_0, '0', blocks_throttle2_0, '0']
+- [blocks_multiply_xx_0, '0', qtgui_const_sink_x_0, '0']
+- [blocks_multiply_xx_0_0, '0', qtgui_const_sink_x_0, '1']
+- [blocks_multiply_xx_0_1, '0', qtgui_const_sink_x_0, '2']
+- [blocks_multiply_xx_0_1_0, '0', qtgui_const_sink_x_0, '3']
+- [blocks_sub_xx_1, '0', blocks_multiply_xx_0_1_0, '0']
+- [blocks_throttle2_0, '0', blocks_add_xx_0, '1']
+- [blocks_throttle2_0, '0', blocks_multiply_xx_0_1, '0']
+- [blocks_throttle2_0, '0', blocks_sub_xx_1, '1']
+- [blocks_throttle2_1, '0', blocks_add_xx_0, '0']
+- [blocks_throttle2_1, '0', blocks_multiply_xx_0_0, '0']
+- [blocks_throttle2_1, '0', blocks_sub_xx_1, '0']
+- [blocks_vector_source_x_0_0_0, '0', blocks_multiply_xx_0, '1']
+- [blocks_vector_source_x_0_0_0, '0', blocks_multiply_xx_0_0, '1']
+- [blocks_vector_source_x_0_0_0, '0', blocks_multiply_xx_0_1, '1']
+- [blocks_vector_source_x_0_0_0, '0', blocks_multiply_xx_0_1_0, '1']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0
