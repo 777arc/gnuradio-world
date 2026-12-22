@@ -16,7 +16,7 @@ blocks:
 -   name: FFT_size
     id: variable
     parameters:
-        comment: "Tama\xF1o de la FFT\nFFT_size=2**n"
+        comment: "FFT size: \nFFT_size=2**n"
         value: 2**n
     states:
         coordinate: [490, 20]
@@ -25,7 +25,7 @@ blocks:
 -   name: n
     id: variable
     parameters:
-        comment: "Como la FFT tiene \nque ser potencia de 2\nexponente de la FFT"
+        comment: "n: exponent for \nthe FFT size \n(a power of two)"
         value: '14'
     states:
         coordinate: [690, 20]
@@ -34,7 +34,7 @@ blocks:
 -   name: samp_rate
     id: variable
     parameters:
-        comment: "Frecuencia de\nMuestreo"
+        comment: Sample rate
         value: '200000'
     states:
         coordinate: [330, 20]
@@ -45,7 +45,7 @@ blocks:
     parameters:
         affinity: ''
         alias: ''
-        comment: "convertimos de datos \ncomplejos a reales"
+        comment: "conversion of complex data\nto real data"
         maxoutbuf: '0'
         minoutbuf: '0'
         vlen: '1'
@@ -58,7 +58,7 @@ blocks:
     parameters:
         affinity: ''
         alias: ''
-        comment: "Constante para\nnormalizar salida\n0dB"
+        comment: "Constant for\nnormalizing output \nsignal to 0dB"
         const: FFT_size
         maxoutbuf: '0'
         minoutbuf: '0'
@@ -74,7 +74,7 @@ blocks:
     parameters:
         affinity: ''
         alias: ''
-        comment: "convertidor stream a vector\n(datos serie-> datos paralelo)"
+        comment: "stream-to-vector converter\n(serial data \u2192 parallel data)"
         maxoutbuf: '0'
         minoutbuf: '0'
         num_items: FFT_size
@@ -89,7 +89,7 @@ blocks:
     parameters:
         affinity: ''
         alias: ''
-        comment: Regulador de datos
+        comment: Data regulator
         ignoretag: 'True'
         limit: auto
         maximum: '0.1'
@@ -107,7 +107,7 @@ blocks:
     parameters:
         affinity: ''
         alias: ''
-        comment: "Vector de frecuencias\ncon amplitud unidad"
+        comment: "Frequency vector\nwith unit amplitude"
         maxoutbuf: '0'
         minoutbuf: '0'
         repeat: 'True'
@@ -124,7 +124,7 @@ blocks:
     parameters:
         affinity: ''
         alias: ''
-        comment: "Convertidor de vector a stream\n(datos paralelo-> datos serie)"
+        comment: "Vector-to-stream converter\n(parallel data \u2192 serial data)"
         maxoutbuf: '0'
         minoutbuf: '0'
         num_items: FFT_size
@@ -139,7 +139,7 @@ blocks:
     parameters:
         affinity: ''
         alias: ''
-        comment: "Transformada R\xE1pida \nInversa de Fourier\ndominio frecuencia-> dominio del tiempo"
+        comment: "Inverse Fast Fourier Transform\nfrequency domain -> time domain"
         fft_size: FFT_size
         forward: 'False'
         maxoutbuf: '0'
@@ -181,7 +181,7 @@ blocks:
         color7: '"yellow"'
         color8: '"dark red"'
         color9: '"dark green"'
-        comment: Analizador de Espectro
+        comment: Frequency Domain representation
         ctrlpanel: 'False'
         fc: '0'
         fftsize: FFT_size
@@ -275,7 +275,7 @@ blocks:
         color7: yellow
         color8: dark red
         color9: dark green
-        comment: ''
+        comment: Time Domain representation
         ctrlpanel: 'False'
         entags: 'True'
         grid: 'False'
@@ -346,7 +346,7 @@ blocks:
     parameters:
         affinity: ''
         alias: ''
-        comment: "Conector\nVirtual"
+        comment: Virtual connector
         stream_id: vt
     states:
         coordinate: [1460, 310]
@@ -357,7 +357,7 @@ blocks:
     parameters:
         affinity: ''
         alias: ''
-        comment: "Conector\nVirtual"
+        comment: Virtual Connector
         maxoutbuf: '0'
         minoutbuf: '0'
         stream_id: vt
@@ -391,3 +391,4 @@ connections:
 metadata:
     file_format: 1
     grc_version: 3.11.0.0
+
