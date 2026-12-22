@@ -244,6 +244,14 @@ make this work (all handled by the build): everything is `-fPIC`; `MAIN_MODULE=2
 + `EXPORT_ALL` + whole-archived core + a generated `side_exports.rsp` export every
 symbol the side modules import; side modules use `-sWASM_BIGINT` to match Qt's
 ABI; and `patch_runner_js.py` fixes a Qt+MAIN_MODULE `addFunction` assertion.
+That script also releases the main thread's `Atomics.waitAsync` on `pagehide`:
+Emscripten's thread mailbox leaves one permanently pending, Firefox never drops
+it, and each Run leaked its whole WASM heap (~150 MB resident, 4 GiB of address
+space) until the tab ran out of memory — a page reload did not free it either. The
+editor releases it a task earlier still, through `releaseRunnerHeap()`, wherever it
+unloads a runner frame, or the heap lingers until some later full collection. To check
+for a regression, Run and Stop repeatedly in Firefox and watch the content
+process's memory; Chromium does not show it.
 Verify with `node test/test_lazy_scenarios.mjs`.
 
 **A side module is staged in the filesystem before it is `dlopen`'d, and that is

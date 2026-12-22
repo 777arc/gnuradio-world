@@ -201,7 +201,7 @@ in order:
 3. **`digital/welcome_example.grc`**, otherwise — a first visit still lands
    on it, and it is marked `canvasIsDefaultExample` as before.
 
-Three rules keep those from contradicting each other:
+A few rules keep those from contradicting each other:
 
 - **The untouched welcome example is never written**, nor is an embed's canvas
   or a training lesson's: `persistWorkspace()` returns early for all three. So
@@ -222,6 +222,12 @@ Three rules keep those from contradicting each other:
   clear each other, and the first edit clears either one. A `.grc` from the web
   is untrusted, like an opened file: it never goes through
   `trustExampleJavaScript()`, so its JS Block code asks before running.
+- **Following a link is not an edit.** A page opened on `#example=` or `#url=`,
+  or on a bare `#recording=` (which leaves the canvas empty), does not write the
+  saved canvas until its first edit: the address bar already brings it back, and
+  writing it would destroy the last visit's unsaved work, which may still be open
+  in another tab. One-shot keys (`#fg=`, `#duplicate=`) are consumed on load, so
+  those canvases are saved at once.
 - **New and Close (`clearFlowgraph`) drop the saved canvas** rather than saving
   the blank one, so a reload after New opens on the welcome example, not on
   nothing.

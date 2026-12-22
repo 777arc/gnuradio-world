@@ -84,8 +84,13 @@ jobs:
           fi
           state=${f[0]} head_repo=${f[1]} head_ref=${f[2]}
 
+          # Merged or closed while its build was still running -- routine for a
+          # PR merged right after a push. Not an error: skip the rest and pass,
+          # so the run does not show up as a failure on main.
           if [ "$state" != "open" ]; then
-            echo "PR #$pr is $state — nothing to preview."; exit 1
+            echo "::notice::PR #$pr is $state — nothing to preview."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           if [ "$head_repo" != "$EXPECT_REPO" ] || [ "$head_ref" != "$EXPECT_BRANCH" ]; then
             echo "::error::PR #$pr head is $head_repo:$head_ref but the build ran from $EXPECT_REPO:$EXPECT_BRANCH"
@@ -97,6 +102,7 @@ jobs:
           echo "Verified PR #$pr ($head_repo:$head_ref)"
 
       - name: Download site
+        if: steps.pr.outputs.skip != 'true'
         uses: actions/download-artifact@v4
         with:
           name: preview-site
@@ -109,6 +115,7 @@ jobs:
       # SharedArrayBuffer, so the editor would load and the runner would die the
       # moment someone pressed Run.
       - name: Sanity-check the artifact
+        if: steps.pr.outputs.skip != 'true'
         run: |
           set -euo pipefail
           for f in index.html _headers _redirects runner/build/runner.html; do
@@ -118,6 +125,7 @@ jobs:
             || { echo "::error::_headers lost the cross-origin isolation rules"; exit 1; }
 
       - name: Deploy preview to Cloudflare Pages
+        if: steps.pr.outputs.skip != 'true'
         id: cf
         uses: cloudflare/wrangler-action@v3
         with:
@@ -126,6 +134,7 @@ jobs:
           command: pages deploy site --project-name=${{ env.PAGES_PROJECT }} --branch=${{ steps.pr.outputs.branch }}
 
       - name: Comment the preview link
+        if: steps.pr.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}

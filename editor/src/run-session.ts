@@ -6,6 +6,7 @@ import type { FlowgraphWarning } from './validation';
 import type { EditorGraphState } from './editor-state';
 import type { TrainingSession } from './training';
 import type { UsbPreparationProblem, UsbRadio } from './usb-radio';
+import { releaseRunnerHeap } from './runner-frame';
 import {
   RECORDING_ID,
   RECORDING_PARAM,
@@ -575,10 +576,14 @@ export function stopFlowgraph(deps: RunSessionDeps, session: RunSessionState): v
   const unload = () => {
     // Only if this is still the run we were asked to stop.
     if (generation !== session.generation) return;
-    frame.src = 'about:blank';   // unloading the iframe stops its WASM workers
     session.finishing = false;
     deps.setRunnerRunning(false);
     deps.log('■ flowgraph stopped');
+    void releaseRunnerHeap(frame).then(() => {
+      // A run started in the meantime has already claimed the frame.
+      if (generation !== session.generation) return;
+      frame.src = 'about:blank';   // unloading the iframe stops its WASM workers
+    });
   };
   if (finishing) {
     // Hidden, but still running: the writer worker needs the frame alive to

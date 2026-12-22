@@ -47,6 +47,27 @@ SPDX-License-Identifier: LicenseRef-Qt-Commercial OR GPL-3.0-only
       }
       window.__grPostToEditor = postToEditor;
 
+      // A runtime that died rather than a flowgraph that failed to build: C++
+      // is in no state to report it, so nothing reached the editor and it sat
+      // on "Running flowgraph…" over a dead runner. gr-error makes the editor
+      // log the reason and unload this frame, which is also what frees the
+      // memory a next Run needs.
+      const OUT_OF_MEMORY = /out of memory|could not allocate memory/i;
+      let runtimeDeathReported = false;
+      function reportRuntimeDeath(reason) {
+        if (runtimeDeathReported) return;
+        runtimeDeathReported = true;
+        postToEditor({
+          type: 'gr-error',
+          message: OUT_OF_MEMORY.test(reason)
+            ? 'the browser ran out of memory, so the flowgraph was stopped. Your ' +
+              'flowgraph is still on the canvas — press Run to try again. If it ' +
+              'keeps happening, save the flowgraph, then close other tabs or ' +
+              `restart the browser. (${reason})`
+            : reason,
+        });
+      }
+
       // Emscripten evaluates PTHREAD_POOL_SIZE when runner_entry() starts, so
       // select the prewarmed tier now, before runner.js is instantiated by Qt.
       // One worker is reserved for the detached top-block run thread; GNU Radio
@@ -1714,6 +1735,11 @@ SPDX-License-Identifier: LicenseRef-Qt-Commercial OR GPL-3.0-only
             printErr: (text) => {
               console.log(text);
               if (!benignStderr(text)) queueStdout(text);
+              // Emscripten's worker.onerror, which only ever prints. A pthread
+              // that could not get memory is never coming back, and a run
+              // waiting on it would wait for good.
+              if (/^worker sent an error!/.test(text) && OUT_OF_MEMORY.test(text))
+                reportRuntimeDeath(String(text));
             },
             qt: {
               onLoaded: () => showUi(screen),
@@ -1725,6 +1751,8 @@ SPDX-License-Identifier: LicenseRef-Qt-Commercial OR GPL-3.0-only
                 status.textContent +=
                   exitData.text !== undefined ? ` (${exitData.text})` : '';
                 showUi(spinner);
+                if (exitData.crashed)
+                  reportRuntimeDeath(exitData.text || 'the runner crashed');
               },
               entryFunction: window.runner_entry,
               containerElements: [screen],
@@ -1736,6 +1764,7 @@ SPDX-License-Identifier: LicenseRef-Qt-Commercial OR GPL-3.0-only
           console.error(error.stack);
           status.textContent = `Runner failed: ${error.message || error}`;
           showUi(spinner);
+          reportRuntimeDeath(String(error.message || error));
         }
       }
     </script>

@@ -498,6 +498,12 @@ def structural_enums(block: dict[str, Any]) -> list[dict[str, Any]]:
                     after = structural_text[position + len(token):position + len(token) + 1]
                     if before.isalnum() or before in "_:<," or after.isalnum() or after in "_:>" :
                         structural = True
+        # Inside a string literal in make ("${type}", Transcendental's) the option
+        # itself is the text, so it must be fixed per variant: a runtime choice()
+        # spliced between quotes cannot compile. (Declarations are not checked:
+        # Throttle's quoted "${limit}" there is superseded by throttle_limit().)
+        if f'"${{{pid}}}"' in str(templates.get("make", "")):
+            structural = True
         if structural:
             result.append(param)
     return result

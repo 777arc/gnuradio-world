@@ -266,6 +266,16 @@ blocks_tags_strobe:
     declarations: 'blocks::tags_strobe::sptr ${id};'
     make: 'this->${id} = blocks::tags_strobe::make(${type.size}*${vlen}, ${value}, ${nsamps}, ${key});'
 
+# Upstream's C++ template writes the type as `"$type"`, Cheetah shorthand that
+# Mako leaves as literal text, so every Transcendental was built with the type
+# string "$type" and threw "could not find transcendental function for
+# sqrt_$type". Same template with the substitution spelled `${type}`.
+blocks_transcendental:
+  cpp_templates:
+    includes: ['#include <gnuradio/blocks/transcendental.h>']
+    declarations: 'blocks::transcendental::sptr ${id};'
+    make: 'this->${id} = blocks::transcendental::make(${name}, "${type}");'
+
 # Tag Object is a GRC *variable* holding one gr::tag_t, not a block, so it has no
 # cpp_templates to give it: registry.cpp constructs it into the runtime tag
 # registry and Vector Source's `tags` parameter names it. Retyped only so its
