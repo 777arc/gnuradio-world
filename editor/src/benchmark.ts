@@ -25,6 +25,8 @@
 // pump samples through the block?".
 //
 // Like debug-panel.ts, it touches the editor only through BenchmarkDeps.
+import { releaseRunnerHeap } from './runner-frame';
+
 export interface BenchmarkDeps {
   /** main.ts's modal opener: (title, buildBody, wide) -> the overlay element. */
   openDialog: (title: string, build: (body: HTMLElement) => void, wide?: boolean) => HTMLElement;
@@ -424,6 +426,7 @@ async function measureCase(
   // It doubles as the identity every read below is checked against.
   const search = `?benchmark=${encodeURIComponent(benchmark.key)}` +
     (benchmark.scheduler ? `&scheduler=${encodeURIComponent(benchmark.scheduler)}` : '');
+  await releaseRunnerHeap(frame);   // the previous case's
   frame.src = `/runner/build/runner.html${search}#${encodeURIComponent(benchmark.grc)}`;
 
   const deadline = Date.now() + START_TIMEOUT_MS;
@@ -683,6 +686,7 @@ export function showBenchmarkDialog(deps: BenchmarkDeps): void {
         window.clearInterval(ticker);
         track.hidden = true;
         fill.style.width = '0%';
+        await releaseRunnerHeap(frame);
         frame.src = 'about:blank';   // unloading the iframe stops its WASM workers
         frame.remove();
         if (benchFrame === frame) benchFrame = null;

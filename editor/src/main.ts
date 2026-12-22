@@ -5730,7 +5730,15 @@ export const editorReady = paletteReady.then(async () => {
   // load path chose for it.
   applyZoomFromUrl();
   applyCenterFromUrl();
-  historyReady = true; resetHistory();
+  // Following a link is not an edit. While the address bar still names what is on
+  // the canvas (or names only a recording, leaving it empty) a reload needs no
+  // saved copy, and writing one would replace the last visit's unsaved work --
+  // possibly still open in another tab. The first edit saves as usual.
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const linkOwnsCanvas = !oauthSnapshot &&
+    (loaded ? hash.has('example') || hash.has('url') : opened);
+  if (linkOwnsCanvas) { resetHistory(); historyReady = true; }
+  else { historyReady = true; resetHistory(); }
   // A framed flowgraph, an OAuth callback and a link that explicitly asks to
   // start running all have a more specific job than introducing the site. None
   // marks the welcome as seen, so the next ordinary visit can still show it.

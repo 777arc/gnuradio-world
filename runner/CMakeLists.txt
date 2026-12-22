@@ -233,7 +233,8 @@ target_link_options(runner PRIVATE
 # tracked deps).
 set_property(TARGET runner APPEND PROPERTY LINK_DEPENDS
   ${CMAKE_CURRENT_SOURCE_DIR}/src/diag.js
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/js_runtime.js)
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/js_runtime.js
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/patch_runner_js.py)
 
 # Optimized/release artifact: configure with -DCMAKE_BUILD_TYPE=Release to run the
 # link-time whole-program wasm-opt pass (the default link is -O0, which is why the
@@ -245,7 +246,8 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
   target_link_options(runner PRIVATE -Oz)
 endif()
 
-# Patch the generated runner.js for the Qt+MAIN_MODULE addFunction-signature bug.
+# Patch the generated runner.js: the Qt+MAIN_MODULE addFunction-signature bug, and
+# the Atomics.waitAsync waiter Firefox never lets go of. See the script's header.
 add_custom_command(TARGET runner POST_BUILD
   COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/src/patch_runner_js.py
           ${CMAKE_CURRENT_BINARY_DIR}/runner.js
@@ -326,7 +328,7 @@ add_custom_command(TARGET runner POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy_directory
           ${CMAKE_CURRENT_SOURCE_DIR}/src/pyodide
           ${CMAKE_CURRENT_BINARY_DIR}/pyodide
-  COMMENT "Patching runner.js addFunction signature default")
+  COMMENT "Patching runner.js")
 set_property(TARGET runner APPEND PROPERTY LINK_DEPENDS
   ${CMAKE_CURRENT_SOURCE_DIR}/src/runner.html
   ${CMAKE_CURRENT_SOURCE_DIR}/src/gnuradio_world_logo.svg

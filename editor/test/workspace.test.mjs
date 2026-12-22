@@ -133,6 +133,8 @@ assert.match(main, /if \(!EMBEDDED\) setExampleHash\(null\);\n  graphHistory\.sp
 }
 assert.match(main, /if \(!loaded && !opened\) await openStartupCanvas\(\);/,
   'the saved canvas is consulted only after the URL has had its say');
+assert.match(main, /if \(linkOwnsCanvas\) \{ resetHistory\(\); historyReady = true; \}/,
+  'merely opening a link never overwrites the canvas saved by the last visit');
 assert.match(main, /window\.addEventListener\('pagehide', \(\) => autosave\.flush\(\)\)/);
 assert.ok(main.includes("await loadExampleByName('digital/welcome_example.grc', /* updateHash */ false);\n    canvasIsDefaultExample = true;"),
   'the welcome example is still marked as the editor\'s own after the fallback load');
