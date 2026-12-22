@@ -7,6 +7,7 @@
 #include "grc_yaml.hpp"
 #include "grc_lower.hpp"
 #include "live_expr.hpp"
+#include "py_literal.hpp"
 
 #include <cassert>
 #include <cmath>
@@ -724,6 +725,47 @@ int main() {
         assert(pairs.count("sig1>snk") && pairs.count("sig2>snk") &&
                pairs.size() == 2);
 
+    }
+
+    // py_literal: QT GUI Graphic Overlay's overlay list, as upstream's default
+    // writes it and as the editor's Run path rewrites it.
+    {
+        using py_literal::Value;
+        const Value list = py_literal::parse(
+            "[{'filename':'/a.png','x':10,'y':0,'scalefactor':1},"
+            " {\"filename\": \"/b.png\", 'x': -1, 'y': -1, 'scalefactor': 2.5},]");
+        assert(list.kind == Value::List && list.items.size() == 2);
+        const Value& first = list.items[0];
+        assert(first.kind == Value::Dict && first.keys.size() == 4);
+        assert(first.keys[0].text == "filename" && first.items[0].text == "/a.png");
+        assert(py_literal::dict_get(first, "x")->kind == Value::Int &&
+               py_literal::dict_get(first, "x")->integer == 10);
+        const Value& second = list.items[1];
+        assert(py_literal::dict_get(second, "x")->integer == -1);
+        assert(py_literal::dict_get(second, "scalefactor")->kind == Value::Float &&
+               py_literal::dict_get(second, "scalefactor")->real == 2.5);
+        assert(!py_literal::dict_get(second, "missing"));
+
+        // Tuples: (x) is x, (x,) and a bare top-level x, y are tuples.
+        assert(py_literal::parse("(3)").kind == Value::Int);
+        assert(py_literal::parse("(3,)").kind == Value::Tuple);
+        const Value bare = py_literal::parse("{'x': 1}, {'x': 2}");
+        assert(bare.kind == Value::Tuple && bare.items.size() == 2);
+        // Scalars, escapes, adjacent-string concatenation, a repeated key.
+        const Value misc = py_literal::parse(
+            "{'t': True, 'f': False, 'n': None, 'e': 1e3, 's': 'it\\'s' \" ok\", 't': 2}");
+        assert(misc.keys.size() == 5);
+        assert(py_literal::dict_get(misc, "t")->kind == Value::Int);   // last value wins
+        assert(misc.keys[0].text == "t");                              // first position kept
+        assert(py_literal::dict_get(misc, "n")->kind == Value::None);
+        assert(py_literal::dict_get(misc, "e")->kind == Value::Float);
+        assert(py_literal::dict_get(misc, "s")->text == "it's ok");
+        // A name the editor did not resolve, and malformed input, throw by name.
+        for (const char* bad : { "[{'filename': overlayfile}]", "[1, 2", "{'x' 1}", "", "[1] 2" }) {
+            bool threw = false;
+            try { py_literal::parse(bad); } catch (const std::runtime_error&) { threw = true; }
+            assert(threw);
+        }
     }
 
     std::cout << "grc_test: parser + lowering OK\n";

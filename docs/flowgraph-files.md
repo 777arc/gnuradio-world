@@ -268,6 +268,18 @@ in a browser, that is the right trade.
   `blocks/overlays/<module>/metadata.yml` and reaches the runner as its own
   source text, which `wasm_registry::string_vector()` parses. As with `pmt`,
   the .grc keeps the Python spelling and still round-trips to desktop GRC.
+- **A Python literal is walked, not evaluated whole.** QT GUI Graphic Overlay's
+  `overlayList` is a list of dicts that upstream hands to `pmt.to_pmt()`, and
+  `expr.ts` has no dicts. It is retyped to the browser-only `py_literal` dtype.
+  On the Run path, `resolvePyLiteral()` in
+  [`py-literal.ts`](../editor/src/py-literal.ts) walks the dicts, lists and
+  tuples and evaluates each scalar inside through `expr.ts`, so
+  `{'filename': overlayfile}` names the variable's value. Numbers keep their
+  own spelling, since Python's `1` and `1.0` are a long and a double. The runner's
+  [`py_literal.hpp`](../runner/src/py_literal.hpp) then reads literals alone,
+  and `wasm_registry::py_literal_pmt()` builds the PMT `pmt.to_pmt()` would. As
+  with `pmt`, the .grc keeps the Python spelling, and a fixture handed straight
+  to `runner.html` must carry the literal already resolved.
 - **Tag Object is a variable, not a block.** `variable_tag_object` builds one
   `gr::tag_t` into `wasm_registry::runtime_tag_objects()` before any block is
   constructed — the same pre-pass `variable_constellation` uses, listed in

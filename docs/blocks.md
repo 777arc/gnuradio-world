@@ -415,6 +415,49 @@ the parser's `(type, text)` tuples and whose QTimer paints them (message handler
 run on GR threads; widgets are main-thread only). See
 `example_flowgraphs/gr-rds/rds_receiver.grc`.
 
+### The Graphic Item shows a picture, and the browser decodes it
+
+gr-qtgui's QT GUI Graphic Item (`qtgui_graphicitem`) is a Python `QLabel`
+upstream, and its demo feeder, QT GUI Graphic Overlay Sample Source
+(`qtgui_graphicoverlay`), a Python thread. Both keep upstream's ids, parameters
+and message contract, rebuilt in
+[`blocks/src/qtgui_graphic_item.hpp`](../blocks/src/qtgui_graphic_item.hpp) and
+[`qtgui_graphic_overlay.hpp`](../blocks/src/qtgui_graphic_overlay.hpp). What
+differs:
+
+- **A file is a URL.** The item's `file` is a URL, or a picture bound with
+  Browse (it is in `LOCAL_FILE_PARAMS`). A path arriving on the `filename` port,
+  and every overlay's `filename`, is a URL only: same-origin like
+  `/example_images/earth.jpg`, or served with permissive CORS. Validation refuses
+  a desktop path, or one built with `subprocess`/`gnuradio-config-info` as every
+  upstream example does, before Run (`looksLikeLocalPath()` in
+  `editor/src/py-literal.ts`), so a native flowgraph opens and saves fine but
+  says why it cannot run until its pictures are re-pointed.
+- **Decoding is the browser's**, through the same helpers as Image File Source
+  (`startImageJob` and `__grLoadImageRGBA` in `runner.html`). Everything happens on
+  the GUI thread: the constructor starts the job, and a `QTimer` polls it without
+  blocking. Message handlers only queue. Each overlay file is fetched once and
+  cached. A load that fails is an error-level log, so the runner's verdict
+  becomes RUNNER_FAIL, the browser's equivalent of upstream's `gr.log.error`
+  (and its `sys.exit` for the main picture).
+- **A picture sent to `filename` replaces the original.** Upstream swaps only the
+  displayed pixmap, so the new picture is unscaled until the next resize, which
+  then brings back the old one. Here the scaling rules apply to it.
+- **Repeat off sends the list once.** Upstream's loop is `while repeat`, so a list
+  with a positive delay and Repeat off sends nothing at all. Here it is sent
+  once, item by item.
+- **The overlay list is a `py_literal`** (see
+  [flowgraph-files.md](flowgraph-files.md)), converted to exactly the PMT that
+  `pmt.to_pmt()` would build. The palette default names
+  `/example_images/satdishsmall.png`, because upstream's `exampleoverlay.png`
+  does not exist anywhere.
+
+`example_flowgraphs/qtgui/graphic_item_overlay.grc` is upstream's
+`test_graphicitem_overlay.grc` re-pointed at this site, and
+`test/fixtures/wasm_qtgui_graphic_item.grc` the smoke case. QT GUI App Background
+(`qtgui_grbackground`) stays greyed out: it is not a block at all, but a
+stylesheet applied to the native window.
+
 ### The musical keyboard is a source and a widget
 
 `wasm_musical_keyboard_source` combines the SamSonic piano widget with a

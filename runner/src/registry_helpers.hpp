@@ -1,5 +1,6 @@
 #pragma once
 
+#include "py_literal.hpp"
 #include "registry.hpp"
 
 #include <gnuradio/gr_complex.h>
@@ -675,6 +676,66 @@ inline pmt::pmt_t pmt_value(const nlohmann::json& params,
     // `"3"` (a symbol) has to stay distinguishable from `3` (a number).
     const std::string value = item->is_string() ? item->get<std::string>() : item->dump();
     return pmt_from_expression(value.empty() ? fallback : value);
+}
+
+// --- Python literals -------------------------------------------------------
+//
+// A `py_literal` parameter (a browser-only dtype; see tools/block_overrides.py)
+// holds a Python literal that native GRC hands to pmt.to_pmt(). This builds the
+// same PMT pmt_to_python.py's python_to_pmt() would, shape for shape, so a
+// receiver written against native messages -- an Embedded Python Block calling
+// pmt.to_python(), say -- reads the same thing here: dict -> PMT dict built by
+// dict_add in source order, list -> PMT vector, tuple -> PMT tuple, str ->
+// symbol, int -> long, float -> double, bool -> bool, None -> PMT_NIL.
+inline pmt::pmt_t py_literal_pmt(const py_literal::Value& value)
+{
+    using py_literal::Value;
+    switch (value.kind) {
+    case Value::None: return pmt::PMT_NIL;
+    case Value::Bool: return pmt::from_bool(value.boolean);
+    case Value::Int: return pmt::from_long(static_cast<long>(value.integer));
+    case Value::Float: return pmt::from_double(value.real);
+    case Value::Str: return pmt::string_to_symbol(value.text);
+    case Value::List: {
+        pmt::pmt_t vector = pmt::make_vector(value.items.size(), pmt::PMT_NIL);
+        for (std::size_t i = 0; i < value.items.size(); ++i)
+            pmt::vector_set(vector, i, py_literal_pmt(value.items[i]));
+        return vector;
+    }
+    case Value::Tuple: {
+        pmt::pmt_t vector = pmt::make_vector(value.items.size(), pmt::PMT_NIL);
+        for (std::size_t i = 0; i < value.items.size(); ++i)
+            pmt::vector_set(vector, i, py_literal_pmt(value.items[i]));
+        return pmt::to_tuple(vector);
+    }
+    case Value::Dict: {
+        pmt::pmt_t dict = pmt::make_dict();
+        for (std::size_t i = 0; i < value.keys.size(); ++i)
+            dict = pmt::dict_add(dict, py_literal_pmt(value.keys[i]),
+                                 py_literal_pmt(value.items[i]));
+        return dict;
+    }
+    }
+    return pmt::PMT_NIL;
+}
+
+// The parsed literal of a `py_literal` parameter, read as its source text.
+// Not text(): that strips one pair of quotes, which here belong to the value.
+inline py_literal::Value py_literal_value(const nlohmann::json& params,
+                                          const char* key,
+                                          const std::string& fallback)
+{
+    auto item = params.find(key);
+    std::string source = fallback;
+    if (item != params.end() && !item->is_null())
+        source = item->is_string() ? item->get<std::string>() : item->dump();
+    if (detail::trim(source).empty())
+        source = fallback;
+    try {
+        return py_literal::parse(source);
+    } catch (const std::exception& error) {
+        throw std::runtime_error(std::string(key) + ": " + error.what());
+    }
 }
 
 // --- Tag objects ------------------------------------------------------------

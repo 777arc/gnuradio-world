@@ -317,4 +317,39 @@ for (const src of ['1/0', '1//0', '1%0', '0**-1'])
   passed += 7;
 }
 
+// py-literal.ts: the Run path's rewrite of a `py_literal` parameter (QT GUI
+// Graphic Overlay's overlay list) into a literal runner/src/py_literal.hpp reads.
+// Structure is walked, scalars go through this evaluator, and a number keeps its
+// own spelling so Python's 1 and 1.0 stay a long and a double.
+{
+  const { resolvePyLiteral, pyRepr, looksLikeLocalPath } = await bundleModule('../src/py-literal.ts');
+  const scope = { overlayfile: '/example_images/satdishsmall.png', x0: 10, quote: "it's" };
+  const resolved = resolvePyLiteral(
+    "[{'filename':overlayfile,'x':x0*2,'y':0,'scalefactor':1.0}, {'filename': overlayfile + '?v=2', 'x': -1, 'y': -1}]",
+    scope);
+  assert.deepEqual(resolved, {
+    ok: true,
+    text: "[{'filename': '/example_images/satdishsmall.png', 'x': 20, 'y': 0, 'scalefactor': 1.0}, " +
+      "{'filename': '/example_images/satdishsmall.png?v=2', 'x': -1, 'y': -1}]",
+    strings: ['filename', '/example_images/satdishsmall.png', 'x', 'y', 'scalefactor',
+      'filename', '/example_images/satdishsmall.png?v=2', 'x', 'y'],
+  });
+  assert.equal(resolvePyLiteral("{'s': quote}", scope).text, `{'s': "it's"}`);
+  assert.equal(resolvePyLiteral('(1)', scope).text, '1');
+  assert.equal(resolvePyLiteral('(1,)', scope).text, '(1,)');
+  assert.equal(resolvePyLiteral("{'a': 1}, {'b': None}", scope).text, "({'a': 1}, {'b': None})");
+  assert.equal(resolvePyLiteral("{'f': max(1, 2)}", scope).text, "{'f': 2}");
+  const missing = resolvePyLiteral("[{'filename': nowhere}]", scope);
+  assert.equal(missing.ok, false);
+  assert.match(missing.error, /"nowhere" could not be evaluated/);
+  assert.equal(resolvePyLiteral("[1, 2", scope).ok, false);
+  assert.equal(pyRepr('a\\b'), "'a\\\\b'");
+  for (const local of ['/home/me/a.png', '~/a.png', 'C:\\pics\\a.png', 'file:///tmp/a.png',
+    'subprocess.getoutput("gnuradio-config-info --prefix") + "/x.png"'])
+    assert.equal(looksLikeLocalPath(local), true, local);
+  for (const url of ['/example_images/a.png', 'https://example.com/a.png', 'a.png', ''])
+    assert.equal(looksLikeLocalPath(url), false, url);
+  passed += 16;
+}
+
 console.log(`expr.test: ${passed} assertions passed`);

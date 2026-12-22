@@ -16,6 +16,7 @@ import {
 } from './grid';
 import { arrangeFlowgraph, type LayoutNode } from './layout';
 import { evaluate as evalExpr, buildScope, formatValue as fmtExprVal, serializeForRunner, type Scope, type Value } from './expr';
+import { resolvePyLiteral } from './py-literal';
 import { wrapNoteText, NOTE_FONT_SIZE, NOTE_ID, NOTE_BG_PARAM,
   normalizeNoteColor } from './note';
 import {
@@ -324,11 +325,13 @@ installNativeBlockParams();
 const LOCAL_FILE_PARAMS: Record<string, string> = {
   blocks_file_source: 'file',
   paint_image_source: 'image_file',   // gr-paint's Image File Source
+  qtgui_graphicitem: 'file',          // QT GUI Graphic Item
 };
 // What the native file input offers, per block: an Image File Source only ever
 // wants a picture, where a File Source takes any IQ file.
 const LOCAL_FILE_ACCEPT: Record<string, string> = {
   paint_image_source: 'image/*',
+  qtgui_graphicitem: 'image/*',
 };
 
 // GR World Recording (RECORDING_ID/RECORDING_PARAM, defined beside the .grc
@@ -2004,6 +2007,14 @@ function resolveParamsForRun(inst: Inst, scope: Scope, live?: LiveContext): Reco
     // `list(range(-26, -21)) + ...`; the vector dtypes cover the commonest GRC
     // idiom of all, filter taps written as `firdes.low_pass(...)` or
     // `[1/sps] * sps`. Neither is something the runner can evaluate itself.
+    // A Python literal (Graphic Overlay's overlay list): dicts are beyond
+    // expr.ts, so py-literal.ts walks the structure and evaluates each scalar
+    // in it. Validation reports the ones that fail; they are left as written.
+    if (dtype === 'py_literal') {
+      const resolved = typeof out[p.id] === 'string' ? resolvePyLiteral(out[p.id], scope) : null;
+      if (resolved?.ok) out[p.id] = resolved.text;
+      continue;
+    }
     if (p.type !== 'number' && !p.raw && !EVALUATED_DTYPES.has(dtype)) continue;
     const raw = out[p.id];
     if (typeof raw !== 'string') continue;          // already a numeric/bool literal

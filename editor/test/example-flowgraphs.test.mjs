@@ -144,7 +144,10 @@ for (const file of files) {
       // Symbolic constants and runtime-object constructors (window.WIN_HAMMING,
       // digital.constellation_bpsk().base()) are passed through by design. Only
       // arithmetic has to survive expr.ts.
-      if (!/[-+*/%]|\*\*/.test(value)) continue;
+      // Operators inside a string literal are text: a path variable such as
+      // `'/example_images/satdishsmall.png'` holds no arithmetic at all.
+      const code = value.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g, "''");
+      if (!/[-+*/%]|\*\*/.test(code)) continue;
       const result = evaluate(value, scope);
       assert.ok(result.ok && typeof result.value !== 'string',
         `${file}: ${block.name}.${param.id} = ${value}\n` +

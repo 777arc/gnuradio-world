@@ -1,0 +1,92 @@
+options:
+    parameters:
+        author: ''
+        comment: ''
+        copyright: ''
+        description: Adapted from GNU Radio's own example (gr-qtgui/examples/test_graphicitem_overlay.grc). A satellite dish is animated across a picture of the earth by sending the Graphic Item overlay messages.
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: Graphic_Item_Overlay
+        title: Graphic Item Overlay
+    states:
+        coordinate: [10, 10]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: overlayfile
+    id: variable
+    parameters:
+        comment: ''
+        value: '''/example_images/satdishsmall.png'''
+    states:
+        coordinate: [600, 10]
+        rotation: 0
+        state: enabled
+-   name: blocks_message_debug_0
+    id: blocks_message_debug
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        en_uvec: 'True'
+        log_level: info
+    states:
+        coordinate: [610, 150]
+        rotation: 0
+        state: enabled
+-   name: qtgui_graphicitem_0
+    id: qtgui_graphicitem
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        file: /example_images/earth.jpg
+        fixedsize: 'False'
+        gui_hint: ''
+        height: '240'
+        scaleImage: 'True'
+        width: '320'
+    states:
+        coordinate: [610, 330]
+        rotation: 0
+        state: enabled
+-   name: qtgui_graphicoverlay_0
+    id: qtgui_graphicoverlay
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        listDelay: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        overlayList: '[{''filename'':overlayfile,''x'':10,''y'':0,''scalefactor'':1},{''filename'':overlayfile,''x'':20,''y'':20,''scalefactor'':2},{''filename'':overlayfile,''x'':30,''y'':40,''scalefactor'':2},{''filename'':overlayfile,''x'':40,''y'':60,''scalefactor'':3},{''filename'':overlayfile,''x'':50,''y'':80,''scalefactor'':4}]'
+        repeat: 'True'
+    states:
+        coordinate: [10, 180]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{}'
+        row_height: '60'
+    states:
+        coordinate: [310, 10]
+        rotation: 0
+        state: enabled
+connections:
+-   src_blk_id: qtgui_graphicoverlay_0
+    src_port_id: overlay
+    snk_blk_id: blocks_message_debug_0
+    snk_port_id: print
+-   src_blk_id: qtgui_graphicoverlay_0
+    src_port_id: overlay
+    snk_blk_id: qtgui_graphicitem_0
+    snk_port_id: overlay
+metadata:
+    file_format: 2
+    grc_version: 3.11.0.0

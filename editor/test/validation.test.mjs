@@ -208,6 +208,50 @@ assert.ok(invalid.some(issue => issue.message.includes('unsupported value')));
     'a runtime-object variable is not treated as a live GUI control');
 }
 
+// QT GUI Graphic Item and its Overlay Sample Source, as native GRC writes them:
+// upstream's test_graphicitem_overlay.grc builds every picture's path with
+// gnuradio-config-info, which a browser can never open. The flowgraph still
+// loads; validation is what says why it cannot run, before the runner fails a
+// fetch.
+{
+  const graphicPorts = {
+    ...ports,
+    def: block => block.id === 'qtgui_graphicitem'
+      ? ({ label: 'QT GUI Graphic Item', inputs: 0, outputs: 0,
+           params: [{ id: 'file', label: 'File', type: 'string', dtype: 'file_open', def: '' }] })
+      : block.id === 'qtgui_graphicoverlay'
+        ? ({ label: 'QT GUI Graphic Overlay Sample Source', inputs: 0, outputs: 0,
+             params: [{ id: 'overlayList', label: 'Overlay Dict or List(dict)', type: 'string',
+                        dtype: 'py_literal', def: '' }] })
+        : DEFS[block.id],
+  };
+  const nativeFile = 'subprocess.getoutput("gnuradio-config-info --prefix") + ' +
+    '"/share/gnuradio/examples/qt-gui/satdishsmall.png"';
+  const overlayfile = inst('ovf', 'variable', 'overlayfile', { value: nativeFile });
+  const item = inst('item', 'qtgui_graphicitem', 'item', { file: nativeFile });
+  const overlay = inst('ovl', 'qtgui_graphicoverlay', 'ovl', {
+    overlayList: "[{'filename':overlayfile,'x':10,'y':0,'scalefactor':1}]",
+  });
+  const messages = () => validateFlowgraph([overlayfile, item, overlay], [], graphicPorts)
+    .filter(issue => issue.blocking).map(issue => `${issue.field}: ${issue.message}`);
+  const native = messages();
+  assert.ok(native.some(m => m.startsWith('file:') && m.includes('a file on the computer') &&
+    m.includes('Browse')), 'a desktop path in Graphic Item File is reported');
+  assert.ok(native.some(m => m.startsWith('overlayList:') && m.includes('"overlayfile"')),
+    'an overlay list naming a variable that cannot evaluate is reported');
+
+  // Pointed at this site, both run.
+  overlayfile.params.value = "'/example_images/satdishsmall.png'";
+  item.params.file = '/example_images/earth.jpg';
+  assert.deepEqual(messages(), []);
+  // A literal desktop path inside the list is caught as well, and a malformed
+  // literal names what is wrong with it.
+  overlay.params.overlayList = "{'filename': '/home/me/dish.png', 'x': 1, 'y': 2}";
+  assert.ok(messages().some(m => m.includes('"/home/me/dish.png"')));
+  overlay.params.overlayList = "[{'filename': 'a.png', 'x' 1}]";
+  assert.ok(messages().some(m => m.startsWith('overlayList: ') && m.includes("'x' 1")));
+}
+
 const live = inst('range', 'variable_qtgui_range', 'freq', {
   label: '', rangeType: 'float', value: 10, start: 20, stop: 10, step: 0,
   widget: 'slider', orient: 'QtCore.Qt.Horizontal', min_len: 0,

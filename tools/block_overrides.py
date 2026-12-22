@@ -85,6 +85,13 @@ Supported keys, all optional except where an entry would otherwise do nothing:
     ``('range','velocity')``); the generator renders it as
     ``wasm_registry::string_vector()``, which parses that sequence rather than
     the JSON the ordinary vector reader wants.
+    ``py_literal`` is for a ``raw`` parameter holding a Python *literal* that
+    upstream hands to ``pmt.to_pmt()`` -- dicts, lists, tuples, strings,
+    numbers (QT GUI Graphic Overlay's ``overlayList``).  The editor's Run path
+    replaces each variable or expression inside it with its value
+    (``editor/src/py-literal.ts``); a hand-written factory reads it with
+    ``wasm_registry::py_literal_value()`` and converts it with
+    ``py_literal_pmt()``.  The generator does not render it.
     ``int_matrix`` / ``real_matrix`` / ``float_matrix`` / ``complex_matrix``
     likewise preserve a native ``raw`` nested numeric sequence while making the
     editor evaluate variable references and the generator render

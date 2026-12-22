@@ -380,6 +380,12 @@ variable_qtgui_dial_control:
 qtgui_msgdigitalnumbercontrol:
   gui: true
 
+# QT GUI Graphic Item: a Python QLabel upstream, rebuilt in
+# blocks/src/qtgui_graphic_item.hpp. Its `file` is a URL or a Browse pick
+# (LOCAL_FILE_PARAMS in editor/src/main.ts).
+qtgui_graphicitem:
+  gui: true
+
 # ---------------------------------------------------------------------------
 # In-tree Python gr.hier_block2 compositions, rebuilt in C++ under blocks/src/.
 # Each of these is a chain of blocks the browser already has, held together by
@@ -840,3 +846,16 @@ analog_probe_avg_mag_sqrd_x:
     - set_alpha(${alpha})
     - set_threshold(${threshold})
   probes: [level]
+
+# QT GUI Graphic Overlay Sample Source (blocks/src/qtgui_graphic_overlay.hpp).
+# Its overlay list is a Python literal upstream hands to pmt.to_pmt(), and
+# untyped (`raw`) in the yaml, which expr.ts cannot evaluate: dicts are not in
+# its subset. `py_literal` keeps the Python spelling in the .grc, has the
+# editor's Run path substitute variables and expressions inside it
+# (editor/src/py-literal.ts), and reaches the runner as a literal that
+# wasm_registry::py_literal_pmt() converts exactly as pmt.to_pmt() would.
+qtgui_graphicoverlay:
+  parameter_dtypes:
+    overlayList: py_literal
+  parameter_defaults:
+    overlayList: "[{'filename':'/example_images/satdishsmall.png','x':10,'y':0,'scalefactor':1},{'filename':'/example_images/satdishsmall.png','x':20,'y':20,'scalefactor':2},{'filename':'/example_images/satdishsmall.png','x':30,'y':40,'scalefactor':2},{'filename':'/example_images/satdishsmall.png','x':40,'y':60,'scalefactor':3},{'filename':'/example_images/satdishsmall.png','x':50,'y':80,'scalefactor':4}]"
