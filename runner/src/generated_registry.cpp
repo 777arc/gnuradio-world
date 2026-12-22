@@ -2042,8 +2042,15 @@ void register_generated_blocks(std::map<std::string, Factory>& registry)
         throw std::runtime_error("unsupported type selection for blocks_throttle2");
     });
     registry.emplace("blocks_transcendental", [](const nlohmann::json& p) -> BuiltBlock {
-        auto block = blocks::transcendental::make(wasm_registry::text(p, "name", "cos"), "$type");
-        return { block, nullptr };
+        if (wasm_registry::text(p, "type", "complex_float") == "complex_float") {
+            auto block = blocks::transcendental::make(wasm_registry::text(p, "name", "cos"), "complex_float");
+            return { block, nullptr };
+        }
+        else if (wasm_registry::text(p, "type", "complex_float") == "float") {
+            auto block = blocks::transcendental::make(wasm_registry::text(p, "name", "cos"), "float");
+            return { block, nullptr };
+        }
+        throw std::runtime_error("unsupported type selection for blocks_transcendental");
     });
     registry.emplace("blocks_uchar_to_float", [](const nlohmann::json& p) -> BuiltBlock {
         auto block = blocks::uchar_to_float::make();
