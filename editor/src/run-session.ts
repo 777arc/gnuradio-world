@@ -467,9 +467,10 @@ async function prepareFlowgraph(deps: RunSessionDeps, session: RunSessionState,
       continue;
     }
 
-    // An Image File Source with no local picture names a URL the runner fetches
-    // for itself, so there is nothing to bind — only an empty field to catch.
-    if (block.id === 'paint_image_source') {
+    // An Image File Source or Graphic Item with no local picture names a URL
+    // the runner fetches for itself, so there is nothing to bind — only an
+    // empty field to catch.
+    if (block.id === 'paint_image_source' || block.id === 'qtgui_graphicitem') {
       if (!savedPath) {
         log(`cannot run: choose an image for "${block.name}" with Browse, or type a URL`);
         select(block.uid);

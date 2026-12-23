@@ -3,6 +3,7 @@ import { serverProblem } from './grwire';
 import { buildScope, evaluate as evalExpr, undefinedNames, type Scope } from './expr';
 import type { Conn, Inst, ValidationIssue } from './graph-model';
 import { compileLive, LIVE_PREFIX, LIVE_SUPPORT, type LiveContext } from './live-expr';
+import { looksLikeLocalPath, resolvePyLiteral } from './py-literal';
 
 export interface GraphPortAccess {
   portCount(block: Inst, kind: 'in' | 'out'): number;
@@ -36,6 +37,16 @@ export const EVALUATED_DTYPES = new Set([
   'int_vector', 'real_vector', 'float_vector', 'complex_vector',
   'int_matrix', 'real_matrix', 'float_matrix', 'complex_matrix',
 ]);
+
+// Image parameters whose value the runner fetches as a URL (or resolves as a
+// Browse binding), checked for a desktop path before Run.
+const BROWSER_IMAGE_PARAMS: Record<string, string> = {
+  qtgui_graphicitem: 'file',
+};
+const localPathProblem = (label: string, text: string) =>
+  `${label} names "${text.length > 80 ? text.slice(0, 77) + '...' : text}", a file on the ` +
+  'computer that saved this flowgraph, which a browser cannot open. Use a URL instead, ' +
+  'such as /example_images/gnuradio_logo.png.';
 
 export const NAME_FIELD = '__name';
 export const BLOCK_FIELD = '__block';
@@ -345,8 +356,30 @@ export function validateFlowgraph(
           const problem = liveProblem(block, param, value.trim());
           if (problem) add(block, param.id, problem);
         }
+      } else if (typeof value === 'string' && value.trim() &&
+                 effectiveDtype(block, def, param) === 'py_literal') {
+        // What the Run path will make of it (resolveParamsForRun), said here
+        // rather than as a construction failure. Native flowgraphs build these
+        // names from variables holding a path on the author's disk, so a
+        // variable that will not evaluate is the commonest way in.
+        const resolved = resolvePyLiteral(value, fullScope);
+        if (!resolved.ok)
+          add(block, param.id, `${param.label} must be a Python literal of dicts, lists, ` +
+            `strings and numbers, with variables that evaluate: ${resolved.error}.`);
+        else for (const text of resolved.strings.filter(looksLikeLocalPath))
+          add(block, param.id, localPathProblem(param.label, text));
       }
     }
+
+    // A picture named by a path on the computer that saved the flowgraph. Every
+    // native Graphic Item does it, and a browser can open none of them: the
+    // .grc still loads and saves unchanged, it just cannot run until the file
+    // is chosen again.
+    const fileParam = BROWSER_IMAGE_PARAMS[block.id];
+    if (fileParam && looksLikeLocalPath(String(block.params?.[fileParam] ?? '')))
+      add(block, fileParam, localPathProblem(
+        def.params.find(param => param.id === fileParam)?.label || fileParam,
+        String(block.params[fileParam]).trim()) + ' Or choose the picture with Browse.');
 
     // What the runner's build_function_probe() would throw, said on the canvas.
     if (block.id === FUNCTION_PROBE_ID) {

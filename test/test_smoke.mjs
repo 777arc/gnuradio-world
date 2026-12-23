@@ -199,6 +199,20 @@ const CASES = [
       '(freq . 42)',    // Digital Number Control: message in, message back out
       '(edit . hello)', // Message Edit Box: its default, published by start()
     ] },
+  // QT GUI Graphic Item and its Overlay Sample Source, both Python upstream and
+  // both message-only. The logs prove the three halves: the overlay list
+  // reached the wire as the dict pmt.to_pmt() would build, every picture the
+  // item was given -- its own file, each overlay, and the one a `filename`
+  // message swaps in -- went through the browser's decoder, and nothing
+  // failed to load (a load failure is an error-level log, so a RUNNER_FAIL).
+  { name: 'QT GUI Graphic Item and Graphic Overlay',
+    grc: 'test/fixtures/wasm_qtgui_graphic_item.grc',
+    expectLogs: [
+      '(x . 30) (filename . /editor/public/example_images/satdishsmall.png)',
+      'qtgui_graphicitem: loaded /editor/public/example_images/gnuradio_logo.png',
+      'qtgui_graphicitem: loaded /editor/public/example_images/satdishsmall.png',
+      'qtgui_graphicitem: loaded /editor/public/example_images/earth.jpg',
+    ] },
   // The seven gr-qtgui sinks added after the original four. Only three of them
   // have example flowgraphs, and an example is not run by this harness anyway;
   // what a case here proves is that each upstream Qt6 display chain is still in

@@ -98,7 +98,11 @@ function emitFlow(arr: GrcScalar[]): string {
 function emitMapping(obj: Record<string, any>, indent: number, out: string[]): void {
   const pad = ' '.repeat(indent);
   for (const [k, v] of Object.entries(obj)) {
-    if (isScalar(v)) out.push(`${pad}${k}: ${emitScalar(v)}`);
+    // PyYAML writes None as `null`, and native GRC writes one into every
+    // block's states (`bus_structure: null`) -- which reaches this dumper
+    // verbatim through a Missing Block, whose states are kept as loaded.
+    if (v === null || v === undefined) out.push(`${pad}${k}: null`);
+    else if (isScalar(v)) out.push(`${pad}${k}: ${emitScalar(v)}`);
     else if (isFlowArray(v)) out.push(`${pad}${k}: ${emitFlow(v)}`);
     else if (Array.isArray(v)) {                 // block sequence
       out.push(`${pad}${k}:`);
@@ -112,6 +116,7 @@ function emitMapping(obj: Record<string, any>, indent: number, out: string[]): v
 
 function emitSeqItem(item: any, dashIndent: number, out: string[]): void {
   const pad = ' '.repeat(dashIndent);
+  if (item === null || item === undefined) { out.push(`${pad}- null`); return; }
   if (isScalar(item)) { out.push(`${pad}- ${emitScalar(item)}`); return; }
   if (isFlowArray(item)) { out.push(`${pad}- ${emitFlow(item)}`); return; }
   // A mapping item: first key shares the dash line, rest indented under it.

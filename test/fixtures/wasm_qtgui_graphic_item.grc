@@ -1,0 +1,65 @@
+options:
+    parameters:
+        id: wasm_qtgui_graphic_item
+        title: QT GUI Graphic Item and Overlay Sample Source
+    states:
+        coordinate: [0, 0]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: picture
+    id: qtgui_graphicitem
+    parameters:
+        file: /editor/public/example_images/gnuradio_logo.png
+        scaleImage: 'True'
+        fixedsize: 'False'
+        width: '0'
+        height: '0'
+        gui_hint: ''
+    states:
+        coordinate: [0, 0]
+        rotation: 0
+        state: enabled
+-   name: overlays
+    id: qtgui_graphicoverlay
+    parameters:
+        overlayList: "[{'filename': '/editor/public/example_images/satdishsmall.png', 'x': 10, 'y': 0, 'scalefactor': 1}, {'filename': '/editor/public/example_images/satdishsmall.png', 'x': 30, 'y': 40, 'scalefactor': 2.5}]"
+        listDelay: '0.2'
+        repeat: 'True'
+    states:
+        coordinate: [0, 0]
+        rotation: 0
+        state: enabled
+-   name: swap_picture
+    id: blocks_message_strobe
+    parameters:
+        msg: pmt.cons(pmt.intern("filename"), pmt.intern("/editor/public/example_images/earth.jpg"))
+        period: '1000'
+    states:
+        coordinate: [0, 0]
+        rotation: 0
+        state: enabled
+-   name: message_debug
+    id: blocks_message_debug
+    parameters:
+        en_uvec: 'True'
+        log_level: info
+    states:
+        coordinate: [0, 0]
+        rotation: 0
+        state: enabled
+connections:
+-   src_blk_id: overlays
+    src_port_id: overlay
+    snk_blk_id: picture
+    snk_port_id: overlay
+-   src_blk_id: overlays
+    src_port_id: overlay
+    snk_blk_id: message_debug
+    snk_port_id: print
+-   src_blk_id: swap_picture
+    src_port_id: strobe
+    snk_blk_id: picture
+    snk_port_id: filename
+metadata:
+    file_format: 1

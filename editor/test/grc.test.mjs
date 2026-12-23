@@ -87,6 +87,17 @@ assert.deepEqual(back.blocks[0].states.coordinate, [50, 70], 'coordinate round-t
 assert.deepEqual(back.connections[0], ['b1', '0', 'b2', '0'], 'connections round-trip');
 assert.equal(dumpGrc(back), text, 'dump -> parse -> dump is a fixed point');
 
+// Native GRC writes `bus_structure: null` into every block's states, and a
+// Missing Block (an `import`, say) keeps its states exactly as loaded -- so the
+// dumper meets a null on the Save of almost any native flowgraph it cannot run.
+{
+  const nativeDoc = structuredClone(doc);
+  nativeDoc.blocks[0].states = { bus_sink: false, bus_structure: null, coordinate: [8, 8] };
+  const nativeText = dumpGrc(nativeDoc);
+  assert.match(nativeText, /\n {8}bus_structure: null\n/, 'None is written as PyYAML does');
+  assert.equal(parseGrc(nativeText).blocks[0].states.bus_structure, null, 'and reads back as None');
+}
+
 const fftDoc = structuredClone(doc);
 fftDoc.blocks[0] = {
   name: 'fft_vxx_0', id: 'fft_vxx',

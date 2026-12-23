@@ -15,6 +15,8 @@
 #include "hackrf_sink.hpp"
 #include "paint_image_source.hpp"
 #include "rds_panel.hpp"
+#include "qtgui_graphic_item.hpp"
+#include "qtgui_graphic_overlay.hpp"
 #include "inspector_gui_sink.hpp"
 #include "radar_plots.hpp"
 #include "fosphor_sink.hpp"
@@ -4263,6 +4265,28 @@ static std::map<std::string, Factory>& registry_storage() {
              result.numeric_setters["freq"] =
                  [block](double value) { block->set_frequency(value); };
              return result;
+         }},
+        // gr-qtgui's Graphic Item is a Python QLabel upstream
+        // (gr-qtgui/python/qtgui/graphicitem.py) and its overlay feeder a Python
+        // thread (graphicoverlay.py); both are rebuilt in blocks/src/ around the
+        // browser's image decoder. `file` is a URL, or the /local-files/... path
+        // the editor binds a Browse pick to, exactly as Image File Source's is.
+        {"qtgui_graphicitem", [](const json& p) -> BuiltBlock {
+             auto block = QtguiGraphicItemWasm::make(
+                 unquoted(param_text(p, "file")),
+                 bool_from(p, "scaleImage", false),
+                 bool_from(p, "fixedsize", false),
+                 static_cast<int>(number_from(p, "width", 0.0)),
+                 static_cast<int>(number_from(p, "height", 0.0)));
+             return { block, block->qwidget() };
+         }},
+        {"qtgui_graphicoverlay", [](const json& p) -> BuiltBlock {
+             const auto overlay = wasm_registry::py_literal_value(p, "overlayList", "[]");
+             auto block = QtguiGraphicOverlayWasm::make(
+                 wasm_registry::py_literal_pmt(overlay),
+                 number_from(p, "listDelay", 1.0),
+                 bool_from(p, "repeat", true));
+             return { block, nullptr };
          }},
         // gr-inspector's only GUI block is a Qt5/Qwt widget upstream. Keep its
         // native block id and message contract with a Qt6 rebuild in the main
