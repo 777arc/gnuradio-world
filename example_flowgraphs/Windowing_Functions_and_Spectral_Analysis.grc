@@ -1,0 +1,864 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: "This GNU Radio flowgraph lets you select different \nwindow functions (such as Hamming, Hanning, Blackman, \nand others) to inspect both the time-domain window \nshape W[n] across n samples and its resulting frequency\nspectrum. It helps visualize how windowing shapes \nspectral leakage, main-lobe width, and side-lobe roll-off."
+        copyright: ''
+        description: This GNU Radio flowgraph lets you select different window functions (such as Hamming, Hanning, Blackman, and others) to inspect both the time-domain window shape W[n] across n samples and its resulting frequency spectrum. It helps visualize how windowing shapes spectral leakage, main-lobe width, and side-lobe roll-off.
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: Windowing_Functions_and_Spectral_Analysis
+        title: Windowing Functions and Spectral Analysis
+    states:
+        coordinate: [10, 10]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: wsize*10
+    states:
+        coordinate: [680, 10]
+        rotation: 0
+        state: enabled
+-   name: v
+    id: variable_qtgui_chooser
+    parameters:
+        comment: ''
+        label: Select window type
+        labels: '[''Bartlett'', ''Blackman'', ''Blackman variation 1'', ''Blackman variation 2'', ''Blackman variation 3'', ''Blackman-harris atten=92'', ''Coswindow'', ''Exponential'', ''Flat-top'', ''Gaussian (sigma=250)'', ''Gaussian (sigma=200)'', ''Gaussian (sigma=150)'', ''Gaussian (sigma=100)'', ''Gaussian (sigma=50)'', ''Hamming'', ''Hanning'', ''Kaiser (beta=0.50)'', ''Kaiser (beta=0.55)'', ''Kaiser (beta=0.60)'', ''kaiser (beta=0.65)'', ''Kaiser (beta=0.70)'', ''Nuttall'', ''Nuttall continuous first derivative'', ''Parzen'', ''Rectangular'', ''Riemann'', ''Tukey (alpha=0.1)'', ''Tukey (alpha=0.3)'', ''Tukey (alpha=0.5)'', ''Tukey (alpha=0.7)'', ''Tukey (alpha=0.9)'', ''Welch'']'
+        options: '[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]'
+        orient: Qt.QHBoxLayout
+        value: '0'
+        widget: combo_box
+    states:
+        coordinate: [980, 10]
+        rotation: 0
+        state: enabled
+-   name: wsize
+    id: variable
+    parameters:
+        comment: ''
+        value: '2048'
+    states:
+        coordinate: [530, 10]
+        rotation: 0
+        state: enabled
+-   name: blocks_selector_0_0
+    id: blocks_selector
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        enabled: 'True'
+        input_index: v
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '32'
+        num_outputs: '1'
+        output_index: '0'
+        showports: 'True'
+        type: float
+        vlen: wsize
+    states:
+        coordinate: [860, 2200]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: float
+        vlen: wsize
+    states:
+        coordinate: [1200, 2630]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: hamming
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.hamming(wsize)
+        vlen: wsize
+    states:
+        coordinate: [130, 2380]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: hanning
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.hanning(wsize)
+        vlen: wsize
+    states:
+        coordinate: [130, 2530]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_0_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: kaiser 0.5
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.kaiser(wsize,0.5)
+        vlen: wsize
+    states:
+        coordinate: [130, 2680]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_0_0_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: kaiser 0.55
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.kaiser(wsize,0.55)
+        vlen: wsize
+    states:
+        coordinate: [130, 2830]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_0_0_0_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: kaiser 0.65
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.kaiser(wsize,0.65)
+        vlen: wsize
+    states:
+        coordinate: [130, 3130]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_0_0_1
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: kaiser 0.60
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.kaiser(wsize,0.60)
+        vlen: wsize
+    states:
+        coordinate: [130, 2980]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_0_0_2
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: kaiser 0.70
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.kaiser(wsize,0.70)
+        vlen: wsize
+    states:
+        coordinate: [130, 3280]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: nuttall
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.nuttall(wsize)
+        vlen: wsize
+    states:
+        coordinate: [130, 3430]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: nuttall_cfd
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.nuttall_cfd(wsize)
+        vlen: wsize
+    states:
+        coordinate: [130, 3580]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: parzen
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.parzen(wsize)
+        vlen: wsize
+    states:
+        coordinate: [130, 3730]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: rectangular
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.rectangular(wsize)
+        vlen: wsize
+    states:
+        coordinate: [130, 3880]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_1
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: riemann
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.riemann(wsize)
+        vlen: wsize
+    states:
+        coordinate: [130, 4030]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: welch
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.welch(wsize)
+        vlen: wsize
+    states:
+        coordinate: [130, 4930]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: gaussian 250
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.gaussian(wsize,250)
+        vlen: wsize
+    states:
+        coordinate: [130, 1630]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: tukey 0.1
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.tukey(wsize,0.1)
+        vlen: wsize
+    states:
+        coordinate: [130, 4180]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_0_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: coswindow
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.coswindow(wsize,0.2,0.3,0.4)
+        vlen: wsize
+    states:
+        coordinate: [130, 1180]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_0_1
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: tukey 0.3
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.tukey(wsize,0.3)
+        vlen: wsize
+    states:
+        coordinate: [130, 4330]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_0_1_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: tukey 0.7
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.tukey(wsize,0.7)
+        vlen: wsize
+    states:
+        coordinate: [130, 4630]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_0_2
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: tukey 0.5
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.tukey(wsize,0.5)
+        vlen: wsize
+    states:
+        coordinate: [130, 4480]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_0_3
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: tukey 0.9
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.tukey(wsize,0.9)
+        vlen: wsize
+    states:
+        coordinate: [130, 4780]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_1
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: gaussian 200
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.gaussian(wsize,200)
+        vlen: wsize
+    states:
+        coordinate: [130, 1780]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_1_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: gaussian 100
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.gaussian(wsize,100)
+        vlen: wsize
+    states:
+        coordinate: [130, 2080]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_2
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: gaussian 150
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.gaussian(wsize,150)
+        vlen: wsize
+    states:
+        coordinate: [130, 1930]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_3
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: gaussian 50
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.gaussian(wsize,50)
+        vlen: wsize
+    states:
+        coordinate: [130, 2230]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_0_1
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: flattop
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.flattop(wsize)
+        vlen: wsize
+    states:
+        coordinate: [130, 1480]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_0_1
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: exponential
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.exponential(wsize,0.2)
+        vlen: wsize
+    states:
+        coordinate: [130, 1330]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_0_0_1
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: blackmanharris
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.blackmanharris(wsize)
+        vlen: wsize
+    states:
+        coordinate: [130, 1030]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_1
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: blackman3
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.blackman3(wsize)
+        vlen: wsize
+    states:
+        coordinate: [130, 730]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_0_2
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: blackman4
+        maxoutbuf: wsize
+        minoutbuf: wsize
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.blackman4(wsize)
+        vlen: wsize
+    states:
+        coordinate: [130, 880]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_1
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: blackman2
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.blackman2(wsize)
+        vlen: wsize
+    states:
+        coordinate: [130, 580]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_0_0_1_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: blackman
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.blackman(wsize)
+        vlen: wsize
+    states:
+        coordinate: [130, 430]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0_1
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: bartlett
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: window.bartlett(wsize)
+        vlen: wsize
+    states:
+        coordinate: [130, 280]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_to_stream_0
+    id: blocks_vector_to_stream
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_items: wsize
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1620, 2730]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_x_0
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        average: '0.2'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: '2000'
+        freqhalf: 'True'
+        grid: 'True'
+        label: Relative Gain
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Spectrum
+        nconnections: '1'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: ''
+        type: float
+        units: dB
+        update_time: '0.1'
+        width1: '3'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_RECTANGULAR
+        ymax: '10'
+        ymin: '-100'
+    states:
+        coordinate: [1940, 2690]
+        rotation: 0
+        state: enabled
+-   name: qtgui_vector_sink_f_0_0_1
+    id: qtgui_vector_sink_f
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1.0'
+        alpha2: '1.0'
+        alpha3: '1.0'
+        alpha4: '1.0'
+        alpha5: '1.0'
+        alpha6: '1.0'
+        alpha7: '1.0'
+        alpha8: '1.0'
+        alpha9: '1.0'
+        autoscale: 'False'
+        average: '1.0'
+        color1: '"dark red"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        grid: 'False'
+        gui_hint: ''
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'False'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: ''
+        nconnections: '1'
+        ref_level: '0'
+        showports: 'False'
+        update_time: '0.1'
+        vlen: wsize
+        width1: '5'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        x_axis_label: '"n"'
+        x_start: '0'
+        x_step: '1'
+        x_units: '""'
+        y_axis_label: '"W[n]"'
+        y_units: '""'
+        ymax: '1.2'
+        ymin: '-0.4'
+    states:
+        coordinate: [1590, 2500]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"qtgui_freq_sink_x_0":[0,10,12,8],"qtgui_vector_sink_f_0_0_1":[0,1,12,9],"v":[8,0,4,1]}'
+        row_height: '60'
+    states:
+        coordinate: [1280, 20]
+        rotation: 0
+        state: enabled
+connections:
+- [blocks_selector_0_0, '0', blocks_throttle2_0_0, '0']
+- [blocks_throttle2_0_0, '0', blocks_vector_to_stream_0, '0']
+- [blocks_throttle2_0_0, '0', qtgui_vector_sink_f_0_0_1, '0']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0, '0', blocks_selector_0_0, '14']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_0, '0', blocks_selector_0_0, '15']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_0_0, '0', blocks_selector_0_0, '16']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_0_0_0, '0', blocks_selector_0_0, '17']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_0_0_0_0, '0', blocks_selector_0_0, '19']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_0_0_1, '0', blocks_selector_0_0, '18']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_0_0_2, '0', blocks_selector_0_0, '20']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1, '0', blocks_selector_0_0, '21']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0, '0', blocks_selector_0_0, '22']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0, '0', blocks_selector_0_0, '23']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_0, '0', blocks_selector_0_0, '24']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_1, '0', blocks_selector_0_0, '25']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2, '0', blocks_selector_0_0, '31']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0, '0', blocks_selector_0_0, '9']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_0, '0', blocks_selector_0_0, '26']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_0_0, '0', blocks_selector_0_0, '6']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_0_1, '0', blocks_selector_0_0, '27']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_0_1_0, '0', blocks_selector_0_0, '29']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_0_2, '0', blocks_selector_0_0, '28']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_0_3, '0', blocks_selector_0_0, '30']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_1, '0', blocks_selector_0_0, '10']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_1_0, '0', blocks_selector_0_0, '12']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_2, '0', blocks_selector_0_0, '11']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_0_1_0_0_2_0_3, '0', blocks_selector_0_0, '13']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_0_1, '0', blocks_selector_0_0, '8']
+- [blocks_vector_source_x_0_0_0_0_0_0_0_1, '0', blocks_selector_0_0, '7']
+- [blocks_vector_source_x_0_0_0_0_0_0_1, '0', blocks_selector_0_0, '5']
+- [blocks_vector_source_x_0_0_0_0_1, '0', blocks_selector_0_0, '3']
+- [blocks_vector_source_x_0_0_0_0_2, '0', blocks_selector_0_0, '4']
+- [blocks_vector_source_x_0_0_0_1, '0', blocks_selector_0_0, '2']
+- [blocks_vector_source_x_0_0_0_1_0, '0', blocks_selector_0_0, '1']
+- [blocks_vector_source_x_0_1, '0', blocks_selector_0_0, '0']
+- [blocks_vector_to_stream_0, '0', qtgui_freq_sink_x_0, '0']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0
