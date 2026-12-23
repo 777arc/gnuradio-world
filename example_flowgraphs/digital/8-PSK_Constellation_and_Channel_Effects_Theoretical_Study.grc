@@ -27,7 +27,7 @@ blocks:
         value: '5'
         widget: counter_slider
     states:
-        coordinate: [1540, 30]
+        coordinate: [1730, 30]
         rotation: 0
         state: enabled
 -   name: delta_phase
@@ -36,16 +36,7 @@ blocks:
         comment: ''
         value: 2*pi/8
     states:
-        coordinate: [690, 30]
-        rotation: 0
-        state: enabled
--   name: delta_phase_0
-    id: variable
-    parameters:
-        comment: ''
-        value: 2*pi/8
-    states:
-        coordinate: [490, 130]
+        coordinate: [600, 30]
         rotation: 0
         state: enabled
 -   name: m
@@ -62,7 +53,7 @@ blocks:
         value: '10'
         widget: counter_slider
     states:
-        coordinate: [910, 30]
+        coordinate: [800, 30]
         rotation: 0
         state: enabled
 -   name: m_0
@@ -79,7 +70,7 @@ blocks:
         value: '0'
         widget: counter_slider
     states:
-        coordinate: [1830, 30]
+        coordinate: [2000, 30]
         rotation: 0
         state: enabled
 -   name: noise
@@ -96,33 +87,41 @@ blocks:
         value: '0.1'
         widget: counter_slider
     states:
-        coordinate: [1200, 30]
-        rotation: 0
-        state: enabled
--   name: p
-    id: variable
-    parameters:
-        comment: ''
-        value: phase*pi/180
-    states:
-        coordinate: [690, 130]
+        coordinate: [1450, 30]
         rotation: 0
         state: enabled
 -   name: phase
     id: variable_qtgui_range
     parameters:
         comment: ''
-        label: Echo phase (degres)
+        label: Echo phase (rad)
         min_len: '200'
         orient: QtCore.Qt.Horizontal
         rangeType: float
-        start: '-180'
+        start: -pi
         step: '0.1'
-        stop: '180'
-        value: '40'
+        stop: pi
+        value: pi/10
         widget: counter_slider
     states:
-        coordinate: [2120, 30]
+        coordinate: [2280, 30]
+        rotation: 0
+        state: enabled
+-   name: phase_0
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Initial phase (rad)
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: -pi
+        step: '0.1'
+        stop: pi
+        value: pi/10
+        widget: counter_slider
+    states:
+        coordinate: [1090, 30]
         rotation: 0
         state: enabled
 -   name: samp_rate
@@ -131,7 +130,7 @@ blocks:
         comment: ''
         value: '100000'
     states:
-        coordinate: [490, 30]
+        coordinate: [430, 30]
         rotation: 0
         state: enabled
 -   name: analog_const_source_x_0
@@ -145,7 +144,7 @@ blocks:
         minoutbuf: '0'
         type: float
     states:
-        coordinate: [770, 260]
+        coordinate: [1110, 260]
         rotation: 0
         state: enabled
 -   name: analog_const_source_x_0_0
@@ -159,7 +158,7 @@ blocks:
         minoutbuf: '0'
         type: float
     states:
-        coordinate: [50, 360]
+        coordinate: [110, 380]
         rotation: 0
         state: enabled
 -   name: analog_const_source_x_0_0_0
@@ -190,20 +189,6 @@ blocks:
         coordinate: [60, 990]
         rotation: 0
         state: enabled
--   name: analog_const_source_x_0_0_0_0_0
-    id: analog_const_source_x
-    parameters:
-        affinity: ''
-        alias: ''
-        comment: ''
-        const: phase
-        maxoutbuf: '0'
-        minoutbuf: '0'
-        type: float
-    states:
-        coordinate: [60, 1660]
-        rotation: 0
-        state: enabled
 -   name: analog_const_source_x_0_0_0_1
     id: analog_const_source_x
     parameters:
@@ -218,18 +203,46 @@ blocks:
         coordinate: [60, 1550]
         rotation: 0
         state: enabled
--   name: analog_const_source_x_0_0_1
+-   name: analog_const_source_x_0_0_0_1_0
     id: analog_const_source_x
     parameters:
         affinity: ''
         alias: ''
         comment: ''
-        const: delta_phase
+        const: phase
         maxoutbuf: '0'
         minoutbuf: '0'
         type: float
     states:
-        coordinate: [60, 1270]
+        coordinate: [60, 1640]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0_0_2
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: phase_0
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [580, 280]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0_0_2_0
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: phase_0
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [60, 1250]
         rotation: 0
         state: enabled
 -   name: analog_const_source_x_0_1
@@ -244,20 +257,6 @@ blocks:
         type: float
     states:
         coordinate: [60, 1130]
-        rotation: 0
-        state: enabled
--   name: analog_const_source_x_0_2
-    id: analog_const_source_x
-    parameters:
-        affinity: ''
-        alias: ''
-        comment: ''
-        const: '0'
-        maxoutbuf: '0'
-        minoutbuf: '0'
-        type: float
-    states:
-        coordinate: [60, 1410]
         rotation: 0
         state: enabled
 -   name: analog_noise_source_x_0
@@ -349,7 +348,22 @@ blocks:
         type: complex
         vlen: '1'
     states:
-        coordinate: [1440, 1140]
+        coordinate: [1360, 1140]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_xx_1
+    id: blocks_add_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [890, 360]
         rotation: 0
         state: enabled
 -   name: blocks_delay_0
@@ -408,7 +422,7 @@ blocks:
         scale: '1'
         vlen: '1'
     states:
-        coordinate: [460, 490]
+        coordinate: [410, 490]
         rotation: 0
         state: enabled
 -   name: blocks_magphase_to_complex_0
@@ -447,7 +461,7 @@ blocks:
         minoutbuf: '0'
         vlen: '1'
     states:
-        coordinate: [430, 1550]
+        coordinate: [420, 1550]
         rotation: 0
         state: enabled
 -   name: blocks_magphase_to_complex_0_1
@@ -460,7 +474,7 @@ blocks:
         minoutbuf: '0'
         vlen: '1'
     states:
-        coordinate: [850, 1130]
+        coordinate: [770, 1130]
         rotation: 0
         state: enabled
 -   name: blocks_multiply_xx_0
@@ -475,22 +489,7 @@ blocks:
         type: float
         vlen: '1'
     states:
-        coordinate: [770, 360]
-        rotation: 0
-        state: enabled
--   name: blocks_multiply_xx_0_0
-    id: blocks_multiply_xx
-    parameters:
-        affinity: ''
-        alias: ''
-        comment: ''
-        maxoutbuf: '0'
-        minoutbuf: '0'
-        num_inputs: '2'
-        type: float
-        vlen: '1'
-    states:
-        coordinate: [400, 1270]
+        coordinate: [630, 380]
         rotation: 0
         state: enabled
 -   name: blocks_multiply_xx_1
@@ -550,7 +549,7 @@ blocks:
         type: float
         vlen: '1'
     states:
-        coordinate: [1040, 370]
+        coordinate: [1130, 370]
         rotation: 0
         state: enabled
 -   name: blocks_repeat_0_0
@@ -565,7 +564,7 @@ blocks:
         type: float
         vlen: '1'
     states:
-        coordinate: [640, 1280]
+        coordinate: [440, 1250]
         rotation: 0
         state: enabled
 -   name: blocks_rms_xx_0
@@ -699,7 +698,7 @@ blocks:
         marker9: '0'
         name: '""'
         nconnections: '2'
-        size: 8*200
+        size: 8*120
         style1: '0'
         style10: '0'
         style2: '0'
@@ -1016,7 +1015,7 @@ blocks:
         alias: ''
         columns: '12'
         comment: ''
-        layout: '{"delay":[7,4,5,1],"m":[7,0,5,1],"m_0":[7,5,5,1],"noise":[7,2,5,1],"phase":[7,6,5,1],"qtgui_const_sink_x_0":[0,0,7,14],"qtgui_number_sink_0":[7,12,5,2],"qtgui_time_sink_x_0":[7,7,5,5]}'
+        layout: '{"delay":[7,5,5,1],"m":[7,0,5,1],"m_0":[7,6,5,1],"noise":[7,3,5,1],"phase":[7,7,5,1],"phase_0":[7,1,5,1],"qtgui_const_sink_x_0":[0,0,7,15],"qtgui_number_sink_0":[7,13,5,2],"qtgui_time_sink_x_0":[7,8,5,5]}'
         row_height: '60'
     states:
         coordinate: [2680, 10]
@@ -1027,11 +1026,11 @@ connections:
 - [analog_const_source_x_0_0, '0', blocks_multiply_xx_0, '0']
 - [analog_const_source_x_0_0_0, '0', blocks_magphase_to_complex_0_0, '0']
 - [analog_const_source_x_0_0_0_0, '0', blocks_magphase_to_complex_0_0, '1']
-- [analog_const_source_x_0_0_0_0_0, '0', blocks_magphase_to_complex_0_0_0, '1']
 - [analog_const_source_x_0_0_0_1, '0', blocks_magphase_to_complex_0_0_0, '0']
-- [analog_const_source_x_0_0_1, '0', blocks_multiply_xx_0_0, '0']
+- [analog_const_source_x_0_0_0_1_0, '0', blocks_magphase_to_complex_0_0_0, '1']
+- [analog_const_source_x_0_0_2, '0', blocks_add_xx_1, '0']
+- [analog_const_source_x_0_0_2_0, '0', blocks_repeat_0_0, '0']
 - [analog_const_source_x_0_1, '0', blocks_magphase_to_complex_0_1, '0']
-- [analog_const_source_x_0_2, '0', blocks_multiply_xx_0_0, '1']
 - [analog_noise_source_x_0, '0', virtual_sink_0, '0']
 - [analog_random_uniform_source_x_1, '0', blocks_int_to_float_1, '0']
 - [blocks_add_xx_0, '0', blocks_add_xx_0_0, '0']
@@ -1042,6 +1041,7 @@ connections:
 - [blocks_add_xx_0_0_0, '0', blocks_throttle2_0_0, '0']
 - [blocks_add_xx_0_1, '0', blocks_add_xx_0_0_0, '0']
 - [blocks_add_xx_0_1, '0', blocks_delay_0_0, '0']
+- [blocks_add_xx_1, '0', blocks_repeat_0, '0']
 - [blocks_delay_0, '0', blocks_multiply_xx_1, '0']
 - [blocks_delay_0_0, '0', blocks_multiply_xx_1_0, '0']
 - [blocks_divide_xx_0, '0', blocks_nlog10_ff_0, '0']
@@ -1050,8 +1050,7 @@ connections:
 - [blocks_magphase_to_complex_0_0, '0', blocks_multiply_xx_1, '1']
 - [blocks_magphase_to_complex_0_0_0, '0', blocks_multiply_xx_1_0, '1']
 - [blocks_magphase_to_complex_0_1, '0', blocks_add_xx_0_1, '0']
-- [blocks_multiply_xx_0, '0', blocks_repeat_0, '0']
-- [blocks_multiply_xx_0_0, '0', blocks_repeat_0_0, '0']
+- [blocks_multiply_xx_0, '0', blocks_add_xx_1, '1']
 - [blocks_multiply_xx_1, '0', blocks_add_xx_0_0, '1']
 - [blocks_multiply_xx_1_0, '0', blocks_add_xx_0_0_0, '1']
 - [blocks_nlog10_ff_0, '0', qtgui_number_sink_0, '0']
