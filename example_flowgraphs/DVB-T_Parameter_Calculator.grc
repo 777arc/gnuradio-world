@@ -640,7 +640,7 @@ blocks:
         affinity: ''
         alias: ''
         comment: ''
-        file: DVB-T_Logo.svg.webp
+        file: DVB-T_Logo.svg
         fixedsize: 'False'
         gui_hint: ''
         height: '0'
