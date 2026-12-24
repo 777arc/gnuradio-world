@@ -51,6 +51,9 @@ import {
   type SigmfBinding,
 } from './sigmf-blocks';
 import {
+  parseWav, wavSinkFileName, WAV_SAVE_DTYPE, WAV_SOURCE_ID,
+} from './wav-files';
+import {
   EPY_BLOCK_ID,
   EPY_CODE_DTYPE,
   EPY_IO_CACHE_PARAM,
@@ -429,10 +432,33 @@ export function showPropertiesDialog(inst: Inst, deps: PropertiesDialogDeps) {
         tmp.params[p.id] = file.name;
         inp.value = file.name;
         refreshDetail(); refreshVisibility(); refreshValidation();
+        if (inst.id === WAV_SOURCE_ID) void describeWav(true);
+      };
+      // The header says how many channels there are, which is what N Channels has
+      // to be, and the rate the rest of the flowgraph has to agree with. Only a
+      // fresh pick sets N Channels: fewer than the file has is a valid choice.
+      const describeWav = async (picked: boolean) => {
+        const token = tmp.localFileToken;
+        const file = token ? localFilesByToken.get(token) : undefined;
+        if (!file) return;
+        const wav = await parseWav(file).catch(
+          () => ({ error: 'This file could not be read.' }));
+        if (tmp.localFileToken !== token) return;   // another was picked meanwhile
+        if ('error' in wav) { detail.textContent = `${file.name} · ${wav.error}`; return; }
+        detail.textContent = `Local file · ${file.name} · ${displayBytes(file.size)} · ` +
+          `${displaySi(wav.sampleRate, 'Hz')} · ` +
+          `${wav.channels} channel${wav.channels === 1 ? '' : 's'} · ` +
+          `${wav.bits}-bit${wav.encoding === 'float' ? ' float' : ''}`;
+        if (!picked) return;
+        tmp.params.nchan = String(wav.channels);
+        const node = controls.get('nchan')?.node;
+        if (node instanceof HTMLInputElement) node.value = tmp.params.nchan;
+        refreshVisibility(); refreshValidation();
       };
       picker.append(inp, choose, native, detail);
       addField(p.category || 'General', `${p.label}  (${p.id})`, picker, p.id, inp, propertyFieldDtype(p));
       refreshDetail();
+      if (inst.id === WAV_SOURCE_ID) void describeWav(false);
       if (p.showWhen) conditionalRows.push({ param: p, row: picker.closest('.dlgrow') as HTMLElement });
     } else if (radioForDtype(p.dtype)) {
       // A WebUSB radio. Unlike a local file this binds nothing for the
@@ -876,14 +902,17 @@ export function showPropertiesDialog(inst: Inst, deps: PropertiesDialogDeps) {
       addField(p.category || 'General', `${p.label}  (${p.id})`, picker, p.id, inp, propertyFieldDtype(p));
       describe();
       if (p.showWhen) conditionalRows.push({ param: p, row: picker.closest('.dlgrow') as HTMLElement });
-    } else if (p.dtype === SIGMF_SAVE_DTYPE) {
+    } else if (p.dtype === SIGMF_SAVE_DTYPE || p.dtype === WAV_SAVE_DTYPE) {
       // SigMF Sink's destination: a base name the reader types, plus a folder to
-      // put the pair in. The folder is a File System Access handle, bound for the
+      // put the pair in. Wav File Sink's is the same with one file. The folder is a File System Access handle, bound for the
       // session like a File; where the API does not exist there is no folder to
       // choose at all and the runner buffers and downloads instead.
       const picker = document.createElement('div'); picker.className = 'file-picker';
       const inp = document.createElement('input'); inp.value = String(tmp.params[p.id] ?? '');
-      inp.placeholder = 'recording name, without a suffix';
+      const wav = p.dtype === WAV_SAVE_DTYPE;
+      const sanitize = wav ? wavSinkFileName : sanitizeSigmfBase;
+      const fileNames = (name: string) => wav ? [name] : sigmfSinkFileNames(name);
+      inp.placeholder = wav ? 'file name' : 'recording name, without a suffix';
       const choose = document.createElement('button'); choose.type = 'button';
       choose.textContent = 'Choose folder…';
       const detail = document.createElement('small'); detail.className = 'file-picker-detail';
@@ -892,17 +921,18 @@ export function showPropertiesDialog(inst: Inst, deps: PropertiesDialogDeps) {
 
       const describe = (problem?: string) => {
         if (problem) { detail.textContent = problem; return; }
-        const base = sanitizeSigmfBase(String(tmp.params[p.id] ?? ''));
+        const base = sanitize(String(tmp.params[p.id] ?? ''));
         const dir = tmp.localFileToken
           ? sigmfOutputDirsByToken.get(tmp.localFileToken) : undefined;
         if (!base) {
           // The name is what is missing, so it leads -- but a folder just chosen
           // has to be acknowledged here too, or picking one looks like it failed.
-          detail.textContent = 'Give the recording a name — both files take it as their stem.' +
-            (dir ? ` They will go into "${dir.name}".` : '');
+          detail.textContent = (wav ? 'Give the file a name.'
+            : 'Give the recording a name — both files take it as their stem.') +
+            (dir ? ` ${wav ? 'It' : 'They'} will go into "${dir.name}".` : '');
           return;
         }
-        const files = sigmfSinkFileNames(base).join(' + ');
+        const files = fileNames(base).join(' + ');
         if (!streaming) {
           detail.textContent = `${files} — downloaded when the flowgraph stops. ` +
             `This browser has no File System Access API, so the recording is held ` +
@@ -923,7 +953,7 @@ export function showPropertiesDialog(inst: Inst, deps: PropertiesDialogDeps) {
         // Normalized on the way out, not on every keystroke: the reader is
         // typing a filename stem, and a cursor that jumps mid-word is worse than
         // a name tidied once.
-        const base = sanitizeSigmfBase(inp.value);
+        const base = sanitize(inp.value);
         if (base === inp.value) return;
         inp.value = base; tmp.params[p.id] = base;
         describe(); refreshValidation();

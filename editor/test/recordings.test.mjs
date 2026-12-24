@@ -496,6 +496,73 @@ for (const id of ['blocks_sigmf_source_minimal', 'blocks_sigmf_sink_minimal']) {
     `${id} points at its replacement rather than looking merely broken`);
 }
 
+// ---- Wav File Source and Sink ----------------------------------------------
+const wav = await bundleModule('../src/wav-files.ts');
+const chunk = (id, body, size = body.length) => {
+  const out = new Uint8Array(8 + body.length + body.length % 2);
+  out.set(new TextEncoder().encode(id));
+  new DataView(out.buffer).setUint32(4, size, true);
+  out.set(body, 8);
+  return out;
+};
+const fmt = (code, channels, rate, bits, extensible = false) => {
+  const body = new Uint8Array(extensible ? 40 : 16), view = new DataView(body.buffer);
+  const frame = channels * bits / 8;
+  view.setUint16(0, extensible ? 0xfffe : code, true);
+  view.setUint16(2, channels, true);
+  view.setUint32(4, rate, true);
+  view.setUint32(8, rate * frame, true);
+  view.setUint16(12, frame, true);
+  view.setUint16(14, bits, true);
+  if (extensible) view.setUint16(24, code, true);
+  return chunk('fmt ', body);
+};
+const wavBlob = (chunks, container = 'RIFF') =>
+  new Blob([container, new Uint8Array(4), 'WAVE', ...chunks]);
+
+// An odd-sized chunk ahead of the samples is padded, and a chunk after them is
+// not samples.
+assert.deepEqual(await wav.parseWav(wavBlob([
+  chunk('LIST', new Uint8Array(3)), fmt(1, 2, 44100, 16),
+  chunk('data', new Uint8Array(8)), chunk('id3 ', new Uint8Array(10))])),
+  { channels: 2, sampleRate: 44100, encoding: 'pcm', bits: 16, dataOffset: 56, dataBytes: 8 });
+const extensible = await wav.parseWav(wavBlob([
+  fmt(3, 1, 48000, 32, true), chunk('data', new Uint8Array(4))]));
+assert.equal(extensible.encoding, 'float', 'an extensible header keeps its format in a GUID');
+// What a recorder leaves when it streams or is cut off, down to a partial frame.
+for (const size of [0xffffffff, 1000])
+  assert.equal((await wav.parseWav(wavBlob([
+    fmt(1, 2, 8000, 16), chunk('data', new Uint8Array(10), size)]))).dataBytes, 8);
+const ds64 = new Uint8Array(28);
+new DataView(ds64.buffer).setBigUint64(8, 4n, true);
+assert.equal((await wav.parseWav(wavBlob([
+  chunk('ds64', ds64), fmt(1, 1, 8000, 16),
+  chunk('data', new Uint8Array(8), 0xffffffff)], 'RF64'))).dataBytes, 4,
+  'a 64-bit WAV keeps its data size in ds64');
+for (const [blob, message] of [
+  [new Blob(['fLaC', new Uint8Array(20)]), /it is FLAC/],
+  [new Blob([]), /not a WAV/],
+  [wavBlob([fmt(6, 1, 8000, 8), chunk('data', new Uint8Array(8))]), /compressed/],
+  [wavBlob([fmt(1, 1, 8000, 16), chunk('data', new Uint8Array(0))]), /no samples/],
+  [wavBlob([fmt(1, 1, 8000, 16)]), /no samples/],
+]) assert.match((await wav.parseWav(blob)).error, message);
+
+assert.equal(wav.wavSinkFileName('/home/me/take.wav'), 'take.wav',
+  'a native flowgraph names a path; the folder is chosen separately here');
+assert.equal(wav.wavSinkFileName('C:\\audio\\take'), 'take.wav');
+assert.equal(wav.wavSinkFileName('  '), '');
+const wavSink = blockById('blocks_wavfile_sink');
+for (const block of [blockById('blocks_wavfile_source'), wavSink]) {
+  assert.equal(block?.runnable, true);
+  assert.deepEqual(block.category, blockById('blocks_file_source').category);
+}
+assert.deepEqual(wavSink.params.find(p => p.id === 'format').options,
+  ['FORMAT_WAV', 'FORMAT_RF64'], 'formats that need a codec are not offered');
+const bitsShown = format => wavSink.params.map(p => p.id).filter(id =>
+  /^bits/.test(id) && wav.wavSinkParamShown(id, { format, append: 'False' }));
+assert.deepEqual(bitsShown('FORMAT_WAV'), ['bits_per_sample1']);
+assert.deepEqual(bitsShown('FORMAT_RF64'), ['bits_per_sample4']);
+
 // "Use as samp_rate" publishes on the way out of the dialog, not as the reader
 // clicks: Cancel has to cancel it, and switching the toggle on with a recording
 // already bound has to publish too -- not only re-picking the files.

@@ -180,11 +180,11 @@ tags the right samples and a `repeat` pass re-emits the plan from the top
 capture past the Offset lands shifted, that an annotation carries its label, and
 that a capture *before* the Offset is dropped.
 
-## SigMF Sink: the only block that writes
+## SigMF Sink, and writing a file
 
 There is no File Sink in this runner at all — Emscripten's filesystem is
-in-memory, so anything written through it dies with the tab. SigMF Sink is the
-one block whose bytes leave WASM, and it is the mirror image of the source: a
+in-memory, so anything written through it dies with the tab. SigMF Sink and
+Wav File Sink (below) are the blocks whose bytes leave WASM. SigMF Sink is the mirror image of the source: a
 16 MiB ring in shared memory, the same `Control` struct and futex protocol, and
 a worker on the other end.
 
@@ -275,6 +275,30 @@ Both output paths are covered on plain Node by
 `runner/test/browser_file_writer.test.mjs`; neither is reachable from a headless
 browser, since `showDirectoryPicker()` needs a real user gesture and a download
 is not observable. The C++ half wants the manual pass in AGENTS.md.
+
+## Wav File Source and Wav File Sink
+
+Upstream's blocks are libsndfile over a filesystem, and this runtime has neither.
+They keep upstream's ids, parameters and ports over the same reader and writer as
+everything above: [`blocks/src/wav_file_blocks.hpp`](../blocks/src/wav_file_blocks.hpp)
+is two hierarchies, each a `BrowserFileSource` or `BrowserFileSink` moving whole
+WAV frames plus a block converting a frame to a float per channel, and
+[`wav_format.hpp`](../blocks/src/wav_format.hpp) is the sample scaling and header.
+
+- **The editor parses the header**, in
+  [`editor/src/wav-files.ts`](../editor/src/wav-files.ts), because reading a
+  `File` is asynchronous and a block's constructor is not. The Run path binds a
+  slice holding the samples alone, with the format as JSON in the binding's
+  `meta`. Without the slice, a repeat pass would play the header, and a header
+  that is not a whole number of frames could not be skipped with an item offset.
+- **The sink's header is written last.** It counts the samples, so the block
+  passes `header_bytes()` when it starts the worker, which leaves that much room,
+  and returns the header in hex as its finish payload.
+- **WAV and 64-bit WAV (RF64) only.** FLAC, Ogg and Append are pruned from the
+  sink's options in `blocks/overlays/gnuradio/metadata.yml`, so a native flowgraph
+  using one is a validation error rather than a failed run.
+
+`test/test_smoke.mjs` round-trips a stereo file through both blocks.
 
 ## R2 recording source of truth
 

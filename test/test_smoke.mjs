@@ -944,6 +944,67 @@ for (const result of caseResults) {
   await page.close();
 }
 
+// Wav File Source into Wav File Sink: 16-bit stereo in, float out, compared
+// sample for sample in the file that reaches the disk. The origin private file
+// system stands in for the folder a reader would pick, which needs a gesture --
+// it is the same FileSystemDirectoryHandle, so this is the streaming path.
+{
+  const test = {
+    name: 'Wav File Source and Sink round-trip a stereo file',
+    grc: 'test/fixtures/wavfile_roundtrip.grc',
+  };
+  const page = await browser.newPage();
+  const logs = [];
+  page.on('console', m => logs.push(m.text()));
+  page.on('pageerror', e => logs.push('PAGEERROR ' + e.message));
+
+  await page.goto(`http://localhost:${PORT}/__recording_test__`,
+                  { waitUntil: 'load', timeout: 30000 });
+  await page.evaluate(async grc => {
+    const samples = Int16Array.from({ length: 2 * 1001 }, (_, i) => (i * 7919) % 65536 - 32768);
+    const dir = await navigator.storage.getDirectory();
+    window.__wavTest = { samples, dir };
+    window.__grTakeRecordingFiles = token => token === 'wav-test' ? [
+      { kind: 'local', path: '/local-files/wav-test/in.wav', file: new Blob([samples]),
+        meta: JSON.stringify({ channels: 2, sampleRate: 48000, encoding: 'pcm', bits: 16 }) },
+      { kind: 'output', path: '/local-output/wav-test/out.wav', base: 'out', dir,
+        format: 'wav' },
+    ] : [];
+    const frame = document.createElement('iframe');
+    frame.id = 'runner';
+    frame.src = '/runner/build/runner.html?recordingToken=wav-test#' + encodeURIComponent(grc);
+    document.body.appendChild(frame);
+  }, readFileSync(join(ROOT, test.grc), 'utf8'));
+
+  let result = 'the file was never finished';
+  try {
+    await page.waitForFunction(() => Object.values(
+      document.getElementById('runner').contentWindow.__grSinkStats || {})
+      .some(stats => stats.state === 'done'), { timeout: 60000, polling: 200 });
+    result = await page.evaluate(async () => {
+      const { samples, dir } = window.__wavTest;
+      const file = await (await dir.getFileHandle('out.wav')).getFile();
+      const view = new DataView(await file.arrayBuffer());
+      // RIFF 12, fmt 8+18, fact 8+4, data 8.
+      const header = 58;
+      if (view.byteLength !== header + samples.length * 4) return `${view.byteLength} bytes`;
+      if (view.getUint32(4, true) !== view.byteLength - 8) return 'wrong RIFF size';
+      if (view.getUint16(20, true) !== 3 || view.getUint16(22, true) !== 2 ||
+          view.getUint32(24, true) !== 48000) return 'wrong format';
+      if (view.getUint32(54, true) !== samples.length * 4) return 'wrong data size';
+      const bad = samples.findIndex((sample, i) =>
+        view.getFloat32(header + i * 4, true) !== sample / 32768);
+      return bad === -1 ? '' : `sample ${bad} differs`;
+    });
+  } catch { /* report the captured state below */ }
+
+  const ok = result === '';
+  allOk = allOk && ok;
+  console.log(`\n[${ok ? 'OK' : 'FAIL'}] ${test.name}  (${test.grc})`);
+  if (!ok) console.log(`   ${result}\n   logs: ` + logs.slice(-8).join('\n         '));
+  await page.close();
+}
+
 await browser.close();
 
 // The GRWire block acknowledges frames so the daemon can tell a browser that

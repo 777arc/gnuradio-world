@@ -1,0 +1,37 @@
+options:
+    parameters:
+        id: wavfile_roundtrip
+    states:
+        coordinate: [0, 0]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: source
+    id: blocks_wavfile_source
+    parameters:
+        file: /local-files/wav-test/in.wav
+        nchan: '2'
+        repeat: 'False'
+    states:
+        coordinate: [0, 0]
+        rotation: 0
+        state: enabled
+-   name: sink
+    id: blocks_wavfile_sink
+    parameters:
+        append: 'False'
+        bits_per_sample1: FORMAT_FLOAT
+        file: /local-output/wav-test/out.wav
+        format: FORMAT_WAV
+        nchan: '2'
+        samp_rate: '48000'
+    states:
+        coordinate: [0, 0]
+        rotation: 0
+        state: enabled
+connections:
+- [source, '0', sink, '0']
+- [source, '1', sink, '1']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0

@@ -994,6 +994,7 @@ svg text { user-select:none; -webkit-user-select:none; -moz-user-select:none; }
     overflow-wrap:anywhere; }
 .props-doc-empty { color:#9aa7c6; font-size:16px; font-style:italic; }
 .dlgrow { display:grid; grid-template-columns:1fr 1.25fr; gap:14px; align-items:center; margin:11px 0; }
+.dlgrow[hidden] { display:none; }
 .dlgrow label { font-size:16px; color:#9aa7c6; text-align:right; }
 /* A parameter the running flowgraph can still change, underlined exactly as
    native GRC's parameter dialog underlines one with a callback (Pango's

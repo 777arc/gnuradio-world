@@ -56,8 +56,17 @@ function fail(memory, controlPointer, errorPointer, errorCapacity, error) {
   close();
 }
 
+function checkDownloadSize(bytes) {
+  if (bytes > MAX_DOWNLOAD_BYTES)
+    throw new Error(
+      `recording exceeded ${Math.round(MAX_DOWNLOAD_BYTES / (1024 * 1024))} MB, ` +
+      `the limit for a browser without the File System Access API. ` +
+      `Use a Chromium browser to stream a longer recording to disk.`);
+}
+
 // The destination, resolved once so the drain loop is the same in both modes.
-async function openDestination(sink) {
+async function openDestination(sink, headerBytes) {
+  if (sink.format === 'wav') return openWavDestination(sink, headerBytes);
   if (sink.kind === 'fsaccess') {
     if (!sink.dir || typeof sink.dir.getFileHandle !== 'function')
       throw new Error('no output folder is bound in this session');
@@ -90,11 +99,7 @@ async function openDestination(sink) {
     return {
       bytesWritten: 0,
       async write(chunk) {
-        if (this.bytesWritten + chunk.byteLength > MAX_DOWNLOAD_BYTES)
-          throw new Error(
-            `recording exceeded ${Math.round(MAX_DOWNLOAD_BYTES / (1024 * 1024))} MB, ` +
-            `the limit for a browser without the File System Access API. ` +
-            `Use a Chromium browser to stream a longer recording to disk.`);
+        checkDownloadSize(this.bytesWritten + chunk.byteLength);
         // The ring is reused the moment READ_POS advances, so what is kept has
         // to be a copy rather than a view onto shared memory.
         chunks.push(chunk);
@@ -106,6 +111,70 @@ async function openDestination(sink) {
           base: sink.base,
           data: new Blob(chunks, { type: 'application/octet-stream' }),
           meta: payload,
+        });
+      },
+      async abort() { chunks.length = 0; },
+    };
+  }
+
+  throw new Error(`unknown output kind: ${sink.kind}`);
+}
+
+// Wav File Sink's destination: one file, whose header comes first but counts the
+// samples. `headerBytes` are left free for it, and the finish payload is the
+// header itself, in hex.
+async function openWavDestination(sink, headerBytes) {
+  if (!Number.isSafeInteger(headerBytes) || headerBytes <= 0)
+    throw new Error('invalid WAV header size');
+  const decodeHeader = payload => {
+    const header = Uint8Array.from(payload.match(/../g) || [], pair => parseInt(pair, 16));
+    if (header.length !== headerBytes) throw new Error('invalid WAV header');
+    return header;
+  };
+  // A RIFF chunk is padded to an even length.
+  const padding = bytes => new Uint8Array(bytes % 2);
+
+  if (sink.kind === 'fsaccess') {
+    if (!sink.dir || typeof sink.dir.getFileHandle !== 'function')
+      throw new Error('no output folder is bound in this session');
+    const handle = await sink.dir.getFileHandle(sink.base + '.wav', { create: true });
+    const writable = await handle.createWritable();
+    await writable.write(new Uint8Array(headerBytes));
+    return {
+      bytesWritten: 0,
+      async write(chunk) {
+        await writable.write(chunk);
+        this.bytesWritten += chunk.byteLength;
+      },
+      async finish(payload) {
+        const header = decodeHeader(payload);
+        await writable.write(padding(this.bytesWritten));
+        await writable.write({ type: 'write', position: 0, data: header });
+        await writable.close();
+        postMessage({
+          type: 'done', mode: 'fsaccess', format: 'wav',
+          bytesWritten: this.bytesWritten, base: sink.base,
+        });
+      },
+      async abort() { try { await writable.abort(); } catch { /* already gone */ } },
+    };
+  }
+
+  if (sink.kind === 'download') {
+    const chunks = [];
+    return {
+      bytesWritten: 0,
+      async write(chunk) {
+        checkDownloadSize(this.bytesWritten + chunk.byteLength);
+        chunks.push(chunk);
+        this.bytesWritten += chunk.byteLength;
+      },
+      async finish(payload) {
+        postMessage({
+          type: 'done', mode: 'download', format: 'wav',
+          bytesWritten: this.bytesWritten, base: sink.base,
+          data: new Blob([decodeHeader(payload), ...chunks, padding(this.bytesWritten)],
+                         { type: 'audio/wav' }),
         });
       },
       async abort() { chunks.length = 0; },
@@ -136,7 +205,7 @@ onmessage = event => {
 async function run(data) {
   const {
     sink, memory, ringPointer, capacityItems, itemSize,
-    controlPointer, errorPointer, errorCapacity,
+    controlPointer, errorPointer, errorCapacity, headerBytes,
   } = data;
   if (!sink || typeof sink.base !== 'string' || !sink.base)
     throw new Error('invalid browser output descriptor');
@@ -144,9 +213,11 @@ async function run(data) {
       !Number.isSafeInteger(itemSize) || itemSize <= 0)
     throw new Error('invalid File Sink ring geometry');
 
-  const destination = await openDestination(sink);
+  const destination = await openDestination(sink, headerBytes);
   const maxChunkItems = Math.max(1, Math.floor(MAX_CHUNK_BYTES / itemSize));
-  Atomics.store(controlView(memory, controlPointer), STATE, RUNNING);
+  // Only from INITIAL: a short flowgraph can finish, or be cancelled, while the
+  // file is still being opened, and overwriting that would leave it never closed.
+  Atomics.compareExchange(controlView(memory, controlPointer), STATE, INITIAL, RUNNING);
 
   while (true) {
     const control = controlView(memory, controlPointer);

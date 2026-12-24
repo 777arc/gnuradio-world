@@ -215,6 +215,79 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 20));
   assert.ok(!done.data, 'a streamed recording is never carried back through memory');
 }
 
+// --- a flowgraph over before its file is open --------------------------------
+{
+  const harness = build();
+  const worker = await startWorker();
+  worker.post({
+    sink: { kind: 'download', base: 'take', dir: null },
+    memory: harness.memory, ringPointer: harness.ringPointer,
+    capacityItems: harness.capacityItems, itemSize: harness.itemSize,
+    controlPointer: harness.controlPointer, errorPointer: harness.errorPointer,
+    errorCapacity: harness.errorCapacity,
+  });
+  // No settle(): the samples, the payload and FINISHING are all here first.
+  harness.write(Uint8Array.of(1, 2, 3, 4));
+  worker.post({ type: 'finish', payload: '{}' });
+  Atomics.store(harness.control, STATE, FINISHING);
+  await settle();
+  assert.equal(Atomics.load(harness.control, STATE), CLOSED,
+    'announcing RUNNING must not undo a FINISHING that was there first');
+  assert.equal(worker.posted.find(message => message.type === 'done').bytesWritten, 4);
+}
+
+// --- a WAV: one file, with a header that is only known at the end ------------
+for (const kind of ['download', 'fsaccess']) {
+  let file = new Uint8Array(0), cursor = 0, name = '', closed = false;
+  const dir = {
+    getFileHandle: async requested => (name = requested, {
+      // A FileSystemWritableFileStream's two forms of write(): at the cursor, and
+      // at a position.
+      createWritable: async () => ({
+        write: async data => {
+          const bytes = data.type === 'write' ? data.data : data;
+          if (data.type === 'write') cursor = data.position;
+          const grown = new Uint8Array(Math.max(file.length, cursor + bytes.length));
+          grown.set(file);
+          grown.set(bytes, cursor);
+          file = grown;
+          cursor += bytes.length;
+        },
+        close: async () => { closed = true; },
+      }),
+    }),
+  };
+  // Three-byte frames, and an odd number of them: the case that needs a pad.
+  const harness = build({ capacityItems: 8, itemSize: 3 });
+  const worker = await startWorker();
+  worker.post({
+    sink: { kind, format: 'wav', base: 'take', dir: kind === 'fsaccess' ? dir : null },
+    memory: harness.memory, ringPointer: harness.ringPointer,
+    capacityItems: harness.capacityItems, itemSize: harness.itemSize,
+    controlPointer: harness.controlPointer, errorPointer: harness.errorPointer,
+    errorCapacity: harness.errorCapacity, headerBytes: 4,
+  });
+  await settle();
+  const payload = Uint8Array.from({ length: 63 }, (_, i) => i + 1);
+  let offset = 0;
+  while (offset < payload.length / harness.itemSize) {
+    offset += harness.write(payload.subarray(offset * harness.itemSize));
+    await settle();
+  }
+  worker.post({ type: 'finish', payload: 'deadbe0f' });
+  Atomics.store(harness.control, STATE, FINISHING);
+  await settle();
+
+  assert.equal(Atomics.load(harness.control, STATE), CLOSED);
+  const done = worker.posted.find(message => message.type === 'done');
+  assert.equal(done.format, 'wav');
+  assert.equal(done.bytesWritten, payload.length, 'counts samples, not the header');
+  if (kind === 'download') file = new Uint8Array(await done.data.arrayBuffer());
+  else assert.deepEqual([name, closed], ['take.wav', true]);
+  assert.deepEqual([...file], [0xde, 0xad, 0xbe, 0x0f, ...payload, 0],
+    `${kind}: the header, every sample, and a pad to an even length`);
+}
+
 // --- failures reach the producer through the ring's error channel -----------
 // A worker that cannot open its destination has to say so where work() will see
 // it, not only in the console: BrowserFileSink::work() throws on ERROR, which is

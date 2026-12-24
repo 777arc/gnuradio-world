@@ -281,12 +281,10 @@ GUI_IDS, GUI_WHEN = read_gui_ids()
 
 INVALID_CPP_TEMPLATES = {
     # Not present in the WASM static libraries because their optional native
-    # dependencies/features (CtrlPort or libsndfile) are disabled.
+    # dependencies/features (CtrlPort) are disabled.
     "blocks_ctrlport_probe2_x",
     "blocks_ctrlport_probe2_c",
     "blocks_ctrlport_probe_c",
-    "blocks_wavfile_sink",
-    "blocks_wavfile_source",
     "fft_ctrlport_probe_psd",
     # These optional codecs were not built because their native libraries are
     # absent from the WASM sysroot.

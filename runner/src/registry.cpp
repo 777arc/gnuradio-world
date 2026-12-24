@@ -5,6 +5,7 @@
 #include "file_progress_widget.hpp"
 #include "browser_file_sink.hpp"
 #include "sigmf_sink.hpp"
+#include "wav_file_blocks.hpp"
 #include "browser_audio.hpp"
 #include "grwire_source.hpp"
 #include "rtlsdr_source.hpp"
@@ -2917,6 +2918,84 @@ static std::map<std::string, Factory>& registry_storage() {
                                           bool_from(p, "annotate_tags", true));
              BuiltBlock result{ block };
              return result;
+        }},
+        // A WAV on this computer. Hand-written because upstream's block is
+        // libsndfile over a filesystem, and this runtime has neither. The editor
+        // parses the header, which is asynchronous, and binds the samples alone
+        // with what it found as their metadata.
+        {"blocks_wavfile_source", [](const json& p) -> BuiltBlock {
+             const auto path = param_text(p, "file");
+             if (path.empty())
+                 throw std::runtime_error(
+                     "Wav File Source: no file chosen -- pick one with Browse");
+             char* raw = reinterpret_cast<char*>(MAIN_THREAD_EM_ASM_PTR({
+                 const source =
+                     window.__grInputSources && window.__grInputSources[UTF8ToString($0)];
+                 return source && typeof source.meta === 'string'
+                     ? stringToNewUTF8(source.meta) : 0;
+             }, path.c_str()));
+             if (!raw)
+                 throw std::runtime_error(
+                     "Wav File Source: file is not available in this browser session: " +
+                     path);
+             const std::string text(raw);
+             std::free(raw);
+             const auto meta = json::parse(text);
+             wav::Format format;
+             format.channels = meta.at("channels").get<unsigned>();
+             format.sample_rate = meta.at("sampleRate").get<unsigned>();
+             format.bits = meta.at("bits").get<unsigned>();
+             format.encoding = meta.at("encoding").get<std::string>() == "float"
+                                   ? wav::Encoding::FLOAT
+                                   : wav::Encoding::PCM;
+             return { WavFileSource::make(
+                          path,
+                          format,
+                          static_cast<unsigned>(std::max(0.0, number_from(p, "nchan", 1.0))),
+                          bool_from(p, "repeat", true)),
+                      nullptr };
+        }},
+        // Its counterpart, writing through SigMF Sink's worker. WAV and RF64
+        // only: FLAC and Ogg are codecs, not containers, and would need theirs.
+        {"blocks_wavfile_sink", [](const json& p) -> BuiltBlock {
+             const auto path = param_text(p, "file");
+             if (path.empty())
+                 throw std::runtime_error(
+                     "Wav File Sink: no output bound -- open its properties and give "
+                     "it a name, and a folder where the browser offers one");
+             const auto container = wasm_registry::text(p, "format", "FORMAT_WAV");
+             const bool rf64 = container == "FORMAT_RF64";
+             if (!rf64 && container != "FORMAT_WAV")
+                 throw std::runtime_error("Wav File Sink: " + container +
+                                          " is not available in the browser; use WAV");
+             if (bool_from(p, "append", false))
+                 throw std::runtime_error(
+                     "Wav File Sink: appending is not available in the browser");
+
+             static const std::map<std::string, std::pair<wav::Encoding, unsigned>>
+                 subformats = {
+                     { "FORMAT_PCM_U8", { wav::Encoding::PCM, 8 } },
+                     { "FORMAT_PCM_16", { wav::Encoding::PCM, 16 } },
+                     { "FORMAT_PCM_24", { wav::Encoding::PCM, 24 } },
+                     { "FORMAT_PCM_32", { wav::Encoding::PCM, 32 } },
+                     { "FORMAT_FLOAT", { wav::Encoding::FLOAT, 32 } },
+                     { "FORMAT_DOUBLE", { wav::Encoding::FLOAT, 64 } },
+                 };
+             // GRC has one Bits per Sample parameter for each output format.
+             const auto name = wasm_registry::text(
+                 p, rf64 ? "bits_per_sample4" : "bits_per_sample1", "FORMAT_PCM_16");
+             const auto subformat = subformats.find(name);
+             if (subformat == subformats.end())
+                 throw std::runtime_error("Wav File Sink: unsupported sample format: " +
+                                          name);
+             wav::Format format;
+             format.channels =
+                 static_cast<unsigned>(std::max(0.0, number_from(p, "nchan", 1.0)));
+             format.sample_rate = static_cast<unsigned>(
+                 std::clamp(number_from(p, "samp_rate", 0.0), 0.0, 4294967295.0));
+             format.encoding = subformat->second.first;
+             format.bits = subformat->second.second;
+             return { WavFileSink::make(path, format, rf64), nullptr };
         }},
         // A file at any public URL. The editor probes its size and registers it
         // under the '/recordings/external/...' path it rewrites this parameter

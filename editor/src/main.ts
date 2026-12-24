@@ -91,6 +91,9 @@ import {
   type SigmfBinding,
 } from './sigmf-blocks';
 import {
+  WAV_FILE_PARAM, WAV_SINK_ID, WAV_SOURCE_ID, wavSinkFileName, wavSinkParamShown,
+} from './wav-files';
+import {
   encodeExamplePath,
   exampleFileName,
   exampleUrl,
@@ -324,12 +327,14 @@ installNativeBlockParams();
 // /local-files/... path the runner resolves that binding through.
 const LOCAL_FILE_PARAMS: Record<string, string> = {
   blocks_file_source: 'file',
+  [WAV_SOURCE_ID]: WAV_FILE_PARAM,
   paint_image_source: 'image_file',   // gr-paint's Image File Source
   qtgui_graphicitem: 'file',          // QT GUI Graphic Item
 };
 // What the native file input offers, per block: an Image File Source only ever
 // wants a picture, where a File Source takes any IQ file.
 const LOCAL_FILE_ACCEPT: Record<string, string> = {
+  [WAV_SOURCE_ID]: '.wav,.wave,.rf64,audio/wav',
   paint_image_source: 'image/*',
   qtgui_graphicitem: 'image/*',
 };
@@ -360,9 +365,10 @@ const RUN_BOUND_PARAMS: Record<string, string> = {
   // SigMF Source reads the .sigmf-data of a bound pair, through the same
   // /local-files/... path a File Source's file resolves through.
   [SIGMF_SOURCE_ID]: SIGMF_FILE_PARAM,
-  // SigMF Sink is the one block whose path is an *output*: /local-output/...,
-  // kept distinct so the runner's two binding maps cannot be confused.
+  // The two sinks' paths are *outputs*: /local-output/..., kept distinct so the
+  // runner's two binding maps cannot be confused.
   [SIGMF_SINK_ID]: SIGMF_FILE_PARAM,
+  [WAV_SINK_ID]: WAV_FILE_PARAM,
   // GRWire's server URL is not a path but the same rule applies for the same
   // reason: what the runner needs (a URL carrying the access token) must not be
   // what the editor saves. A .grc is made to be shared, and a token in one
@@ -1054,6 +1060,11 @@ function validateGraph(blocks: Inst[] = state.insts, connections: Conn[] = state
       issues.push({ uid: block.uid, field: SIGMF_FILE_PARAM,
                     message: 'Give the recording a name; both files take it as their stem.',
                     blocking: block.enabled && !block.bypassed });
+    if (block.id === WAV_SINK_ID &&
+        !wavSinkFileName(String(block.params[WAV_FILE_PARAM] || '')))
+      issues.push({ uid: block.uid, field: WAV_FILE_PARAM,
+                    message: 'Give the file a name.',
+                    blocking: block.enabled && !block.bypassed });
   }
   return issues;
 }
@@ -1220,7 +1231,8 @@ function geom(inst: Inst) {
     .filter(p => {
       const hide = parameterHideValue(p.hide, inst.params);
       return !p.category && hide !== 'part' && hide !== 'all' &&
-        !(p.hideIfEmpty && !String(inst.params[p.id] ?? '').trim());
+        !(p.hideIfEmpty && !String(inst.params[p.id] ?? '').trim()) &&
+        (inst.id !== WAV_SINK_ID || wavSinkParamShown(p.id, inst.params));
     })
     .map(p => {
       const display = paramDisplay(p, inst.params[p.id]);
@@ -4263,6 +4275,8 @@ async function buildPalette() {
   try {
     LIB = await (await fetch(BLOCKS_URL).then(r => r.ok ? r : fetch('/editor/public/blocks.json'))).json();
     installGeneratedBlocks(LIB.blocks || []);
+    for (const p of RUNNABLE[WAV_SINK_ID]?.params ?? [])
+      p.showWhen = params => wavSinkParamShown(p.id, params);
     for (const block of LIB.blocks || []) {
       if (block.gui) GUI_BLOCK_IDS.add(block.id);
       if (block.gui_when) GUI_WHEN_PARAM.set(block.id, String(block.gui_when));
