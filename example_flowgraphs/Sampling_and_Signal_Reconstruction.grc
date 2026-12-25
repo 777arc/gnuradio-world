@@ -1,0 +1,1603 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: "This GNU Radio flowgraph demonstrates signal sampling\nusing a pulse train and subsequent signal reconstruction\nin both the time and frequency domains, with real-time\ncontrols for tone frequency, volume, sample rate, noise\nbandwidth, source input, output selection, gain, and delay. \nIt displays the input signal, pulse train, sampled values, \nand recovered signal alongside spectral responses"
+        copyright: ''
+        description: This GNU Radio flowgraph demonstrates signal sampling using a pulse train and subsequent signal reconstruction in both the time and frequency domains, with real-time controls for tone frequency, volume, sample rate, noise bandwidth, source input, output selection, gain, and delay. It displays the input signal, pulse train, sampled values, and recovered signal alongside spectral responses
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: Sampling_and_Signal_Reconstruction
+        title: Sampling and Signal Reconstruction
+    states:
+        coordinate: [8, 8]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: BW
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Noise BW
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '5000'
+        step: '1'
+        stop: '20000'
+        value: '20000'
+        widget: counter_slider
+    states:
+        coordinate: [1600, 10]
+        rotation: 0
+        state: enabled
+-   name: dl
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Delay
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: int
+        start: '1'
+        step: '1'
+        stop: '2000'
+        value: '481'
+        widget: counter_slider
+    states:
+        coordinate: [1600, 220]
+        rotation: 0
+        state: enabled
+-   name: f
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Tone Frequency
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '1000'
+        step: '1000'
+        stop: '40000'
+        value: '2000'
+        widget: counter_slider
+    states:
+        coordinate: [1320, 10]
+        rotation: 0
+        state: enabled
+-   name: fft_size
+    id: variable
+    parameters:
+        comment: ''
+        value: '4096'
+    states:
+        coordinate: [310, 10]
+        rotation: 0
+        state: enabled
+-   name: frate
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Sample Rate
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '20000'
+        step: '10000'
+        stop: '120000'
+        value: '50000'
+        widget: counter_slider
+    states:
+        coordinate: [480, 10]
+        rotation: 0
+        state: enabled
+-   name: gain
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Gain
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '1'
+        step: '0.05'
+        stop: '20'
+        value: '8'
+        widget: counter_slider
+    states:
+        coordinate: [1880, 220]
+        rotation: 0
+        state: enabled
+-   name: out
+    id: variable_qtgui_chooser
+    parameters:
+        comment: ''
+        label: Select output
+        labels: '[''Out'',''In'']'
+        options: '[0, 1]'
+        orient: Qt.QVBoxLayout
+        value: '0'
+        widget: combo_box
+    states:
+        coordinate: [1040, 10]
+        rotation: 0
+        state: enabled
+-   name: s
+    id: variable_qtgui_chooser
+    parameters:
+        comment: ''
+        label: Source Input
+        labels: '[''Noise'',''Tone'', ''Microphone'']'
+        options: '[0, 1, 2]'
+        orient: Qt.QVBoxLayout
+        value: '0'
+        widget: combo_box
+    states:
+        coordinate: [760, 10]
+        rotation: 0
+        state: enabled
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: '400000'
+    states:
+        coordinate: [770, 190]
+        rotation: 0
+        state: enabled
+-   name: vol
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Volume
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '0'
+        step: '0.05'
+        stop: '1'
+        value: '0.05'
+        widget: counter_slider
+    states:
+        coordinate: [1880, 10]
+        rotation: 0
+        state: enabled
+-   name: analog_noise_source_x_0
+    id: analog_noise_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: '1'
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        noise_type: analog.GR_GAUSSIAN
+        seed: '0'
+        type: float
+    states:
+        coordinate: [40, 750]
+        rotation: 0
+        state: enabled
+-   name: analog_sig_source_x_0_0
+    id: analog_sig_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: '1'
+        comment: ''
+        freq: frate
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        offset: '0'
+        phase: '0'
+        samp_rate: samp_rate
+        type: float
+        waveform: analog.GR_SQR_WAVE
+    states:
+        coordinate: [30, 300]
+        rotation: 0
+        state: enabled
+-   name: analog_sig_source_x_0_0_0
+    id: analog_sig_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: '1'
+        comment: ''
+        freq: f
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        offset: '0'
+        phase: '0'
+        samp_rate: samp_rate
+        type: float
+        waveform: analog.GR_SIN_WAVE
+    states:
+        coordinate: [40, 890]
+        rotation: 0
+        state: enabled
+-   name: audio_sink_0
+    id: audio_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        device_name: ''
+        num_inputs: '1'
+        ok_to_block: 'True'
+        samp_rate: '48000'
+    states:
+        coordinate: [1380, 2510]
+        rotation: 0
+        state: enabled
+-   name: audio_source_0
+    id: audio_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        device_name: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_outputs: '1'
+        ok_to_block: 'True'
+        samp_rate: '48000'
+    states:
+        coordinate: [30, 1180]
+        rotation: 0
+        state: enabled
+-   name: blocks_delay_0
+    id: blocks_delay
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        delay: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [370, 440]
+        rotation: 0
+        state: enabled
+-   name: blocks_delay_1
+    id: blocks_delay
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        delay: dl
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [340, 2140]
+        rotation: 0
+        state: enabled
+-   name: blocks_multiply_const_vxx_0
+    id: blocks_multiply_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: vol
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        mode: vector
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1070, 2510]
+        rotation: 0
+        state: enabled
+-   name: blocks_multiply_const_vxx_2
+    id: blocks_multiply_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '100'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        mode: scalar
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1160, 2230]
+        rotation: 0
+        state: enabled
+-   name: blocks_multiply_xx_0
+    id: blocks_multiply_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [430, 1460]
+        rotation: 0
+        state: enabled
+-   name: blocks_rms_xx_0
+    id: blocks_rms_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha: '0.0001'
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [910, 2230]
+        rotation: 0
+        state: enabled
+-   name: blocks_selector_0
+    id: blocks_selector
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        enabled: 'True'
+        input_index: s
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '3'
+        num_outputs: '1'
+        output_index: '0'
+        showports: 'True'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1070, 900]
+        rotation: 0
+        state: enabled
+-   name: blocks_selector_1
+    id: blocks_selector
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        enabled: 'True'
+        input_index: out
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        num_outputs: '1'
+        output_index: '0'
+        showports: 'True'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [400, 2480]
+        rotation: 0
+        state: enabled
+-   name: blocks_sub_xx_0
+    id: blocks_sub_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [660, 340]
+        rotation: 0
+        state: enabled
+-   name: blocks_sub_xx_1
+    id: blocks_sub_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [660, 2220]
+        rotation: 0
+        state: enabled
+-   name: blocks_threshold_ff_0
+    id: blocks_threshold_ff
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        high: '0.02'
+        init: '0'
+        low: '0.01'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+    states:
+        coordinate: [950, 340]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: '[fft_size] + [0] * (fft_size - 1)'
+        vlen: '1'
+    states:
+        coordinate: [1330, 1460]
+        rotation: 0
+        state: enabled
+-   name: low_pass_filter_0
+    id: low_pass_filter
+    parameters:
+        affinity: ''
+        alias: ''
+        beta: '6.76'
+        comment: ''
+        cutoff_freq: BW
+        decim: '1'
+        gain: '1'
+        interp: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samp_rate: samp_rate
+        type: fir_filter_fff
+        width: '1000'
+        win: window.WIN_HAMMING
+    states:
+        coordinate: [480, 700]
+        rotation: 0
+        state: enabled
+-   name: low_pass_filter_0_0
+    id: low_pass_filter
+    parameters:
+        affinity: ''
+        alias: ''
+        beta: '6.76'
+        comment: ''
+        cutoff_freq: BW
+        decim: '1'
+        gain: '1'
+        interp: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samp_rate: samp_rate
+        type: fir_filter_fff
+        width: '1000'
+        win: window.WIN_HAMMING
+    states:
+        coordinate: [700, 1120]
+        rotation: 0
+        state: enabled
+-   name: low_pass_filter_0_0_0
+    id: low_pass_filter
+    parameters:
+        affinity: ''
+        alias: ''
+        beta: '6.76'
+        comment: ''
+        cutoff_freq: '20000'
+        decim: '1'
+        gain: gain
+        interp: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samp_rate: samp_rate
+        type: fir_filter_fff
+        width: '1000'
+        win: window.WIN_HAMMING
+    states:
+        coordinate: [370, 1820]
+        rotation: 0
+        state: enabled
+-   name: low_pass_filter_0_0_0_0
+    id: low_pass_filter
+    parameters:
+        affinity: ''
+        alias: ''
+        beta: '6.76'
+        comment: ''
+        cutoff_freq: '20000'
+        decim: '1'
+        gain: '0.1'
+        interp: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samp_rate: samp_rate
+        type: fir_filter_fff
+        width: '1000'
+        win: window.WIN_HAMMING
+    states:
+        coordinate: [1700, 1410]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_pulse_train
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        average: '1.0'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"red"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: fft_size
+        freqhalf: 'False'
+        grid: 'True'
+        label: Relative Gain
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Pulse Train
+        nconnections: '1'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: '""'
+        type: float
+        units: dB
+        update_time: '0.1'
+        width1: '3'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_RECTANGULAR
+        ymax: '-10'
+        ymin: '-50'
+    states:
+        coordinate: [1300, 460]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_recovered
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '3'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        average: '0.2'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: fft_size
+        freqhalf: 'False'
+        grid: 'True'
+        label: Relative Gain
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: "Se\xF1al Filtrada"
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Recovered signal
+        nconnections: '1'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: '""'
+        type: float
+        units: dB
+        update_time: '0.1'
+        width1: '3'
+        width10: '1'
+        width2: '5'
+        width3: '5'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_BLACKMAN_hARRIS
+        ymax: '-10'
+        ymin: '-80'
+    states:
+        coordinate: [900, 1840]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_samples
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        average: '0.2'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"green"'
+        color10: '"dark blue"'
+        color2: '"dark red"'
+        color3: '"magenta"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: fft_size
+        freqhalf: 'False'
+        grid: 'True'
+        label: Relative Gain
+        label1: Samples
+        label10: ''
+        label2: Filter
+        label3: "Se\xF1al Filtrada"
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Samples
+        nconnections: '2'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: '""'
+        type: float
+        units: dB
+        update_time: '0.1'
+        width1: '3'
+        width10: '1'
+        width2: '3'
+        width3: '3'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_BLACKMAN_hARRIS
+        ymax: '10'
+        ymin: '-120'
+    states:
+        coordinate: [1010, 1440]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_signal
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        average: '0.2'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"black"'
+        color10: '"dark blue"'
+        color2: '"dark red"'
+        color3: '"magenta"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: fft_size
+        freqhalf: 'False'
+        grid: 'True'
+        label: Relative Gain
+        label1: ''
+        label10: ''
+        label2: Filtro
+        label3: "Se\xF1al Filtrada"
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Signal
+        nconnections: '1'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: '""'
+        type: float
+        units: dB
+        update_time: '0.1'
+        width1: '3'
+        width10: '1'
+        width2: '3'
+        width3: '3'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_BLACKMAN_hARRIS
+        ymax: '10'
+        ymin: '-120'
+    states:
+        coordinate: [1530, 1080]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_error
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'False'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ''
+        color2: ''
+        color3: ''
+        color4: ''
+        color5: ''
+        color6: ''
+        color7: ''
+        color8: ''
+        color9: ''
+        comment: ''
+        factor1: '1'
+        factor10: ''
+        factor2: ''
+        factor3: ''
+        factor4: ''
+        factor5: ''
+        factor6: ''
+        factor7: ''
+        factor8: ''
+        factor9: ''
+        graph_type: qtgui.NUM_GRAPH_HORIZ
+        gui_hint: ''
+        label1: Error
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '1'
+        min: '-1'
+        name: '""'
+        nconnections: '1'
+        type: float
+        unit1: '%'
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [1630, 2270]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_pulse_train
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        axislabels: 'True'
+        color1: red
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'True'
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: '"Pulse Train"'
+        nconnections: '1'
+        size: samp_rate/2000
+        srate: samp_rate
+        stemplot: 'True'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_AUTO
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: '""'
+        type: float
+        update_time: '0.25'
+        width1: '2'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitud
+        ymax: '1.1'
+        ymin: '0'
+        yunit: '""'
+    states:
+        coordinate: [1300, 320]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_recovered
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '0.5'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        axislabels: 'True'
+        color1: blue
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'True'
+        label1: Original
+        label10: ''
+        label2: Muestras
+        label3: Error
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Recovered
+        nconnections: '2'
+        size: samp_rate/2000
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_AUTO
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: '""'
+        type: float
+        update_time: '0.1'
+        width1: '2'
+        width10: '1'
+        width2: '2'
+        width3: '2'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitud
+        ymax: '1'
+        ymin: '-1'
+        yunit: '""'
+    states:
+        coordinate: [1630, 2140]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_samples
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        axislabels: 'True'
+        color1: green
+        color10: dark blue
+        color2: green
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'True'
+        label1: ''
+        label10: ''
+        label2: Muestras
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Samples
+        nconnections: '1'
+        size: samp_rate/2000
+        srate: samp_rate
+        stemplot: 'True'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_AUTO
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: '""'
+        type: float
+        update_time: '0.1'
+        width1: '3'
+        width10: '1'
+        width2: '2'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitud
+        ymax: '1'
+        ymin: '-1'
+        yunit: '""'
+    states:
+        coordinate: [700, 1370]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_signal
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        axislabels: 'True'
+        color1: black
+        color10: dark blue
+        color2: green
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'True'
+        label1: ''
+        label10: ''
+        label2: Muestras
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Signal
+        nconnections: '1'
+        size: samp_rate/2000
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_AUTO
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: '""'
+        type: float
+        update_time: '0.1'
+        width1: '3'
+        width10: '1'
+        width2: '2'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitud
+        ymax: '1'
+        ymin: '-1'
+        yunit: '""'
+    states:
+        coordinate: [1540, 910]
+        rotation: 0
+        state: enabled
+-   name: rational_resampler_xxx_0
+    id: rational_resampler_xxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        decim: '48'
+        fbw: '0'
+        interp: samp_rate/1000
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        taps: '[]'
+        type: fff
+    states:
+        coordinate: [310, 1160]
+        rotation: 0
+        state: enabled
+-   name: rational_resampler_xxx_0_0
+    id: rational_resampler_xxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        decim: samp_rate/1000
+        fbw: '0'
+        interp: '48'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        taps: '[]'
+        type: fff
+    states:
+        coordinate: [740, 2490]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_0
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: pulse_train
+    states:
+        coordinate: [1300, 220]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_1_0
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: sout
+    states:
+        coordinate: [710, 1540]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_1_0_0
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: Sout
+    states:
+        coordinate: [680, 1780]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_1_0_0_0
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: filter
+    states:
+        coordinate: [2000, 1470]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_signal
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: Sin
+    states:
+        coordinate: [1540, 780]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_0
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: pulse_train
+    states:
+        coordinate: [90, 1460]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_0_0
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: Sin
+    states:
+        coordinate: [80, 1570]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_0_0_0
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: Sin
+    states:
+        coordinate: [50, 2140]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_0_0_0_0
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: Sout
+    states:
+        coordinate: [340, 2250]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_0_0_0_0_0
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: Sout
+    states:
+        coordinate: [1220, 2090]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_1
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: Sin
+    states:
+        coordinate: [100, 2530]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_1_0
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: sout
+    states:
+        coordinate: [70, 1880]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_1_0_1
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: filter
+    states:
+        coordinate: [700, 1630]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_1_1
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: Sout
+    states:
+        coordinate: [100, 2390]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"BW":[4,2,4,2],"dl":[6,4,2,2],"f":[0,0,4,2],"frate":[4,0,4,2],"gain":[4,4,2,2],"out":[2,4,2,2],"qtgui_freq_sink_pulse_train":[6,16,6,10],"qtgui_freq_sink_recovered":[6,36,6,10],"qtgui_freq_sink_samples":[6,26,6,10],"qtgui_freq_sink_signal":[6,6,6,10],"qtgui_number_sink_error":[8,0,4,6],"qtgui_time_sink_pulse_train":[0,16,6,10],"qtgui_time_sink_recovered":[0,36,6,10],"qtgui_time_sink_samples":[0,26,6,10],"qtgui_time_sink_signal":[0,6,6,10],"s":[0,4,2,2],"vol":[0,2,4,2]}'
+        row_height: '60'
+    states:
+        coordinate: [1890, 420]
+        rotation: 0
+        state: enabled
+connections:
+- [analog_noise_source_x_0, '0', low_pass_filter_0, '0']
+- [analog_sig_source_x_0_0, '0', blocks_delay_0, '0']
+- [analog_sig_source_x_0_0, '0', blocks_sub_xx_0, '0']
+- [analog_sig_source_x_0_0_0, '0', blocks_selector_0, '1']
+- [audio_source_0, '0', rational_resampler_xxx_0, '0']
+- [blocks_delay_0, '0', blocks_sub_xx_0, '1']
+- [blocks_delay_1, '0', blocks_sub_xx_1, '0']
+- [blocks_delay_1, '0', qtgui_time_sink_recovered, '0']
+- [blocks_multiply_const_vxx_0, '0', audio_sink_0, '0']
+- [blocks_multiply_const_vxx_2, '0', qtgui_number_sink_error, '0']
+- [blocks_multiply_xx_0, '0', qtgui_freq_sink_samples, '0']
+- [blocks_multiply_xx_0, '0', qtgui_time_sink_samples, '0']
+- [blocks_multiply_xx_0, '0', virtual_sink_1_0, '0']
+- [blocks_rms_xx_0, '0', blocks_multiply_const_vxx_2, '0']
+- [blocks_selector_0, '0', qtgui_freq_sink_signal, '0']
+- [blocks_selector_0, '0', qtgui_time_sink_signal, '0']
+- [blocks_selector_0, '0', virtual_sink_signal, '0']
+- [blocks_selector_1, '0', rational_resampler_xxx_0_0, '0']
+- [blocks_sub_xx_0, '0', blocks_threshold_ff_0, '0']
+- [blocks_sub_xx_1, '0', blocks_rms_xx_0, '0']
+- [blocks_threshold_ff_0, '0', qtgui_freq_sink_pulse_train, '0']
+- [blocks_threshold_ff_0, '0', qtgui_time_sink_pulse_train, '0']
+- [blocks_threshold_ff_0, '0', virtual_sink_0, '0']
+- [blocks_vector_source_x_0, '0', low_pass_filter_0_0_0_0, '0']
+- [low_pass_filter_0, '0', blocks_selector_0, '0']
+- [low_pass_filter_0_0, '0', blocks_selector_0, '2']
+- [low_pass_filter_0_0_0, '0', qtgui_freq_sink_recovered, '0']
+- [low_pass_filter_0_0_0, '0', virtual_sink_1_0_0, '0']
+- [low_pass_filter_0_0_0_0, '0', virtual_sink_1_0_0_0, '0']
+- [rational_resampler_xxx_0, '0', low_pass_filter_0_0, '0']
+- [rational_resampler_xxx_0_0, '0', blocks_multiply_const_vxx_0, '0']
+- [virtual_source_0, '0', blocks_multiply_xx_0, '0']
+- [virtual_source_0_0, '0', blocks_multiply_xx_0, '1']
+- [virtual_source_0_0_0, '0', blocks_delay_1, '0']
+- [virtual_source_0_0_0_0, '0', blocks_sub_xx_1, '1']
+- [virtual_source_0_0_0_0_0, '0', qtgui_time_sink_recovered, '1']
+- [virtual_source_1, '0', blocks_selector_1, '1']
+- [virtual_source_1_0, '0', low_pass_filter_0_0_0, '0']
+- [virtual_source_1_0_1, '0', qtgui_freq_sink_samples, '1']
+- [virtual_source_1_1, '0', blocks_selector_1, '0']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0
