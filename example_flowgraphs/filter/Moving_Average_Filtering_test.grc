@@ -17,7 +17,7 @@ blocks:
     id: variable_qtgui_range
     parameters:
         comment: ''
-        label: Moving average order
+        label: Moving Average Length
         min_len: '200'
         orient: QtCore.Qt.Horizontal
         rangeType: float
@@ -34,7 +34,7 @@ blocks:
     id: variable_qtgui_range
     parameters:
         comment: ''
-        label: noise amplitude
+        label: Noise Amplitude
         min_len: '200'
         orient: QtCore.Qt.Horizontal
         rangeType: float
@@ -54,6 +54,20 @@ blocks:
         value: '250000'
     states:
         coordinate: [320, 10]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_1
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: n
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [390, 1160]
         rotation: 0
         state: enabled
 -   name: analog_noise_source_x_0
@@ -106,6 +120,21 @@ blocks:
         coordinate: [740, 590]
         rotation: 0
         state: enabled
+-   name: blocks_divide_xx_0
+    id: blocks_divide_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [740, 1040]
+        rotation: 0
+        state: enabled
 -   name: blocks_divide_xx_1
     id: blocks_divide_xx
     parameters:
@@ -146,11 +175,11 @@ blocks:
         max_iter: '1'
         maxoutbuf: '0'
         minoutbuf: '0'
-        scale: 1/n
+        scale: '1'
         type: float
         vlen: '1'
     states:
-        coordinate: [400, 1020]
+        coordinate: [380, 1020]
         rotation: 0
         state: enabled
 -   name: blocks_nlog10_ff_0
@@ -222,7 +251,7 @@ blocks:
         minoutbuf: '0'
         type: float
     states:
-        coordinate: [1010, 940]
+        coordinate: [1300, 940]
         rotation: 0
         state: enabled
 -   name: blocks_sub_xx_0
@@ -237,7 +266,7 @@ blocks:
         type: float
         vlen: '1'
     states:
-        coordinate: [740, 930]
+        coordinate: [1030, 930]
         rotation: 0
         state: enabled
 -   name: blocks_sub_xx_0_0
@@ -828,7 +857,7 @@ blocks:
         ymin: '-4.5'
         yunit: ''
     states:
-        coordinate: [760, 1080]
+        coordinate: [1100, 1080]
         rotation: 0
         state: enabled
 -   name: virtual_sink_1
@@ -861,7 +890,7 @@ blocks:
         comment: ''
         stream_id: RMS Nm
     states:
-        coordinate: [1270, 940]
+        coordinate: [1570, 940]
         rotation: 0
         state: enabled
 -   name: virtual_sink_1_2
@@ -972,7 +1001,7 @@ blocks:
         minoutbuf: '0'
         stream_id: S
     states:
-        coordinate: [440, 1160]
+        coordinate: [770, 1190]
         rotation: 0
         state: enabled
 -   name: wasm_gui_layout_0
@@ -989,6 +1018,7 @@ blocks:
         rotation: 0
         state: enabled
 connections:
+- [analog_const_source_x_1, '0', blocks_divide_xx_0, '1']
 - [analog_noise_source_x_0, '0', blocks_add_xx_0, '1']
 - [analog_noise_source_x_0, '0', blocks_rms_xx_0_0, '0']
 - [analog_noise_source_x_0, '0', qtgui_time_sink_x_1_0_0, '0']
@@ -996,10 +1026,11 @@ connections:
 - [analog_sig_source_x_1, '0', blocks_throttle2_0, '0']
 - [blocks_add_xx_0, '0', qtgui_time_sink_x_1_0_1, '0']
 - [blocks_add_xx_0, '0', virtual_sink_1_2_0, '0']
+- [blocks_divide_xx_0, '0', blocks_sub_xx_0, '1']
+- [blocks_divide_xx_0, '0', qtgui_time_sink_x_1_0_1_0, '1']
 - [blocks_divide_xx_1, '0', blocks_nlog10_ff_0, '0']
 - [blocks_divide_xx_1_0, '0', blocks_nlog10_ff_0_0, '0']
-- [blocks_moving_average_xx_0, '0', blocks_sub_xx_0, '1']
-- [blocks_moving_average_xx_0, '0', qtgui_time_sink_x_1_0_1_0, '1']
+- [blocks_moving_average_xx_0, '0', blocks_divide_xx_0, '0']
 - [blocks_nlog10_ff_0, '0', blocks_sub_xx_0_0, '1']
 - [blocks_nlog10_ff_0, '0', qtgui_time_sink_x_0, '0']
 - [blocks_nlog10_ff_0_0, '0', blocks_sub_xx_0_0, '0']
