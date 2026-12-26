@@ -1,0 +1,509 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: "This GNU Radio flowgraph uses custom Python blocks to\nsynthesize eight periodic waveforms\u2014Square, Triangle,\nSawtooth, PWM, Half-Wave Rectified, Full-Wave Rectified,\nAsymmetric Triangle, and Staircase\u2014from their Fourier\nseries expansions and inspects them in both the time and\nfrequency domains. Real-time controls let you select the\nwaveform and adjust amplitude, fundamental frequency,\nnumber of Fourier harmonics, duty/asymmetry ratio, and\nstaircase step levels while observing waveform\nconvergence and harmonic spectra"
+        copyright: ''
+        description: "This GNU Radio flowgraph uses custom Python blocks to synthesize eight periodic waveforms\u2014Square, Triangle, Sawtooth, PWM, Half-Wave Rectified, Full-Wave Rectified, Asymmetric Triangle, and Staircase\u2014from their Fourier series expansions and inspects them in both the time and frequency domains. Real-time controls let you select the waveform and adjust amplitude, fundamental frequency, number of Fourier harmonics, duty/asymmetry ratio, and staircase step levels while observing waveform convergence and harmonic spectra"
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: Fourier_Series_Waveform_Synthesis_and_Spectral_Analysis
+        title: Fourier Series Waveform Synthesis and Spectral Analysis
+    states:
+        coordinate: [10, 10]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: A
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Amplitude
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '1'
+        step: '1'
+        stop: '100'
+        value: '50'
+        widget: counter_slider
+    states:
+        coordinate: [470, 10]
+        rotation: 0
+        state: enabled
+-   name: d
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: "\u03B4 (Ton/Toff) or \u03B1"
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '0.05'
+        step: '0.05'
+        stop: '0.95'
+        value: '0.75'
+        widget: counter_slider
+    states:
+        coordinate: [1310, 10]
+        rotation: 0
+        state: enabled
+-   name: f
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Frequency
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '10'
+        step: '1'
+        stop: '100'
+        value: '10'
+        widget: counter_slider
+    states:
+        coordinate: [740, 10]
+        rotation: 0
+        state: enabled
+-   name: levels
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Levels
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '2'
+        step: '1'
+        stop: '20'
+        value: '3'
+        widget: counter_slider
+    states:
+        coordinate: [1580, 10]
+        rotation: 0
+        state: enabled
+-   name: n
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Number of Fourier harmonics
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '1'
+        step: '1'
+        stop: '100'
+        value: '5'
+        widget: counter_slider
+    states:
+        coordinate: [1020, 10]
+        rotation: 0
+        state: enabled
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: '250000'
+    states:
+        coordinate: [310, 10]
+        rotation: 0
+        state: enabled
+-   name: type
+    id: variable_qtgui_chooser
+    parameters:
+        comment: ''
+        label: Select signal
+        labels: '''Square'',''Triangle'',''Sawtooth'',''PWM'',''Half-Wave Rectified'', ''Full-Wave Rectified'',''Asymmetric Triangle'',''Staircase'''
+        options: 0, 1, 2,3,4,5,6,7
+        orient: Qt.QVBoxLayout
+        value: '8'
+        widget: combo_box
+    states:
+        coordinate: [770, 740]
+        rotation: 0
+        state: enabled
+-   name: blocks_selector_0
+    id: blocks_selector
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        enabled: 'True'
+        input_index: type
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '8'
+        num_outputs: '1'
+        output_index: '0'
+        showports: 'True'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [770, 910]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1110, 990]
+        rotation: 0
+        state: enabled
+-   name: epy_block_0
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":["amplitude","delta","n_harmonics","pwm_freq","samp_rate"],"cls":"blk","decim":1,"doc":"\nPWM signal generator based on its Fourier series expansion.\nOutput range is [0, amplitude] (float32).\nSupports runtime updates for parameters via set_* methods.\n","history":1,"interp":1,"itemsizes_in":[],"itemsizes_out":[4],"label":"PWM Fourier Generator","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[["samp_rate","32000.0"],["pwm_freq","1000.0"],["amplitude","1.0"],["delta","1.0"],["n_harmonics","25"]],"relative_rate":1,"sinks":[],"sources":[["0","float",1]],"tag_propagation_policy":1}'
+        _source_code: "import numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):\n    \"\"\"\n    PWM signal generator based on its Fourier series expansion.\n    Output range is [0, amplitude] (float32).\n    Supports runtime updates for parameters via set_* methods.\n    \"\"\"\n\n    def __init__(self, samp_rate=32000.0, pwm_freq=1000.0, amplitude=1.0, delta=1.0, n_harmonics=25):\n        gr.sync_block.__init__(\n            self,\n            name=\"PWM Fourier Generator\",\n            in_sig=None,\n            out_sig=[np.float32],\n        )\n        self.samp_rate = float(samp_rate)\n        self.pwm_freq = float(pwm_freq)\n        self.amplitude = float(amplitude)\n        self.delta = max(0.0, float(delta))\n        self.n_harmonics = max(1, int(n_harmonics))\n\n        # Accumulated phase in radians to preserve continuity across work() calls\n        self._phase = 0.0\n\n    def set_samp_rate(self, samp_rate):\n        # Update sample rate at runtime\n        self.samp_rate = float(samp_rate)\n\n    def set_pwm_freq(self, pwm_freq):\n        # Update PWM fundamental frequency at runtime\n        self.pwm_freq = float(pwm_freq)\n\n    def set_amplitude(self, amplitude):\n        # Update signal peak amplitude at runtime\n        self.amplitude = float(amplitude)\n\n    def set_delta(self, delta):\n        # Update Ton/Toff ratio at runtime (clamped to >= 0)\n        self.delta = max(0.0, float(delta))\n\n    def set_n_harmonics(self, n_harmonics):\n        # Update number of Fourier harmonics at runtime (at least 1)\n        self.n_harmonics = max(1, int(n_harmonics))\n\n    def _duty_cycle(self):\n        # delta = Ton / Toff  =>  D = Ton / (Ton + Toff) = delta / (1 + delta)\n        return self.delta / (1.0 + self.delta)\n\n    def work(self, input_items, output_items):\n        out = output_items[0]\n        n_samples = len(out)\n\n        if self.samp_rate <= 0.0 or self.pwm_freq <= 0.0:\n            out[:] = 0.0\n            return n_samples\n\n        duty = self._duty_cycle()\n        phase_inc = 2.0 * np.pi * self.pwm_freq / self.samp_rate\n\n        # Phase vector theta(n) = omega_0 * t_n\n        phases = self._phase + phase_inc * np.arange(n_samples, dtype=np.float64)\n\n        # DC component: A * D\n        signal = np.full(n_samples, self.amplitude * duty, dtype=np.float64)\n\n        # Sum of harmonics k = 1 .. N\n        k = np.arange(1, self.n_harmonics + 1, dtype=np.float64)[:, None]\n        coeff = (2.0 * self.amplitude / (np.pi * k)) * np.sin(np.pi * k * duty)\n        harmonics = coeff * np.cos(k * phases[None, :] - np.pi * k * duty)\n\n        signal += np.sum(harmonics, axis=0)\n        out[:] = signal.astype(np.float32)\n\n        # Wrap phase modulo 2*pi to prevent numerical overflow\n        self._phase = float((self._phase + phase_inc * n_samples) % (2.0 * np.pi))\n        return n_samples"
+        affinity: ''
+        alias: ''
+        amplitude: A
+        comment: ''
+        delta: d
+        n_harmonics: n
+        pwm_freq: f
+        samp_rate: samp_rate
+    states:
+        coordinate: [270, 820]
+        rotation: 0
+        state: enabled
+-   name: epy_block_1
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":["amplitude","n_harmonics","samp_rate","tri_freq"],"cls":"blk","decim":1,"doc":"\nTriangle wave generator based on its Fourier series expansion.\nOutput range is [-amplitude, +amplitude] (float32) using odd harmonics.\nSupports runtime updates for parameters via set_* methods.\n","history":1,"interp":1,"itemsizes_in":[],"itemsizes_out":[4],"label":"Triangle Fourier Generator","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[["samp_rate","32000.0"],["tri_freq","1000.0"],["amplitude","1.0"],["n_harmonics","15"]],"relative_rate":1,"sinks":[],"sources":[["0","float",1]],"tag_propagation_policy":1}'
+        _source_code: "import numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):\n    \"\"\"\n    Triangle wave generator based on its Fourier series expansion.\n    Output range is [-amplitude, +amplitude] (float32) using odd harmonics.\n    Supports runtime updates for parameters via set_* methods.\n    \"\"\"\n\n    def __init__(self, samp_rate=32000.0, tri_freq=1000.0, amplitude=1.0, n_harmonics=15):\n        gr.sync_block.__init__(\n            self,\n            name=\"Triangle Fourier Generator\",\n            in_sig=None,\n            out_sig=[np.float32],\n        )\n        self.samp_rate = float(samp_rate)\n        self.tri_freq = float(tri_freq)\n        self.amplitude = float(amplitude)\n        self.n_harmonics = max(1, int(n_harmonics))\n\n        # Accumulated phase in radians to preserve continuity across work() calls\n        self._phase = 0.0\n\n    def set_samp_rate(self, samp_rate):\n        # Update sample rate at runtime\n        self.samp_rate = float(samp_rate)\n\n    def set_tri_freq(self, tri_freq):\n        # Update triangle fundamental frequency at runtime\n        self.tri_freq = float(tri_freq)\n\n    def set_amplitude(self, amplitude):\n        # Update signal peak amplitude at runtime\n        self.amplitude = float(amplitude)\n\n    def set_n_harmonics(self, n_harmonics):\n        # Update number of odd harmonics at runtime (at least 1)\n        self.n_harmonics = max(1, int(n_harmonics))\n\n    def work(self, input_items, output_items):\n        out = output_items[0]\n        n_samples = len(out)\n\n        if self.samp_rate <= 0.0 or self.tri_freq <= 0.0:\n            out[:] = 0.0\n            return n_samples\n\n        phase_inc = 2.0 * np.pi * self.tri_freq / self.samp_rate\n\n        # Phase vector theta(n) = omega_0 * t_n\n        phases = self._phase + phase_inc * np.arange(n_samples, dtype=np.float64)\n\n        # Odd harmonic orders k = 1, 3, 5, ...\n        m = np.arange(self.n_harmonics, dtype=np.float64)[:, None]\n        k = 2.0 * m + 1.0\n\n        # Fourier coefficients for symmetric triangle wave in [-A, +A]\n        coeff = (8.0 * self.amplitude / (np.pi ** 2)) * ((-1.0) ** m) / (k ** 2)\n        harmonics = coeff * np.sin(k * phases[None, :])\n\n        signal = np.sum(harmonics, axis=0)\n        out[:] = signal.astype(np.float32)\n\n        # Wrap phase modulo 2*pi to prevent numerical overflow\n        self._phase = float((self._phase + phase_inc * n_samples) % (2.0 * np.pi))\n        return n_samples"
+        affinity: ''
+        alias: ''
+        amplitude: A
+        comment: ''
+        n_harmonics: n
+        samp_rate: samp_rate
+        tri_freq: f
+    states:
+        coordinate: [240, 500]
+        rotation: 0
+        state: enabled
+-   name: epy_block_2
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":["amplitude","n_harmonics","samp_rate","saw_freq"],"cls":"blk","decim":1,"doc":"\nSawtooth wave generator based on its Fourier series expansion.\nOutput range is [-amplitude, +amplitude] (float32) using harmonics k = 1..N.\nSupports runtime updates for parameters via set_* methods.\n","history":1,"interp":1,"itemsizes_in":[],"itemsizes_out":[4],"label":"Sawtooth Fourier Generator","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[["samp_rate","32000.0"],["saw_freq","1000.0"],["amplitude","1.0"],["n_harmonics","25"]],"relative_rate":1,"sinks":[],"sources":[["0","float",1]],"tag_propagation_policy":1}'
+        _source_code: "import numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):\n    \"\"\"\n    Sawtooth wave generator based on its Fourier series expansion.\n    Output range is [-amplitude, +amplitude] (float32) using harmonics k = 1..N.\n    Supports runtime updates for parameters via set_* methods.\n    \"\"\"\n\n    def __init__(self, samp_rate=32000.0, saw_freq=1000.0, amplitude=1.0, n_harmonics=25):\n        gr.sync_block.__init__(\n            self,\n            name=\"Sawtooth Fourier Generator\",\n            in_sig=None,\n            out_sig=[np.float32],\n        )\n        self.samp_rate = float(samp_rate)\n        self.saw_freq = float(saw_freq)\n        self.amplitude = float(amplitude)\n        self.n_harmonics = max(1, int(n_harmonics))\n\n        # Accumulated phase in radians to preserve continuity across work() calls\n        self._phase = 0.0\n\n    def set_samp_rate(self, samp_rate):\n        # Update sample rate at runtime\n        self.samp_rate = float(samp_rate)\n\n    def set_saw_freq(self, saw_freq):\n        # Update sawtooth fundamental frequency at runtime\n        self.saw_freq = float(saw_freq)\n\n    def set_amplitude(self, amplitude):\n        # Update signal peak amplitude at runtime\n        self.amplitude = float(amplitude)\n\n    def set_n_harmonics(self, n_harmonics):\n        # Update number of Fourier harmonics at runtime (at least 1)\n        self.n_harmonics = max(1, int(n_harmonics))\n\n    def work(self, input_items, output_items):\n        out = output_items[0]\n        n_samples = len(out)\n\n        if self.samp_rate <= 0.0 or self.saw_freq <= 0.0:\n            out[:] = 0.0\n            return n_samples\n\n        phase_inc = 2.0 * np.pi * self.saw_freq / self.samp_rate\n\n        # Phase vector theta(n) = omega_0 * t_n\n        phases = self._phase + phase_inc * np.arange(n_samples, dtype=np.float64)\n\n        # Harmonic orders k = 1, 2, ..., N\n        k = np.arange(1, self.n_harmonics + 1, dtype=np.float64)[:, None]\n\n        # Fourier coefficients for bipolar sawtooth wave in [-A, +A]\n        coeff = (2.0 * self.amplitude / np.pi) * ((-1.0) ** (k + 1.0)) / k\n        harmonics = coeff * np.sin(k * phases[None, :])\n\n        signal = np.sum(harmonics, axis=0)\n        out[:] = signal.astype(np.float32)\n\n        # Wrap phase modulo 2*pi to prevent numerical overflow\n        self._phase = float((self._phase + phase_inc * n_samples) % (2.0 * np.pi))\n        return n_samples\n"
+        affinity: ''
+        alias: ''
+        amplitude: A
+        comment: ''
+        n_harmonics: n
+        samp_rate: samp_rate
+        saw_freq: f
+    states:
+        coordinate: [230, 660]
+        rotation: 0
+        state: enabled
+-   name: epy_block_3
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":["amplitude","n_harmonics","samp_rate","sq_freq"],"cls":"blk","decim":1,"doc":"\nSquare wave generator based on its Fourier series expansion.\nOutput range is [-amplitude, +amplitude] (float32) using odd harmonics.\nSupports runtime updates for parameters via set_* methods.\n","history":1,"interp":1,"itemsizes_in":[],"itemsizes_out":[4],"label":"Square Fourier Generator","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[["samp_rate","32000.0"],["sq_freq","1000.0"],["amplitude","1.0"],["n_harmonics","15"]],"relative_rate":1,"sinks":[],"sources":[["0","float",1]],"tag_propagation_policy":1}'
+        _source_code: "import numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):\n    \"\"\"\n    Square wave generator based on its Fourier series expansion.\n    Output range is [-amplitude, +amplitude] (float32) using odd harmonics.\n    Supports runtime updates for parameters via set_* methods.\n    \"\"\"\n\n    def __init__(self, samp_rate=32000.0, sq_freq=1000.0, amplitude=1.0, n_harmonics=15):\n        gr.sync_block.__init__(\n            self,\n            name=\"Square Fourier Generator\",\n            in_sig=None,\n            out_sig=[np.float32],\n        )\n        self.samp_rate = float(samp_rate)\n        self.sq_freq = float(sq_freq)\n        self.amplitude = float(amplitude)\n        self.n_harmonics = max(1, int(n_harmonics))\n\n        # Accumulated phase in radians to preserve continuity across work() calls\n        self._phase = 0.0\n\n    def set_samp_rate(self, samp_rate):\n        # Update sample rate at runtime\n        self.samp_rate = float(samp_rate)\n\n    def set_sq_freq(self, sq_freq):\n        # Update square wave fundamental frequency at runtime\n        self.sq_freq = float(sq_freq)\n\n    def set_amplitude(self, amplitude):\n        # Update signal peak amplitude at runtime\n        self.amplitude = float(amplitude)\n\n    def set_n_harmonics(self, n_harmonics):\n        # Update number of odd harmonics at runtime (at least 1)\n        self.n_harmonics = max(1, int(n_harmonics))\n\n    def work(self, input_items, output_items):\n        out = output_items[0]\n        n_samples = len(out)\n\n        if self.samp_rate <= 0.0 or self.sq_freq <= 0.0:\n            out[:] = 0.0\n            return n_samples\n\n        phase_inc = 2.0 * np.pi * self.sq_freq / self.samp_rate\n\n        # Phase vector theta(n) = omega_0 * t_n\n        phases = self._phase + phase_inc * np.arange(n_samples, dtype=np.float64)\n\n        # Odd harmonic orders k = 1, 3, 5, ...\n        m = np.arange(self.n_harmonics, dtype=np.float64)[:, None]\n        k = 2.0 * m + 1.0\n\n        # Fourier coefficients for symmetric square wave in [-A, +A]\n        coeff = (4.0 * self.amplitude / np.pi) / k\n        harmonics = coeff * np.sin(k * phases[None, :])\n\n        signal = np.sum(harmonics, axis=0)\n        out[:] = signal.astype(np.float32)\n\n        # Wrap phase modulo 2*pi to prevent numerical overflow\n        self._phase = float((self._phase + phase_inc * n_samples) % (2.0 * np.pi))\n        return n_samples"
+        affinity: ''
+        alias: ''
+        amplitude: A
+        comment: ''
+        n_harmonics: n
+        samp_rate: samp_rate
+        sq_freq: f
+    states:
+        coordinate: [250, 340]
+        rotation: 0
+        state: enabled
+-   name: epy_block_4
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":["amplitude","n_harmonics","rect_freq","samp_rate"],"cls":"blk","decim":1,"doc":"\nHalf-wave rectified sine wave generator based on its Fourier series expansion.\nOutput range is approximately [0, amplitude] (float32) using DC, k=1, and even harmonics.\nSupports runtime updates for parameters via set_* methods.\n","history":1,"interp":1,"itemsizes_in":[],"itemsizes_out":[4],"label":"Half-Wave Rectified Fourier Generator","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[["samp_rate","32000.0"],["rect_freq","1000.0"],["amplitude","1.0"],["n_harmonics","10"]],"relative_rate":1,"sinks":[],"sources":[["0","float",1]],"tag_propagation_policy":1}'
+        _source_code: "import numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):\n    \"\"\"\n    Half-wave rectified sine wave generator based on its Fourier series expansion.\n    Output range is approximately [0, amplitude] (float32) using DC, k=1, and even harmonics.\n    Supports runtime updates for parameters via set_* methods.\n    \"\"\"\n\n    def __init__(self, samp_rate=32000.0, rect_freq=1000.0, amplitude=1.0, n_harmonics=10):\n        gr.sync_block.__init__(\n            self,\n            name=\"Half-Wave Rectified Fourier Generator\",\n            in_sig=None,\n            out_sig=[np.float32],\n        )\n        self.samp_rate = float(samp_rate)\n        self.rect_freq = float(rect_freq)\n        self.amplitude = float(amplitude)\n        self.n_harmonics = max(0, int(n_harmonics))\n\n        # Accumulated phase in radians to preserve continuity across work() calls\n        self._phase = 0.0\n\n    def set_samp_rate(self, samp_rate):\n        # Update sample rate at runtime\n        self.samp_rate = float(samp_rate)\n\n    def set_rect_freq(self, rect_freq):\n        # Update fundamental frequency at runtime\n        self.rect_freq = float(rect_freq)\n\n    def set_amplitude(self, amplitude):\n        # Update peak amplitude at runtime\n        self.amplitude = float(amplitude)\n\n    def set_n_harmonics(self, n_harmonics):\n        # Update number of even harmonic pairs m = 1..N at runtime\n        self.n_harmonics = max(0, int(n_harmonics))\n\n    def work(self, input_items, output_items):\n        out = output_items[0]\n        n_samples = len(out)\n\n        if self.samp_rate <= 0.0 or self.rect_freq <= 0.0:\n            out[:] = 0.0\n            return n_samples\n\n        phase_inc = 2.0 * np.pi * self.rect_freq / self.samp_rate\n\n        # Phase vector theta(n) = omega_0 * t_n\n        phases = self._phase + phase_inc * np.arange(n_samples, dtype=np.float64)\n\n        # DC component (A/pi) + fundamental harmonic (A/2 * sin(theta))\n        signal = (self.amplitude / np.pi) + 0.5 * self.amplitude * np.sin(phases)\n\n        # Even harmonics k = 2*m for m = 1..N\n        if self.n_harmonics > 0:\n            m = np.arange(1, self.n_harmonics + 1, dtype=np.float64)[:, None]\n            k = 2.0 * m\n            coeff = -(2.0 * self.amplitude / np.pi) / (4.0 * (m ** 2) - 1.0)\n            even_harmonics = coeff * np.cos(k * phases[None, :])\n            signal += np.sum(even_harmonics, axis=0)\n\n        out[:] = signal.astype(np.float32)\n\n        # Wrap phase modulo 2*pi to prevent numerical overflow\n        self._phase = float((self._phase + phase_inc * n_samples) % (2.0 * np.pi))\n        return n_samples"
+        affinity: ''
+        alias: ''
+        amplitude: A
+        comment: ''
+        n_harmonics: n
+        rect_freq: f
+        samp_rate: samp_rate
+    states:
+        coordinate: [120, 1000]
+        rotation: 0
+        state: enabled
+-   name: epy_block_5
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":["amplitude","n_harmonics","rect_freq","samp_rate"],"cls":"blk","decim":1,"doc":"\nFull-wave rectified sine wave generator based on its Fourier series expansion.\nOutput range is approximately [0, amplitude] (float32) using DC and even harmonics.\nSupports runtime updates for parameters via set_* methods.\n","history":1,"interp":1,"itemsizes_in":[],"itemsizes_out":[4],"label":"Full-Wave Rectified Fourier Generator","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[["samp_rate","32000.0"],["rect_freq","1000.0"],["amplitude","1.0"],["n_harmonics","10"]],"relative_rate":1,"sinks":[],"sources":[["0","float",1]],"tag_propagation_policy":1}'
+        _source_code: "import numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):\n    \"\"\"\n    Full-wave rectified sine wave generator based on its Fourier series expansion.\n    Output range is approximately [0, amplitude] (float32) using DC and even harmonics.\n    Supports runtime updates for parameters via set_* methods.\n    \"\"\"\n\n    def __init__(self, samp_rate=32000.0, rect_freq=1000.0, amplitude=1.0, n_harmonics=10):\n        gr.sync_block.__init__(\n            self,\n            name=\"Full-Wave Rectified Fourier Generator\",\n            in_sig=None,\n            out_sig=[np.float32],\n        )\n        self.samp_rate = float(samp_rate)\n        self.rect_freq = float(rect_freq)\n        self.amplitude = float(amplitude)\n        self.n_harmonics = max(0, int(n_harmonics))\n\n        # Accumulated phase in radians to preserve continuity across work() calls\n        self._phase = 0.0\n\n    def set_samp_rate(self, samp_rate):\n        # Update sample rate at runtime\n        self.samp_rate = float(samp_rate)\n\n    def set_rect_freq(self, rect_freq):\n        # Update input sine fundamental frequency at runtime\n        self.rect_freq = float(rect_freq)\n\n    def set_amplitude(self, amplitude):\n        # Update peak amplitude at runtime\n        self.amplitude = float(amplitude)\n\n    def set_n_harmonics(self, n_harmonics):\n        # Update number of even harmonic pairs m = 1..N at runtime\n        self.n_harmonics = max(0, int(n_harmonics))\n\n    def work(self, input_items, output_items):\n        out = output_items[0]\n        n_samples = len(out)\n\n        if self.samp_rate <= 0.0 or self.rect_freq <= 0.0:\n            out[:] = 0.0\n            return n_samples\n\n        phase_inc = 2.0 * np.pi * self.rect_freq / self.samp_rate\n\n        # Phase vector theta(n) = omega_0 * t_n\n        phases = self._phase + phase_inc * np.arange(n_samples, dtype=np.float64)\n\n        # DC component: 2*A/pi\n        signal = np.full(n_samples, (2.0 * self.amplitude) / np.pi, dtype=np.float64)\n\n        # Even harmonics k = 2*m for m = 1..N\n        if self.n_harmonics > 0:\n            m = np.arange(1, self.n_harmonics + 1, dtype=np.float64)[:, None]\n            k = 2.0 * m\n            coeff = -(4.0 * self.amplitude / np.pi) / (4.0 * (m ** 2) - 1.0)\n            even_harmonics = coeff * np.cos(k * phases[None, :])\n            signal += np.sum(even_harmonics, axis=0)\n\n        out[:] = signal.astype(np.float32)\n\n        # Wrap phase modulo 2*pi to prevent numerical overflow\n        self._phase = float((self._phase + phase_inc * n_samples) % (2.0 * np.pi))\n        return n_samples\n"
+        affinity: ''
+        alias: ''
+        amplitude: A
+        comment: ''
+        n_harmonics: n
+        rect_freq: f
+        samp_rate: samp_rate
+    states:
+        coordinate: [130, 1160]
+        rotation: 0
+        state: enabled
+-   name: epy_block_6
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":["alpha","amplitude","n_harmonics","samp_rate","tri_freq"],"cls":"blk","decim":1,"doc":"\nAsymmetric triangle (variable-symmetry ramp) wave generator based on Fourier series.\nOutput range is approximately [-amplitude, +amplitude] (float32).\nParameter alpha in (0, 1) controls the rising-ramp fraction of the period.\nSupports runtime updates for parameters via set_* methods.\n","history":1,"interp":1,"itemsizes_in":[],"itemsizes_out":[4],"label":"Asymmetric Triangle Fourier Generator","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[["samp_rate","32000.0"],["tri_freq","1000.0"],["amplitude","1.0"],["alpha","0.5"],["n_harmonics","20"]],"relative_rate":1,"sinks":[],"sources":[["0","float",1]],"tag_propagation_policy":1}'
+        _source_code: "import numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):\n    \"\"\"\n    Asymmetric triangle (variable-symmetry ramp) wave generator based on Fourier series.\n    Output range is approximately [-amplitude, +amplitude] (float32).\n    Parameter alpha in (0, 1) controls the rising-ramp fraction of the period.\n    Supports runtime updates for parameters via set_* methods.\n    \"\"\"\n\n    def __init__(self, samp_rate=32000.0, tri_freq=1000.0, amplitude=1.0, alpha=0.5, n_harmonics=20):\n        gr.sync_block.__init__(\n            self,\n            name=\"Asymmetric Triangle Fourier Generator\",\n            in_sig=None,\n            out_sig=[np.float32],\n        )\n        self.samp_rate = float(samp_rate)\n        self.tri_freq = float(tri_freq)\n        self.amplitude = float(amplitude)\n        self.alpha = float(np.clip(alpha, 1e-3, 1.0 - 1e-3))\n        self.n_harmonics = max(1, int(n_harmonics))\n\n        # Accumulated phase in radians to preserve continuity across work() calls\n        self._phase = 0.0\n\n    def set_samp_rate(self, samp_rate):\n        # Update sample rate at runtime\n        self.samp_rate = float(samp_rate)\n\n    def set_tri_freq(self, tri_freq):\n        # Update fundamental frequency at runtime\n        self.tri_freq = float(tri_freq)\n\n    def set_amplitude(self, amplitude):\n        # Update peak amplitude at runtime\n        self.amplitude = float(amplitude)\n\n    def set_alpha(self, alpha):\n        # Update rising-edge duty fraction alpha at runtime, clamped away from 0 and 1\n        self.alpha = float(np.clip(alpha, 1e-3, 1.0 - 1e-3))\n\n    def set_n_harmonics(self, n_harmonics):\n        # Update number of harmonics k = 1..N at runtime (at least 1)\n        self.n_harmonics = max(1, int(n_harmonics))\n\n    def work(self, input_items, output_items):\n        out = output_items[0]\n        n_samples = len(out)\n\n        if self.samp_rate <= 0.0 or self.tri_freq <= 0.0:\n            out[:] = 0.0\n            return n_samples\n\n        phase_inc = 2.0 * np.pi * self.tri_freq / self.samp_rate\n\n        # Phase vector theta(n) = omega_0 * t_n\n        phases = self._phase + phase_inc * np.arange(n_samples, dtype=np.float64)\n\n        # Harmonic orders k = 1, 2, ..., N\n        k = np.arange(1, self.n_harmonics + 1, dtype=np.float64)[:, None]\n\n        # Fourier coefficients for asymmetric triangle wave in [-A, +A]\n        scale = (2.0 * self.amplitude) / ((np.pi ** 2) * self.alpha * (1.0 - self.alpha))\n        coeff = scale * np.sin(np.pi * k * self.alpha) / (k ** 2)\n        harmonics = coeff * np.sin(k * phases[None, :])\n\n        signal = np.sum(harmonics, axis=0)\n        out[:] = signal.astype(np.float32)\n\n        # Wrap phase modulo 2*pi to prevent numerical overflow\n        self._phase = float((self._phase + phase_inc * n_samples) % (2.0 * np.pi))\n        return n_samples"
+        affinity: ''
+        alias: ''
+        alpha: d
+        amplitude: A
+        comment: ''
+        n_harmonics: n
+        samp_rate: samp_rate
+        tri_freq: f
+    states:
+        coordinate: [110, 1320]
+        rotation: 0
+        state: enabled
+-   name: epy_block_7
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":["amplitude","n_harmonics","n_levels","samp_rate","stair_freq"],"cls":"blk","decim":1,"doc":"\nPeriodic staircase wave generator based on its Fourier series expansion.\nDivides each half-period into n_levels steps with amplitudes (j / n_levels) * amplitude.\nSupports runtime updates for parameters via set_* methods.\n","history":1,"interp":1,"itemsizes_in":[],"itemsizes_out":[4],"label":"Staircase Fourier Generator","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[["samp_rate","32000.0"],["stair_freq","1000.0"],["amplitude","1.0"],["n_levels","4"],["n_harmonics","30"]],"relative_rate":1,"sinks":[],"sources":[["0","float",1]],"tag_propagation_policy":1}'
+        _source_code: "import numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):\n    \"\"\"\n    Periodic staircase wave generator based on its Fourier series expansion.\n    Divides each half-period into n_levels steps with amplitudes (j / n_levels) * amplitude.\n    Supports runtime updates for parameters via set_* methods.\n    \"\"\"\n\n    def __init__(self, samp_rate=32000.0, stair_freq=1000.0, amplitude=1.0, n_levels=4, n_harmonics=30):\n        gr.sync_block.__init__(\n            self,\n            name=\"Staircase Fourier Generator\",\n            in_sig=None,\n            out_sig=[np.float32],\n        )\n        self.samp_rate = float(samp_rate)\n        self.stair_freq = float(stair_freq)\n        self.amplitude = float(amplitude)\n        self.n_levels = max(1, int(n_levels))\n        self.n_harmonics = max(1, int(n_harmonics))\n\n        # Accumulated phase in radians to preserve continuity across work() calls\n        self._phase = 0.0\n\n    def set_samp_rate(self, samp_rate):\n        # Update sample rate at runtime\n        self.samp_rate = float(samp_rate)\n\n    def set_stair_freq(self, stair_freq):\n        # Update staircase fundamental frequency at runtime\n        self.stair_freq = float(stair_freq)\n\n    def set_amplitude(self, amplitude):\n        # Update peak amplitude at runtime\n        self.amplitude = float(amplitude)\n\n    def set_n_levels(self, n_levels):\n        # Update number of steps per half-period at runtime (at least 1)\n        self.n_levels = max(1, int(n_levels))\n\n    def set_n_harmonics(self, n_harmonics):\n        # Update number of Fourier harmonics k = 1..N at runtime (at least 1)\n        self.n_harmonics = max(1, int(n_harmonics))\n\n    def work(self, input_items, output_items):\n        out = output_items[0]\n        n_samples = len(out)\n\n        if self.samp_rate <= 0.0 or self.stair_freq <= 0.0:\n            out[:] = 0.0\n            return n_samples\n\n        phase_inc = 2.0 * np.pi * self.stair_freq / self.samp_rate\n\n        # Phase vector theta(n) = omega_0 * t_n\n        phases = self._phase + phase_inc * np.arange(n_samples, dtype=np.float64)\n\n        # Harmonic orders k = 1 .. N (column vector) and step indices j = 1 .. M (row vector)\n        k = np.arange(1, self.n_harmonics + 1, dtype=np.float64)[:, None]\n        M = int(self.n_levels)\n        j = np.arange(1, M + 1, dtype=np.float64)[None, :]\n\n        # Step amplitudes v_j over the half-period\n        step_levels = self.amplitude * (j / float(M))\n\n        # Integral of sin(k * theta) over each subinterval [(j-1)*pi/M, j*pi/M]\n        cos_prev = np.cos(np.pi * k * (j - 1.0) / float(M))\n        cos_next = np.cos(np.pi * k * j / float(M))\n        coeff = (2.0 / (np.pi * k)) * np.sum(step_levels * (cos_prev - cos_next), axis=1, keepdims=True)\n\n        harmonics = coeff * np.sin(k * phases[None, :])\n        signal = np.sum(harmonics, axis=0)\n        out[:] = signal.astype(np.float32)\n\n        # Wrap phase modulo 2*pi to prevent numerical overflow\n        self._phase = float((self._phase + phase_inc * n_samples) % (2.0 * np.pi))\n        return n_samples"
+        affinity: ''
+        alias: ''
+        amplitude: A
+        comment: ''
+        n_harmonics: n
+        n_levels: levels
+        samp_rate: samp_rate
+        stair_freq: f
+    states:
+        coordinate: [230, 1500]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_x_0
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        average: '0.2'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: 8096*2
+        freqhalf: 'False'
+        grid: 'False'
+        label: Relative Gain
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Spectrum
+        nconnections: '1'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: ''
+        type: float
+        units: dB
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_BLACKMAN_hARRIS
+        ymax: '10'
+        ymin: '-100'
+    states:
+        coordinate: [1500, 1050]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: blue
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: Signal 1
+        label10: Signal 10
+        label2: Signal 2
+        label3: Signal 3
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Scope
+        nconnections: '1'
+        size: 1000*40
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0.1'
+        tr_mode: qtgui.TRIG_MODE_AUTO
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '1'
+        ymin: '-1'
+        yunit: ''
+    states:
+        coordinate: [1500, 910]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"A":[0,0,6,1],"d":[6,1,6,1],"f":[6,0,6,1],"levels":[6,2,6,1],"n":[0,1,6,1],"qtgui_freq_sink_x_0":[6,3,6,9],"qtgui_time_sink_x_0":[0,3,6,9],"type":[0,2,6,1]}'
+        row_height: '60'
+    states:
+        coordinate: [1030, 230]
+        rotation: 0
+        state: enabled
+connections:
+- [blocks_selector_0, '0', blocks_throttle2_0, '0']
+- [blocks_throttle2_0, '0', qtgui_freq_sink_x_0, '0']
+- [blocks_throttle2_0, '0', qtgui_time_sink_x_0, '0']
+- [epy_block_0, '0', blocks_selector_0, '3']
+- [epy_block_1, '0', blocks_selector_0, '1']
+- [epy_block_2, '0', blocks_selector_0, '2']
+- [epy_block_3, '0', blocks_selector_0, '0']
+- [epy_block_4, '0', blocks_selector_0, '4']
+- [epy_block_5, '0', blocks_selector_0, '5']
+- [epy_block_6, '0', blocks_selector_0, '6']
+- [epy_block_7, '0', blocks_selector_0, '7']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0
