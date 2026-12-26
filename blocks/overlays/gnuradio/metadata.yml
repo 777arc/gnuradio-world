@@ -869,3 +869,50 @@ qtgui_graphicoverlay:
     overlayList: py_literal
   parameter_defaults:
     overlayList: "[{'filename':'/example_images/satdishsmall.png','x':10,'y':0,'scalefactor':1},{'filename':'/example_images/satdishsmall.png','x':20,'y':20,'scalefactor':2},{'filename':'/example_images/satdishsmall.png','x':30,'y':40,'scalefactor':2},{'filename':'/example_images/satdishsmall.png','x':40,'y':60,'scalefactor':3},{'filename':'/example_images/satdishsmall.png','x':50,'y':80,'scalefactor':4}]"
+
+# ---------------------------------------------------------------------------
+# Wav File Source and Sink keep upstream's ids, parameters and ports over the
+# browser's own file reader and writer (blocks/src/wav_file_blocks.hpp).
+# Upstream's are libsndfile, which is not built here.
+# ---------------------------------------------------------------------------
+blocks_wavfile_source:
+  documentation: |-
+    Reads a WAV file on this computer, one float output per channel, scaled to
+    between -1 and 1.
+
+    Pick the file with Browse. Its header is read then and there, so N Channels
+    is filled in and the file's sample rate is shown beside it. The block does
+    not resample: the flowgraph's own sample rate has to match the file's, or be
+    converted with a Rational Resampler. N Channels may be lowered to use only
+    the first channels.
+
+    Uncompressed WAV is supported, in 8, 16, 24 or 32-bit integer or 32 or 64-bit
+    float samples, including 64-bit WAV (RF64) files. Unlike desktop GNU Radio,
+    FLAC and Ogg files cannot be read.
+
+    A saved flowgraph keeps only the file's name, so choose the file again after
+    reopening one.
+
+# FLAC and Ogg need their codecs, and a browser writer always starts a new file,
+# so neither those formats nor Append can ever run here.
+blocks_wavfile_sink:
+  parameter_dtypes: {file: wav_file_save}
+  prune_options:
+    format: [FORMAT_FLAC, FORMAT_OGG]
+    append: ['True']
+  documentation: |-
+    Writes its inputs to a WAV file on this computer, one channel per input.
+    Samples are expected between -1 and 1; an integer format clips anything
+    outside that.
+
+    Give the file a name, and click "Choose folder..." to say where it goes; if
+    you have not, Run asks. Chrome refuses the Downloads folder itself, but a
+    folder inside it is fine. An existing file of the same name is replaced.
+
+    Where the browser cannot write to a folder (Firefox and Safari today) the
+    recording is held in memory and downloaded when the flowgraph stops, which
+    limits how long a run can be.
+
+    A plain WAV file cannot be longer than 4 GB. Choose 64-bit WAV for more.
+    Unlike desktop GNU Radio, FLAC, Ogg and appending to an existing file are not
+    available.

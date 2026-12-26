@@ -210,7 +210,7 @@ SPDX-License-Identifier: LicenseRef-Qt-Commercial OR GPL-3.0-only
           if (typeof descriptor.path !== 'string')
             throw new Error('invalid browser file path');
 
-          // A SigMF Sink's destination: a folder handle to stream into, or
+          // A SigMF Sink's or Wav File Sink's destination: a folder handle to stream into, or
           // nothing at all, in which case the writer buffers and downloads.
           if (descriptor.kind === 'output') {
             if (!descriptor.path.startsWith('/local-output/'))
@@ -223,6 +223,7 @@ SPDX-License-Identifier: LicenseRef-Qt-Commercial OR GPL-3.0-only
               kind: streaming ? 'fsaccess' : 'download',
               path: descriptor.path,
               base: descriptor.base,
+              format: descriptor.format === 'wav' ? 'wav' : 'sigmf',
               dir: streaming ? descriptor.dir : null,
             });
             continue;
@@ -1072,7 +1073,8 @@ SPDX-License-Identifier: LicenseRef-Qt-Commercial OR GPL-3.0-only
       };
 
       window.__grStartBrowserFileSink = (
-        path, memory, ringPointer, capacityItems, itemSize, controlPointer, errorPointer
+        path, memory, ringPointer, capacityItems, itemSize, controlPointer, errorPointer,
+        headerBytes
       ) => {
         const sink = window.__grOutputSinks && window.__grOutputSinks[path];
         if (!sink) throw new Error(`no output is bound in this session: ${path}`);
@@ -1090,8 +1092,11 @@ SPDX-License-Identifier: LicenseRef-Qt-Commercial OR GPL-3.0-only
           if (Number.isFinite(message.bytesWritten)) stats.bytesWritten = message.bytesWritten;
           if (message.type) stats.state = message.type;
           if (message.type === 'error')
-            console.error(`SigMF Sink ${path}: ${message.message}`);
-          if (message.type === 'done' && message.mode === 'download') {
+            console.error(`file sink ${path}: ${message.message}`);
+          if (message.type === 'done' && message.mode === 'download' &&
+              message.format === 'wav') {
+            downloadBlob(message.data, `${message.base}.wav`);
+          } else if (message.type === 'done' && message.mode === 'download') {
             downloadBlob(message.data, `${message.base}.sigmf-data`);
             downloadBlob(
               new Blob([message.meta || ''], { type: 'application/json' }),
@@ -1103,12 +1108,12 @@ SPDX-License-Identifier: LicenseRef-Qt-Commercial OR GPL-3.0-only
         };
         worker.onerror = event => {
           stats.state = 'error';
-          console.error(`SigMF Sink worker ${path}: ${event.message || 'worker error'}`);
+          console.error(`file sink worker ${path}: ${event.message || 'worker error'}`);
           fileWriters.delete(id);
         };
         worker.postMessage({
           sink, memory, ringPointer, capacityItems, itemSize,
-          controlPointer, errorPointer, errorCapacity: 512,
+          controlPointer, errorPointer, errorCapacity: 512, headerBytes,
         });
         stats.state = 'running';
         return id;
@@ -1643,7 +1648,7 @@ SPDX-License-Identifier: LicenseRef-Qt-Commercial OR GPL-3.0-only
         const poll = () => {
           if (!stillWriting()) { ack(); return; }
           if (performance.now() > deadline) {
-            console.error('SigMF Sink: gave up waiting for the recording to finish');
+            console.error('file sink: gave up waiting for the recording to finish');
             ack();
             return;
           }

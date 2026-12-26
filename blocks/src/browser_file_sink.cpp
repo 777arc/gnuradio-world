@@ -69,7 +69,7 @@ bool BrowserFileSink::start()
     d_writer_id = MAIN_THREAD_EM_ASM_INT({
         try {
             return window.__grStartBrowserFileSink(
-                UTF8ToString($0), wasmMemory, $1 >>> 0, $2, $3, $4 >>> 0, $5 >>> 0);
+                UTF8ToString($0), wasmMemory, $1 >>> 0, $2, $3, $4 >>> 0, $5 >>> 0, $6);
         } catch (error) {
             console.error("File Sink writer launch failed:", error);
             return 0;
@@ -80,7 +80,8 @@ bool BrowserFileSink::start()
                                           static_cast<int>(d_capacity_items),
                                           static_cast<int>(d_item_size),
                                           &d_control,
-                                          d_error);
+                                          d_error,
+                                          header_bytes());
     if (!d_writer_id) {
         store(&d_control.state, ERROR);
         throw std::runtime_error("could not start browser file writer");
@@ -130,8 +131,9 @@ bool BrowserFileSink::stop()
         if (emscripten_get_now() >= deadline) {
             // gr::logger takes a compile-time fmt string, so anything runtime
             // goes through an argument rather than into the literal.
-            d_logger->error("SigMF Sink: writer did not finish within {}s; "
+            d_logger->error("{}: writer did not finish within {}s; "
                             "the recording may be truncated",
+                            name(),
                             FINISH_TIMEOUT_MS / 1000);
             break;
         }
@@ -148,7 +150,7 @@ bool BrowserFileSink::stop()
     // coming down, where an exception is swallowed. BrowserLogSink puts this in
     // the editor's console pane, which is where a reader would look.
     if (failed)
-        d_logger->error("SigMF Sink: {}", message);
+        d_logger->error("{}: {}", name(), message);
     return true;
 }
 

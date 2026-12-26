@@ -27,15 +27,19 @@ import {
   SIGMF_SOURCE_ID,
   type SigmfBinding,
 } from './sigmf-blocks';
+import {
+  parseWav, wavSinkFileName, WAV_FILE_PARAM, WAV_SINK_ID, WAV_SOURCE_ID, WAV_SUFFIX,
+} from './wav-files';
 
 // `sampleRate` is the recording's own, where the editor knows one that the
 // runner cannot work out for itself. Nothing DSP-side reads it: it is what lets
 // a source's progress display count in seconds as well as samples.
 export type RunnerInputFile =
-  | { kind: 'local'; path: string; file: File; meta?: string; sampleRate?: number }
+  | { kind: 'local'; path: string; file: Blob; meta?: string; sampleRate?: number }
   | { kind: 'http'; path: string; url: string; size: number; meta?: string;
       sampleRate?: number }
-  | { kind: 'output'; path: string; base: string; dir: FileSystemDirectoryHandle | null };
+  | { kind: 'output'; path: string; base: string; dir: FileSystemDirectoryHandle | null;
+      format?: 'wav' };
 
 export interface RunSessionState {
   pendingFiles: Map<string, RunnerInputFile[]>;
@@ -126,7 +130,8 @@ export async function publicHttpFileSize(url: string): Promise<number | null> {
 }
 
 function graphNeedsGracefulStop(deps: RunSessionDeps): boolean {
-  return deps.state.insts.some(i => i.id === SIGMF_SINK_ID && i.enabled && !i.bypassed);
+  return deps.state.insts.some(i =>
+    (i.id === SIGMF_SINK_ID || i.id === WAV_SINK_ID) && i.enabled && !i.bypassed);
 }
 
 function requestRunnerShutdown(deps: RunSessionDeps, frame: HTMLIFrameElement,
@@ -279,13 +284,14 @@ async function prepareFlowgraph(deps: RunSessionDeps, session: RunSessionState,
     for (const [name, server] of prepared.overrides) fileOverrides.set(name, server);
   }
 
-  // Where a SigMF Sink writes, for the same reason: showDirectoryPicker() needs
+  // Where a SigMF Sink or Wav File Sink writes, for the same reason: showDirectoryPicker() needs
   // a user gesture, and the runner has none. Only for a sink with no folder
   // bound yet -- a reader who chose one in the block's own Properties dialog is
   // never asked twice, and where the browser has no such API there is nothing to
   // ask for and the recording is downloaded at the end instead.
   for (const block of state.insts) {
-    if (block.id !== SIGMF_SINK_ID || !block.enabled || block.bypassed) continue;
+    if ((block.id !== SIGMF_SINK_ID && block.id !== WAV_SINK_ID) ||
+        !block.enabled || block.bypassed) continue;
     if (!canPickOutputDirectory()) continue;
     const bound = block.localFileToken
       ? sigmfOutputDirsByToken.get(block.localFileToken) : undefined;
@@ -448,6 +454,31 @@ async function prepareFlowgraph(deps: RunSessionDeps, session: RunSessionState,
       continue;
     }
 
+    // The same destination for one file rather than two.
+    if (block.id === WAV_SINK_ID) {
+      const name = wavSinkFileName(String(block.params[WAV_FILE_PARAM] || ''));
+      if (!name) {
+        log(`cannot run: give "${block.name}" a file name`);
+        select(block.uid);
+        return null;
+      }
+      const token = block.localFileToken || block.uid;
+      const dir = block.localFileToken
+        ? sigmfOutputDirsByToken.get(block.localFileToken) ?? null : null;
+      const path = `${SIGMF_OUTPUT_PREFIX}${token}/${encodeURIComponent(name)}`;
+      fileOverrides.set(block.name, path);
+      if (!addedPaths.has(path)) {
+        recordingFiles.push({
+          kind: 'output', path, base: name.slice(0, -WAV_SUFFIX.length), dir, format: 'wav',
+        });
+        addedPaths.add(path);
+      }
+      if (!dir)
+        log(`note: "${block.name}" will download ${name} when the flowgraph stops; ` +
+            `the recording is held in memory until then`);
+      continue;
+    }
+
     const fileParam = LOCAL_FILE_PARAMS[block.id];
     if (!fileParam) continue;
     const savedPath = String(block.params[fileParam] || '');
@@ -459,9 +490,26 @@ async function prepareFlowgraph(deps: RunSessionDeps, session: RunSessionState,
         return null;
       }
       const path = `/local-files/${block.localFileToken}/${encodeURIComponent(file.name)}`;
+      let samples: Blob = file, meta: string | undefined;
+      if (block.id === WAV_SOURCE_ID) {
+        const wav = await parseWav(file).catch(
+          () => ({ error: 'it could not be read; choose it again with Browse' }));
+        const problem = 'error' in wav ? wav.error
+          : Number(block.params.nchan) > wav.channels
+            ? `N Channels is ${block.params.nchan}, but the file has ${wav.channels}` : '';
+        if ('error' in wav || problem) {
+          log(`cannot run: "${file.name}" for "${block.name}": ${problem}`);
+          select(block.uid);
+          return null;
+        }
+        // The runner reads the samples alone, so a repeat never plays the header.
+        samples = file.slice(wav.dataOffset, wav.dataOffset + wav.dataBytes);
+        meta = JSON.stringify({ channels: wav.channels, sampleRate: wav.sampleRate,
+                                encoding: wav.encoding, bits: wav.bits });
+      }
       fileOverrides.set(block.name, path);
       if (!addedPaths.has(path)) {
-        recordingFiles.push({ kind: 'local', path, file });
+        recordingFiles.push({ kind: 'local', path, file: samples, meta });
         addedPaths.add(path);
       }
       continue;
@@ -487,8 +535,9 @@ async function prepareFlowgraph(deps: RunSessionDeps, session: RunSessionState,
       log(`cannot run: choose a file for "${block.name}" with Browse`);
     } else {
       log(`cannot run: no local file is bound to "${block.name}"; ` +
-          `open its properties and choose "${savedPath}" with Browse, ` +
-          `or use GR World Recording for a hosted recording`);
+          `open its properties and choose "${savedPath}" with Browse` +
+          (block.id === WAV_SOURCE_ID ? ''
+            : ', or use GR World Recording for a hosted recording'));
     }
     select(block.uid);
     return null;

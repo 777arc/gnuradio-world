@@ -48,6 +48,10 @@ protected:
     // write besides the data".
     virtual std::string finish_payload() { return {}; }
 
+    // Bytes to leave free at the start of the file for a header that can only be
+    // written at the end, as a WAV's can. finish_payload() then returns it.
+    virtual int header_bytes() const { return 0; }
+
     // The items just accepted into the ring, at their absolute stream offset.
     // Called from work() before the scheduler consumes them, so
     // get_tags_in_window() still addresses them from zero.

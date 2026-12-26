@@ -71,6 +71,8 @@ inline bool blocks_in_work(const std::string& block_id) {
         "audio_sink",
         "audio_source",
         "blocks_file_source",
+        "blocks_wavfile_source",
+        "blocks_wavfile_sink",
         "wasm_sigmf_source",
         "wasm_sigmf_sink",
         "wasm_gr_world_recording",

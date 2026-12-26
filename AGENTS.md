@@ -15,7 +15,7 @@ full* before starting that kind of work:
 | [docs/flowgraph-files.md](docs/flowgraph-files.md) | writing or editing a `.grc` by hand — anything in `example_flowgraphs/` or `test/fixtures/`, parameter dtypes, expressions, PMTs |
 | [docs/adding-modules.md](docs/adding-modules.md) | adding a GNU Radio component library or vendoring an out-of-tree module — a self-contained checklist for both, plus the gr-satellites rebuilds |
 | [docs/cgran.md](docs/cgran.md) | adding or updating an OOT on the public `/cgran/` catalog, refreshing its repository activity, or changing how project pages find examples |
-| [docs/recording-viewer.md](docs/recording-viewer.md) | touching the four source blocks that read a file (File Source, SigMF Source, GR World Recording, Public HTTP Recording), the one that writes one (SigMF Sink), the R2 recording bucket and its CORS policy, recording tabs, or the SigMF viewer under `editor/src/recording/` |
+| [docs/recording-viewer.md](docs/recording-viewer.md) | touching the four source blocks that read a file (File Source, SigMF Source, GR World Recording, Public HTTP Recording), the one that writes one (SigMF Sink), Wav File Source and Sink, the R2 recording bucket and its CORS policy, recording tabs, or the SigMF viewer under `editor/src/recording/` |
 | [docs/rtlsdr.md](docs/rtlsdr.md) | touching RTL-SDR Source — the WebUSB reader worker, the RTL2832U/tuner drivers, the device-permission flow, or anything that has to reach USB hardware from a tab |
 | [docs/plutosdr.md](docs/plutosdr.md) | touching PlutoSDR Source or Sink — stock-firmware USB IIOD, WebUSB transport, IIO discovery, 1R1T/2R2T, device permission, or Pluto hardware testing |
 | [docs/audio.md](docs/audio.md) | touching Audio Sink or Audio Source — the Web Audio worklet, the sound-card ring, microphone permission, or the browser's autoplay policy |
@@ -428,7 +428,7 @@ explanation lives in that doc — follow it before working in that area.
   (Options ▸ Scheduler, or `runner.html?scheduler=sts`) runs every block on one
   thread, which turns a 22-block graph's 32-worker pool into 8 — and stalls
   outright on a block that waits inside `work()`: Audio Sink/Source, the four
-  blocks that read a file, SigMF Sink, the SDR sources and sinks, the Embedded
+  blocks that read a file, the WAV blocks, SigMF Sink, the SDR sources and sinks, the Embedded
   Python Block. The deterministic one (`det`) adds a fixed chunk size and a round
   budget, so it **stops on its own** after `rounds x 4096` items per block and two
   runs of the same flowgraph match exactly — which a throttle voids, since it
@@ -490,9 +490,9 @@ explanation lives in that doc — follow it before working in that area.
   R2 key the runner's factory expands), and Public HTTP Recording (a URL the
   editor rewrites on the Run path). See
   [docs/recording-viewer.md](docs/recording-viewer.md).
-- **One block writes a file, and stopping it is not free.** There is no File Sink
-  here — Emscripten's filesystem is in-memory — so SigMF Sink hands its input to a
-  worker that streams it into a folder the reader chose, or buffers and downloads
+- **Two blocks write a file, and stopping them is not free.** There is no File Sink
+  here — Emscripten's filesystem is in-memory — so SigMF Sink and Wav File Sink hand
+  their input to a worker that streams it into a folder the reader chose, or buffers and downloads
   it where the File System Access API is absent. Either way, the editor's usual
   way of stopping a flowgraph (unloading the runner iframe) would kill that worker
   mid-recording, so a flowgraph containing one is brought down through
