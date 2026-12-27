@@ -1,0 +1,254 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: "This GNU Radio flowgraph uses a custom Python block to\ngenerate periodic staircase waveforms in the time domain, \nsupporting ascending, descending, and ascending\u2013\ndescending modes. Real-time controls let you adjust\namplitude, frequency, DC offset, waveform mode, and \nnumber of steps while observing the resulting signal on \na time scope."
+        copyright: ''
+        description: "This GNU Radio flowgraph uses a custom Python block to generate periodic staircase waveforms in the time domain, supporting ascending, descending, and ascending\u2013descending modes. Real-time controls let you adjust amplitude, frequency, DC offset, waveform mode, and number of steps while observing the resulting signal on a time scope."
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: Staircase_Waveform_Generation_with_a_Custom_Python_Block
+        title: Staircase Waveform Generation with a Custom Python Block
+    states:
+        coordinate: [10, 10]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: A
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Amplitude
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '0.1'
+        step: '0.5'
+        stop: '100'
+        value: '50'
+        widget: counter_slider
+    states:
+        coordinate: [740, 10]
+        rotation: 0
+        state: enabled
+-   name: f
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Frequency
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '100'
+        step: '1'
+        stop: '1000'
+        value: '300'
+        widget: counter_slider
+    states:
+        coordinate: [1020, 10]
+        rotation: 0
+        state: enabled
+-   name: mode
+    id: variable_qtgui_chooser
+    parameters:
+        comment: ''
+        label: Mode
+        labels: '[''Ascending '',''Descending'',''Ascending-Descending'']'
+        options: 0, 1, 2
+        orient: Qt.QVBoxLayout
+        value: '0'
+        widget: combo_box
+    states:
+        coordinate: [460, 10]
+        rotation: 0
+        state: enabled
+-   name: offset
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Offset
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '-100'
+        step: '0.1'
+        stop: '100'
+        value: '0'
+        widget: counter_slider
+    states:
+        coordinate: [470, 210]
+        rotation: 0
+        state: enabled
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: '200000'
+    states:
+        coordinate: [300, 10]
+        rotation: 0
+        state: enabled
+-   name: steps
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Steps
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: int
+        start: '2'
+        step: '1'
+        stop: '15'
+        value: '5'
+        widget: counter_slider
+    states:
+        coordinate: [750, 210]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [490, 460]
+        rotation: 0
+        state: enabled
+-   name: epy_block_1
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":["amp","freq","mode","num_steps","offset","samp_rate"],"cls":"blk","decim":1,"doc":"Staircase Signal Generator (Ascending, Descending, or Triangular)","history":1,"interp":1,"itemsizes_in":[],"itemsizes_out":[4],"label":"Staircase Generator","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[["samp_rate","32000.0"],["freq","1000.0"],["num_steps","5"],["amp","1.0"],["offset","0.0"],["mode","0"]],"relative_rate":1,"sinks":[],"sources":[["0","float",1]],"tag_propagation_policy":1}'
+        _source_code: "import numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):\n    \"\"\"Staircase Signal Generator (Ascending, Descending, or Triangular)\"\"\"\n\n    def __init__(self, samp_rate=32000.0, freq=1000.0, num_steps=5, amp=1.0, offset=0.0, mode=0):\n        gr.sync_block.__init__(\n            self,\n            name='Staircase Generator',\n            in_sig=None,\n            out_sig=[np.float32]\n        )\n        # User-configurable parameters in GRC\n        self.samp_rate = float(samp_rate)\n        self.freq = float(freq)\n        self.num_steps = int(num_steps)\n        self.amp = float(amp)\n        self.offset = float(offset)\n        self.mode = int(mode)  # 0: Ascending, 1: Descending, 2: Triangular\n        \n        # Internal state to maintain phase continuity across work() calls\n        self.phase = 0.0\n\n    def work(self, input_items, output_items):\n        out = output_items[0]\n        n_samples = len(out)\n        \n        # Fallback if num_steps is invalid or constant\n        if self.num_steps <= 1:\n            out[:] = self.offset\n            return n_samples\n\n        # Normalized phase increment [0, 1) per sample\n        phase_inc = self.freq / self.samp_rate\n        \n        # Generate phase array for the current buffer\n        phases = (self.phase + np.arange(n_samples) * phase_inc) % 1.0\n        \n        # Update phase for the next work() call\n        self.phase = (self.phase + n_samples * phase_inc) % 1.0\n        \n        if self.mode == 0:\n            # Mode 0: Ascending staircase (sawtooth-like)\n            steps = np.floor(phases * self.num_steps)\n            \n        elif self.mode == 1:\n            # Mode 1: Descending staircase (inverted sawtooth-like)\n            steps = (self.num_steps - 1) - np.floor(phases * self.num_steps)\n            \n        else:\n            # Mode 2: Triangular staircase (up and down without repeating peaks)\n            total_states = 2 * self.num_steps - 2\n            idx = np.floor(phases * total_states)\n            steps = np.where(idx < self.num_steps, idx, total_states - idx)\n        \n        # Scale and shift output to [offset, offset + amp]\n        out[:] = (steps / (self.num_steps - 1)) * self.amp + self.offset\n        \n        return n_samples\n"
+        affinity: ''
+        alias: ''
+        amp: A
+        comment: ''
+        freq: f
+        mode: mode
+        num_steps: steps
+        offset: offset
+        samp_rate: samp_rate
+    states:
+        coordinate: [110, 430]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_0_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: blue
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: ''
+        label10: Signal 10
+        label2: Signal 2
+        label3: Signal 3
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Scope
+        nconnections: '1'
+        size: '2000'
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_AUTO
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '3'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '1'
+        ymin: '-1'
+        yunit: ''
+    states:
+        coordinate: [910, 460]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"A":[4,0,3,1],"f":[7,0,3,1],"mode":[0,0,2,1],"offset":[10,0,2,1],"qtgui_time_sink_x_0_0":[0,1,12,16],"steps":[2,0,2,1]}'
+        row_height: '60'
+    states:
+        coordinate: [1320, 20]
+        rotation: 0
+        state: enabled
+connections:
+- [blocks_throttle2_0_0, '0', qtgui_time_sink_x_0_0, '0']
+- [epy_block_1, '0', blocks_throttle2_0_0, '0']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0
