@@ -1,0 +1,765 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: ''
+        copyright: ''
+        description: "This GNU Radio flowgraph analyzes the frequency spectrum, magnitude, and phase of a 1 kHz complex square wave using a 1024-point FFT with a Blackman\u2013Harris window alongside a logarithmic power FFT display. It compares standard spectral views against magnitude and phase plots across the frequency to illustrate harmonic content and windowing effects"
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: FFT_Magnitude_and_Phase_Analysis
+        title: FFT Magnitude and Phase Analysis
+    states:
+        coordinate: [8, 8]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: 1024*32
+    states:
+        coordinate: [440, 10]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '512'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [1100, 620]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0_0
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '1024'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [1120, 1050]
+        rotation: 0
+        state: enabled
+-   name: analog_sig_source_x_0
+    id: analog_sig_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: '1'
+        comment: ''
+        freq: '1000'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        offset: '0'
+        phase: '0'
+        samp_rate: samp_rate
+        type: complex
+        waveform: analog.GR_SQR_WAVE
+    states:
+        coordinate: [10, 200]
+        rotation: 0
+        state: enabled
+-   name: blocks_complex_to_magphase_0
+    id: blocks_complex_to_magphase
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        vlen: '1024'
+    states:
+        coordinate: [1420, 440]
+        rotation: 0
+        state: enabled
+-   name: blocks_complex_to_magphase_0_0
+    id: blocks_complex_to_magphase
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        vlen: '1024'
+    states:
+        coordinate: [1440, 860]
+        rotation: 0
+        state: enabled
+-   name: blocks_divide_xx_0
+    id: blocks_divide_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1024'
+    states:
+        coordinate: [1920, 440]
+        rotation: 0
+        state: enabled
+-   name: blocks_divide_xx_0_0
+    id: blocks_divide_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1024'
+    states:
+        coordinate: [1950, 860]
+        rotation: 0
+        state: enabled
+-   name: blocks_nlog10_ff_0
+    id: blocks_nlog10_ff
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        k: '0'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        n: '20'
+        vlen: '1024'
+    states:
+        coordinate: [2250, 440]
+        rotation: 0
+        state: enabled
+-   name: blocks_nlog10_ff_0_0
+    id: blocks_nlog10_ff
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        k: '0'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        n: '20'
+        vlen: '1024'
+    states:
+        coordinate: [2270, 860]
+        rotation: 0
+        state: enabled
+-   name: blocks_stream_to_vector_0_0
+    id: blocks_stream_to_vector
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_items: '1024'
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [720, 450]
+        rotation: 0
+        state: enabled
+-   name: blocks_stream_to_vector_0_0_0
+    id: blocks_stream_to_vector
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_items: '1024'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1480, 620]
+        rotation: 0
+        state: enabled
+-   name: blocks_stream_to_vector_0_0_0_0
+    id: blocks_stream_to_vector
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_items: '1024'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1500, 1050]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_1
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [360, 220]
+        rotation: 0
+        state: enabled
+-   name: fft_vxx_0_0
+    id: fft_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        fft_size: '1024'
+        forward: 'True'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        nthreads: '1'
+        shift: 'True'
+        type: complex
+        window: window.blackmanharris(1024)
+    states:
+        coordinate: [1050, 420]
+        rotation: 0
+        state: enabled
+-   name: fft_vxx_0_0_0
+    id: fft_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        fft_size: '1024'
+        forward: 'True'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        nthreads: '1'
+        shift: 'True'
+        type: complex
+        window: window.rectangular(1024)
+    states:
+        coordinate: [1050, 840]
+        rotation: 0
+        state: enabled
+-   name: logpwrfft_x_0
+    id: logpwrfft_x
+    parameters:
+        affinity: ''
+        alias: ''
+        average: 'False'
+        avg_alpha: '0'
+        comment: ''
+        fft_size: '1024'
+        frame_rate: '30'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        ref_scale: '2'
+        sample_rate: samp_rate
+        shift: 'True'
+        type: complex
+    states:
+        coordinate: [910, 190]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_x_0
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        average: '1.0'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: '1024'
+        freqhalf: 'True'
+        grid: 'False'
+        label: Relative Gain
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Spectrum
+        nconnections: '1'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: ''
+        type: complex
+        units: dB
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_RECTANGULAR
+        ymax: '10'
+        ymin: '-140'
+    states:
+        coordinate: [730, 0]
+        rotation: 0
+        state: enabled
+-   name: qtgui_vector_sink_f_0
+    id: qtgui_vector_sink_f
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1.0'
+        alpha2: '1.0'
+        alpha3: '1.0'
+        alpha4: '1.0'
+        alpha5: '1.0'
+        alpha6: '1.0'
+        alpha7: '1.0'
+        alpha8: '1.0'
+        alpha9: '1.0'
+        autoscale: 'True'
+        average: '1.0'
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        grid: 'False'
+        gui_hint: ''
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'False'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: '"Log Power FFT "'
+        nconnections: '1'
+        ref_level: '0'
+        showports: 'False'
+        update_time: '0.1'
+        vlen: '1024'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        x_axis_label: Frequency (kHz)
+        x_start: -samp_rate/2
+        x_step: samp_rate/1024
+        x_units: '""'
+        y_axis_label: Relative Gain (dB)
+        y_units: '""'
+        ymax: '10'
+        ymin: '-140'
+    states:
+        coordinate: [1370, 190]
+        rotation: 0
+        state: enabled
+-   name: qtgui_vector_sink_f_0_1_0
+    id: qtgui_vector_sink_f
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1.0'
+        alpha2: '1.0'
+        alpha3: '1.0'
+        alpha4: '1.0'
+        alpha5: '1.0'
+        alpha6: '1.0'
+        alpha7: '1.0'
+        alpha8: '1.0'
+        alpha9: '1.0'
+        autoscale: 'True'
+        average: '1.0'
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        grid: 'False'
+        gui_hint: ''
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'False'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: 'FFT phase blackmanharris Window '
+        nconnections: '1'
+        ref_level: '0'
+        showports: 'False'
+        update_time: '0.1'
+        vlen: '1024'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        x_axis_label: Frequency (kHz)
+        x_start: -samp_rate/2
+        x_step: samp_rate/1024
+        x_units: '""'
+        y_axis_label: Angle (rad)
+        y_units: '""'
+        ymax: '10'
+        ymin: '-140'
+    states:
+        coordinate: [1930, 570]
+        rotation: 0
+        state: enabled
+-   name: qtgui_vector_sink_f_0_1_0_0
+    id: qtgui_vector_sink_f
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1.0'
+        alpha2: '1.0'
+        alpha3: '1.0'
+        alpha4: '1.0'
+        alpha5: '1.0'
+        alpha6: '1.0'
+        alpha7: '1.0'
+        alpha8: '1.0'
+        alpha9: '1.0'
+        autoscale: 'True'
+        average: '1.0'
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        grid: 'False'
+        gui_hint: ''
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'False'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: FFT phase rectangular window
+        nconnections: '1'
+        ref_level: '0'
+        showports: 'False'
+        update_time: '0.1'
+        vlen: '1024'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        x_axis_label: Frequency (kHz)
+        x_start: -samp_rate/2
+        x_step: samp_rate/1024
+        x_units: '""'
+        y_axis_label: Angle (rad)
+        y_units: '""'
+        ymax: '10'
+        ymin: '-140'
+    states:
+        coordinate: [1940, 980]
+        rotation: 0
+        state: enabled
+-   name: qtgui_vector_sink_f_0_1_1
+    id: qtgui_vector_sink_f
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1.0'
+        alpha2: '1.0'
+        alpha3: '1.0'
+        alpha4: '1.0'
+        alpha5: '1.0'
+        alpha6: '1.0'
+        alpha7: '1.0'
+        alpha8: '1.0'
+        alpha9: '1.0'
+        autoscale: 'True'
+        average: '1.0'
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        grid: 'False'
+        gui_hint: ''
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'False'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: FFT module dB (blackmanharris Window)
+        nconnections: '1'
+        ref_level: '0'
+        showports: 'False'
+        update_time: '0.1'
+        vlen: '1024'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        x_axis_label: Frequency (kHz)
+        x_start: -samp_rate/2
+        x_step: samp_rate/1024
+        x_units: '""'
+        y_axis_label: Relative Gain (dB)
+        y_units: '""'
+        ymax: '10'
+        ymin: '-140'
+    states:
+        coordinate: [2570, 400]
+        rotation: 0
+        state: enabled
+-   name: qtgui_vector_sink_f_0_1_1_0
+    id: qtgui_vector_sink_f
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1.0'
+        alpha2: '1.0'
+        alpha3: '1.0'
+        alpha4: '1.0'
+        alpha5: '1.0'
+        alpha6: '1.0'
+        alpha7: '1.0'
+        alpha8: '1.0'
+        alpha9: '1.0'
+        autoscale: 'True'
+        average: '1.0'
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        grid: 'False'
+        gui_hint: ''
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'False'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: FFT module dB (rectangular window)
+        nconnections: '1'
+        ref_level: '0'
+        showports: 'False'
+        update_time: '0.1'
+        vlen: '1024'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        x_axis_label: Frequency (kHz)
+        x_start: -samp_rate/2
+        x_step: samp_rate/1024
+        x_units: '""'
+        y_axis_label: Relative Gain (dB)
+        y_units: '""'
+        ymax: '10'
+        ymin: '-140'
+    states:
+        coordinate: [2590, 820]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"qtgui_freq_sink_x_0":[0,0,6,35],"qtgui_vector_sink_f_0":[6,0,6,35],"qtgui_vector_sink_f_0_1_0":[6,70,6,18],"qtgui_vector_sink_f_0_1_0_0":[0,70,6,18],"qtgui_vector_sink_f_0_1_1":[6,35,6,35],"qtgui_vector_sink_f_0_1_1_0":[0,35,6,35]}'
+        row_height: '60'
+    states:
+        coordinate: [2760, 20]
+        rotation: 0
+        state: enabled
+connections:
+- [analog_const_source_x_0, '0', blocks_stream_to_vector_0_0_0, '0']
+- [analog_const_source_x_0_0, '0', blocks_stream_to_vector_0_0_0_0, '0']
+- [analog_sig_source_x_0, '0', blocks_throttle2_1, '0']
+- [blocks_complex_to_magphase_0, '0', blocks_divide_xx_0, '0']
+- [blocks_complex_to_magphase_0, '1', qtgui_vector_sink_f_0_1_0, '0']
+- [blocks_complex_to_magphase_0_0, '0', blocks_divide_xx_0_0, '0']
+- [blocks_complex_to_magphase_0_0, '1', qtgui_vector_sink_f_0_1_0_0, '0']
+- [blocks_divide_xx_0, '0', blocks_nlog10_ff_0, '0']
+- [blocks_divide_xx_0_0, '0', blocks_nlog10_ff_0_0, '0']
+- [blocks_nlog10_ff_0, '0', qtgui_vector_sink_f_0_1_1, '0']
+- [blocks_nlog10_ff_0_0, '0', qtgui_vector_sink_f_0_1_1_0, '0']
+- [blocks_stream_to_vector_0_0, '0', fft_vxx_0_0, '0']
+- [blocks_stream_to_vector_0_0, '0', fft_vxx_0_0_0, '0']
+- [blocks_stream_to_vector_0_0_0, '0', blocks_divide_xx_0, '1']
+- [blocks_stream_to_vector_0_0_0_0, '0', blocks_divide_xx_0_0, '1']
+- [blocks_throttle2_1, '0', blocks_stream_to_vector_0_0, '0']
+- [blocks_throttle2_1, '0', logpwrfft_x_0, '0']
+- [blocks_throttle2_1, '0', qtgui_freq_sink_x_0, '0']
+- [fft_vxx_0_0, '0', blocks_complex_to_magphase_0, '0']
+- [fft_vxx_0_0_0, '0', blocks_complex_to_magphase_0_0, '0']
+- [logpwrfft_x_0, '0', qtgui_vector_sink_f_0, '0']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0
