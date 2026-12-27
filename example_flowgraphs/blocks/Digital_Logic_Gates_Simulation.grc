@@ -1,0 +1,749 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: "This GNU Radio flowgraph simulates digital logic \noperations on three binary signals (A, B, and C) in \nthe time domain, displaying their waveforms alongside\nAND, NAND , OR, NOR XOR and XNOR"
+        copyright: ''
+        description: This GNU Radio flowgraph simulates digital logic operations on three binary signals (A, B, and C) in the time domain, displaying their waveforms alongside AND, NAND , OR, NOR XOR and XNOR
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: Digital_Logic_Gates_Simulation
+        title: Digital Logic Gates Simulation
+    states:
+        coordinate: [70, 10]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: '40000'
+    states:
+        coordinate: [460, 10]
+        rotation: 0
+        state: enabled
+-   name: analog_sig_source_x_0
+    id: analog_sig_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: '1'
+        comment: ''
+        freq: '400'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        offset: '0'
+        phase: '0'
+        samp_rate: samp_rate
+        type: float
+        waveform: analog.GR_SQR_WAVE
+    states:
+        coordinate: [70, 250]
+        rotation: 0
+        state: enabled
+-   name: analog_sig_source_x_0_0
+    id: analog_sig_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: '1'
+        comment: ''
+        freq: '200'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        offset: '0'
+        phase: '0'
+        samp_rate: samp_rate
+        type: float
+        waveform: analog.GR_SQR_WAVE
+    states:
+        coordinate: [70, 430]
+        rotation: 0
+        state: enabled
+-   name: analog_sig_source_x_0_0_0
+    id: analog_sig_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: '1'
+        comment: ''
+        freq: '100'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        offset: '0'
+        phase: '0'
+        samp_rate: samp_rate
+        type: float
+        waveform: analog.GR_SQR_WAVE
+    states:
+        coordinate: [70, 610]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '4'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1790, 650]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0_0
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '2'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1790, 540]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0_0_0
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '6'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1790, 750]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0_0_0_0
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '10'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1790, 950]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0_0_0_0_0
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '14'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1790, 1050]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0_0_0_0_0_0
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '10'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1790, 850]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0_0_0_0_0_1
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '18'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1790, 1260]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0_0_0_0_1
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '14'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1790, 1150]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0_0_1
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '0'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1780, 440]
+        rotation: 0
+        state: enabled
+-   name: blocks_and_xx_0
+    id: blocks_and_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '3'
+        type: int
+    states:
+        coordinate: [1040, 720]
+        rotation: 0
+        state: enabled
+-   name: blocks_float_to_int_1
+    id: blocks_float_to_int
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [410, 290]
+        rotation: 0
+        state: enabled
+-   name: blocks_float_to_int_1_0
+    id: blocks_float_to_int
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [430, 470]
+        rotation: 0
+        state: enabled
+-   name: blocks_float_to_int_1_0_0
+    id: blocks_float_to_int
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [430, 650]
+        rotation: 0
+        state: enabled
+-   name: blocks_int_to_float_0
+    id: blocks_int_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [1530, 750]
+        rotation: 0
+        state: enabled
+-   name: blocks_int_to_float_0_0
+    id: blocks_int_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [1520, 470]
+        rotation: 0
+        state: enabled
+-   name: blocks_int_to_float_0_0_0
+    id: blocks_int_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [1530, 650]
+        rotation: 0
+        state: enabled
+-   name: blocks_int_to_float_0_0_1
+    id: blocks_int_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [1510, 290]
+        rotation: 0
+        state: enabled
+-   name: blocks_int_to_float_0_1
+    id: blocks_int_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [1530, 950]
+        rotation: 0
+        state: enabled
+-   name: blocks_int_to_float_0_1_0
+    id: blocks_int_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [1530, 1050]
+        rotation: 0
+        state: enabled
+-   name: blocks_int_to_float_0_1_0_0
+    id: blocks_int_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [1530, 850]
+        rotation: 0
+        state: enabled
+-   name: blocks_int_to_float_0_1_0_1
+    id: blocks_int_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [1530, 1260]
+        rotation: 0
+        state: enabled
+-   name: blocks_int_to_float_0_1_1
+    id: blocks_int_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [1530, 1150]
+        rotation: 0
+        state: enabled
+-   name: blocks_not_xx_0
+    id: blocks_not_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: int
+    states:
+        coordinate: [1280, 1050]
+        rotation: 0
+        state: enabled
+-   name: blocks_not_xx_0_0
+    id: blocks_not_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: int
+    states:
+        coordinate: [1290, 850]
+        rotation: 0
+        state: enabled
+-   name: blocks_not_xx_0_1
+    id: blocks_not_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: int
+    states:
+        coordinate: [1280, 1260]
+        rotation: 0
+        state: enabled
+-   name: blocks_or_xx_0
+    id: blocks_or_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '3'
+        type: int
+    states:
+        coordinate: [1050, 920]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: int
+        vlen: '1'
+    states:
+        coordinate: [710, 630]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: int
+        vlen: '1'
+    states:
+        coordinate: [710, 450]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0_0_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: int
+        vlen: '1'
+    states:
+        coordinate: [710, 270]
+        rotation: 0
+        state: enabled
+-   name: blocks_xor_xx_0
+    id: blocks_xor_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '3'
+        type: int
+    states:
+        coordinate: [1050, 1120]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        axislabels: 'True'
+        color1: blue
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: magenta
+        color6: dark red
+        color7: dark green
+        color8: dark blue
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: A
+        label10: Signal 10
+        label2: B
+        label3: C
+        label4: "A\xB7B\xB7C"
+        label5: "/(A\xB7B\xB7C)"
+        label6: A+B+C
+        label7: /(A+B+C)
+        label8: "A\u2295B\u2295C"
+        label9: "/(A\u2295B\u2295C)"
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Digital Logic Gates Simulation
+        nconnections: '9'
+        size: '800'
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0.1'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: '""'
+        type: float
+        update_time: '0.1'
+        width1: '5'
+        width10: '1'
+        width2: '5'
+        width3: '5'
+        width4: '5'
+        width5: '5'
+        width6: '5'
+        width7: '5'
+        width8: '5'
+        width9: '5'
+        ylabel: Amplitude
+        ymax: '18'
+        ymin: '-0.25'
+        yunit: '""'
+    states:
+        coordinate: [2130, 540]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_0
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: A
+    states:
+        coordinate: [1040, 220]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_0_0
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: B
+    states:
+        coordinate: [1040, 390]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_0_1
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: C
+    states:
+        coordinate: [1040, 560]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_0
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: A
+    states:
+        coordinate: [640, 850]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_0_0
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: B
+    states:
+        coordinate: [640, 940]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_0_1
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: C
+    states:
+        coordinate: [640, 1030]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{}'
+        row_height: '60'
+    states:
+        coordinate: [770, 10]
+        rotation: 0
+        state: enabled
+connections:
+- [analog_sig_source_x_0, '0', blocks_float_to_int_1, '0']
+- [analog_sig_source_x_0_0, '0', blocks_float_to_int_1_0, '0']
+- [analog_sig_source_x_0_0_0, '0', blocks_float_to_int_1_0_0, '0']
+- [blocks_add_const_vxx_0, '0', qtgui_time_sink_x_0, '2']
+- [blocks_add_const_vxx_0_0, '0', qtgui_time_sink_x_0, '1']
+- [blocks_add_const_vxx_0_0_0, '0', qtgui_time_sink_x_0, '3']
+- [blocks_add_const_vxx_0_0_0_0, '0', qtgui_time_sink_x_0, '5']
+- [blocks_add_const_vxx_0_0_0_0_0, '0', qtgui_time_sink_x_0, '6']
+- [blocks_add_const_vxx_0_0_0_0_0_0, '0', qtgui_time_sink_x_0, '4']
+- [blocks_add_const_vxx_0_0_0_0_0_1, '0', qtgui_time_sink_x_0, '8']
+- [blocks_add_const_vxx_0_0_0_0_1, '0', qtgui_time_sink_x_0, '7']
+- [blocks_add_const_vxx_0_0_1, '0', qtgui_time_sink_x_0, '0']
+- [blocks_and_xx_0, '0', blocks_int_to_float_0, '0']
+- [blocks_and_xx_0, '0', blocks_not_xx_0_0, '0']
+- [blocks_float_to_int_1, '0', blocks_throttle2_0_0_0, '0']
+- [blocks_float_to_int_1_0, '0', blocks_throttle2_0_0, '0']
+- [blocks_float_to_int_1_0_0, '0', blocks_throttle2_0, '0']
+- [blocks_int_to_float_0, '0', blocks_add_const_vxx_0_0_0, '0']
+- [blocks_int_to_float_0_0, '0', blocks_add_const_vxx_0_0, '0']
+- [blocks_int_to_float_0_0_0, '0', blocks_add_const_vxx_0, '0']
+- [blocks_int_to_float_0_0_1, '0', blocks_add_const_vxx_0_0_1, '0']
+- [blocks_int_to_float_0_1, '0', blocks_add_const_vxx_0_0_0_0, '0']
+- [blocks_int_to_float_0_1_0, '0', blocks_add_const_vxx_0_0_0_0_0, '0']
+- [blocks_int_to_float_0_1_0_0, '0', blocks_add_const_vxx_0_0_0_0_0_0, '0']
+- [blocks_int_to_float_0_1_0_1, '0', blocks_add_const_vxx_0_0_0_0_0_1, '0']
+- [blocks_int_to_float_0_1_1, '0', blocks_add_const_vxx_0_0_0_0_1, '0']
+- [blocks_not_xx_0, '0', blocks_int_to_float_0_1_0, '0']
+- [blocks_not_xx_0_0, '0', blocks_int_to_float_0_1_0_0, '0']
+- [blocks_not_xx_0_1, '0', blocks_int_to_float_0_1_0_1, '0']
+- [blocks_or_xx_0, '0', blocks_int_to_float_0_1, '0']
+- [blocks_or_xx_0, '0', blocks_not_xx_0, '0']
+- [blocks_throttle2_0, '0', blocks_int_to_float_0_0_0, '0']
+- [blocks_throttle2_0, '0', virtual_sink_0_1, '0']
+- [blocks_throttle2_0_0, '0', blocks_int_to_float_0_0, '0']
+- [blocks_throttle2_0_0, '0', virtual_sink_0_0, '0']
+- [blocks_throttle2_0_0_0, '0', blocks_int_to_float_0_0_1, '0']
+- [blocks_throttle2_0_0_0, '0', virtual_sink_0, '0']
+- [blocks_xor_xx_0, '0', blocks_int_to_float_0_1_1, '0']
+- [blocks_xor_xx_0, '0', blocks_not_xx_0_1, '0']
+- [virtual_source_0, '0', blocks_and_xx_0, '0']
+- [virtual_source_0, '0', blocks_or_xx_0, '0']
+- [virtual_source_0, '0', blocks_xor_xx_0, '0']
+- [virtual_source_0_0, '0', blocks_and_xx_0, '1']
+- [virtual_source_0_0, '0', blocks_or_xx_0, '1']
+- [virtual_source_0_0, '0', blocks_xor_xx_0, '1']
+- [virtual_source_0_1, '0', blocks_and_xx_0, '2']
+- [virtual_source_0_1, '0', blocks_or_xx_0, '2']
+- [virtual_source_0_1, '0', blocks_xor_xx_0, '2']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0
