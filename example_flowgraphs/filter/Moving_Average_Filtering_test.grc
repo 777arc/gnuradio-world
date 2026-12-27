@@ -1,0 +1,1059 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: "This GNU Radio flowgraph demonstrates noise reduction \non a sinusoidal signal using a moving average filter, with\n real-time sliders to adjust the filter order and noise \namplitude. It displays the clean signal, noise, Signal + Noise,\n and filtered output. RMS amplitude levels and SNR metrics \nare shown to illustrate filtering effectiveness."
+        copyright: ''
+        description: This GNU Radio flowgraph demonstrates noise reduction on a sinusoidal signal using a moving average filter, with real-time sliders to adjust the filter order and noise amplitude. It displays the clean signal, noise, Signal + Noise, and filtered output. RMS amplitude levels and SNR metrics are shown to illustrate filtering effectiveness.
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: Moving_Average_Filtering_test
+        title: Moving Average Filtering test
+    states:
+        coordinate: [10, 10]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: n
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Moving Average Length
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '1'
+        step: '1'
+        stop: '200'
+        value: '10'
+        widget: counter_slider
+    states:
+        coordinate: [500, 10]
+        rotation: 0
+        state: enabled
+-   name: noise
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Noise Amplitude
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '0'
+        step: '0.1'
+        stop: '2'
+        value: '0.5'
+        widget: counter_slider
+    states:
+        coordinate: [790, 10]
+        rotation: 0
+        state: enabled
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: '250000'
+    states:
+        coordinate: [320, 10]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_1
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: n
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [390, 1160]
+        rotation: 0
+        state: enabled
+-   name: analog_noise_source_x_0
+    id: analog_noise_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: noise
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        noise_type: analog.GR_GAUSSIAN
+        seed: '0'
+        type: float
+    states:
+        coordinate: [60, 610]
+        rotation: 0
+        state: enabled
+-   name: analog_sig_source_x_1
+    id: analog_sig_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        amp: '1'
+        comment: ''
+        freq: '1000'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        offset: '0'
+        phase: '0'
+        samp_rate: samp_rate
+        type: float
+        waveform: analog.GR_COS_WAVE
+    states:
+        coordinate: [20, 320]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_xx_0
+    id: blocks_add_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [740, 590]
+        rotation: 0
+        state: enabled
+-   name: blocks_divide_xx_0
+    id: blocks_divide_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [740, 1040]
+        rotation: 0
+        state: enabled
+-   name: blocks_divide_xx_1
+    id: blocks_divide_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [450, 1280]
+        rotation: 0
+        state: enabled
+-   name: blocks_divide_xx_1_0
+    id: blocks_divide_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [450, 1480]
+        rotation: 0
+        state: enabled
+-   name: blocks_moving_average_xx_0
+    id: blocks_moving_average_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        length: n
+        max_iter: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [380, 1020]
+        rotation: 0
+        state: enabled
+-   name: blocks_nlog10_ff_0
+    id: blocks_nlog10_ff
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        k: '0'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        n: '20'
+        vlen: '1'
+    states:
+        coordinate: [700, 1290]
+        rotation: 0
+        state: enabled
+-   name: blocks_nlog10_ff_0_0
+    id: blocks_nlog10_ff
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        k: '0'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        n: '20'
+        vlen: '1'
+    states:
+        coordinate: [710, 1490]
+        rotation: 0
+        state: enabled
+-   name: blocks_rms_xx_0
+    id: blocks_rms_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha: '0.0001'
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [730, 230]
+        rotation: 0
+        state: enabled
+-   name: blocks_rms_xx_0_0
+    id: blocks_rms_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha: '0.0001'
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [400, 820]
+        rotation: 0
+        state: enabled
+-   name: blocks_rms_xx_0_1
+    id: blocks_rms_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha: '0.0001'
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [1300, 940]
+        rotation: 0
+        state: enabled
+-   name: blocks_sub_xx_0
+    id: blocks_sub_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1030, 930]
+        rotation: 0
+        state: enabled
+-   name: blocks_sub_xx_0_0
+    id: blocks_sub_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1040, 1490]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [370, 340]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: blue
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: SNRi
+        label10: Signal 10
+        label2: SNR MA
+        label3: SNR Gain
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: SNR & Gain
+        nconnections: '3'
+        size: '1024'
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '5'
+        width10: '1'
+        width2: '5'
+        width3: '5'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: dB
+        ymax: '1'
+        ymin: '-1'
+        yunit: ''
+    states:
+        coordinate: [1270, 1290]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_0_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: blue
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: Signal
+        label10: Signal 10
+        label2: Noise
+        label3: Filter output noise
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: RMS Values
+        nconnections: '3'
+        size: '1024'
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '5'
+        width10: '1'
+        width2: '5'
+        width3: '5'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '1'
+        ymin: '-1'
+        yunit: ''
+    states:
+        coordinate: [410, 1620]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_1_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: blue
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: ''
+        label10: Signal 10
+        label2: Signal 2
+        label3: Signal 3
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Signal
+        nconnections: '1'
+        size: '1024'
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0.1'
+        tr_mode: qtgui.TRIG_MODE_AUTO
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '3'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '4.5'
+        ymin: '-4.5'
+        yunit: ''
+    states:
+        coordinate: [750, 340]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_1_0_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: red
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: ''
+        label10: Signal 10
+        label2: Signal 2
+        label3: Signal 3
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Noise
+        nconnections: '1'
+        size: '1024'
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0.1'
+        tr_mode: qtgui.TRIG_MODE_AUTO
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '3'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '4.5'
+        ymin: '-4.5'
+        yunit: ''
+    states:
+        coordinate: [400, 690]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_1_0_1
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: green
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: ''
+        label10: Signal 10
+        label2: Signal 2
+        label3: Signal 3
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Signal + Noise
+        nconnections: '1'
+        size: '1024'
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0.1'
+        tr_mode: qtgui.TRIG_MODE_AUTO
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '3'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '4.5'
+        ymin: '-4.5'
+        yunit: ''
+    states:
+        coordinate: [1000, 460]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_1_0_1_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '0.5'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: green
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: Signal
+        label10: Signal 10
+        label2: Filter Out
+        label3: Signal 3
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Moving Average Filter
+        nconnections: '2'
+        size: '1024'
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0.1'
+        tr_mode: qtgui.TRIG_MODE_AUTO
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '3'
+        width10: '1'
+        width2: '3'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '4.5'
+        ymin: '-4.5'
+        yunit: ''
+    states:
+        coordinate: [1100, 1080]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_1
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: RMS S
+    states:
+        coordinate: [980, 230]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_1_0
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: RMS N
+    states:
+        coordinate: [680, 820]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_1_1
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: RMS Nm
+    states:
+        coordinate: [1570, 940]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_1_2
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: S
+    states:
+        coordinate: [740, 480]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_1_2_0
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: S+N
+    states:
+        coordinate: [990, 600]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_1_2_1
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: N
+    states:
+        coordinate: [390, 550]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_1
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: RMS S
+    states:
+        coordinate: [60, 1280]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_1_0
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: RMS N
+    states:
+        coordinate: [60, 1390]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_1_0_0
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: RMS Nm
+    states:
+        coordinate: [60, 1510]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_1_1
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: S
+    states:
+        coordinate: [120, 930]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_1_1_0
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: S+N
+    states:
+        coordinate: [110, 1040]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_1_1_1
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: S
+    states:
+        coordinate: [770, 1190]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"n":[0,0,12,1],"noise":[0,1,12,1],"qtgui_time_sink_x_0":[8,13,4,10],"qtgui_time_sink_x_0_0":[4,13,4,10],"qtgui_time_sink_x_1_0":[0,3,4,10],"qtgui_time_sink_x_1_0_0":[4,3,4,10],"qtgui_time_sink_x_1_0_1":[8,3,4,10],"qtgui_time_sink_x_1_0_1_0":[0,13,4,10],"samp_rate":[0,2,12,1]}'
+        row_height: '60'
+    states:
+        coordinate: [1400, 10]
+        rotation: 0
+        state: enabled
+connections:
+- [analog_const_source_x_1, '0', blocks_divide_xx_0, '1']
+- [analog_noise_source_x_0, '0', blocks_add_xx_0, '1']
+- [analog_noise_source_x_0, '0', blocks_rms_xx_0_0, '0']
+- [analog_noise_source_x_0, '0', qtgui_time_sink_x_1_0_0, '0']
+- [analog_noise_source_x_0, '0', virtual_sink_1_2_1, '0']
+- [analog_sig_source_x_1, '0', blocks_throttle2_0, '0']
+- [blocks_add_xx_0, '0', qtgui_time_sink_x_1_0_1, '0']
+- [blocks_add_xx_0, '0', virtual_sink_1_2_0, '0']
+- [blocks_divide_xx_0, '0', blocks_sub_xx_0, '1']
+- [blocks_divide_xx_0, '0', qtgui_time_sink_x_1_0_1_0, '1']
+- [blocks_divide_xx_1, '0', blocks_nlog10_ff_0, '0']
+- [blocks_divide_xx_1_0, '0', blocks_nlog10_ff_0_0, '0']
+- [blocks_moving_average_xx_0, '0', blocks_divide_xx_0, '0']
+- [blocks_nlog10_ff_0, '0', blocks_sub_xx_0_0, '1']
+- [blocks_nlog10_ff_0, '0', qtgui_time_sink_x_0, '0']
+- [blocks_nlog10_ff_0_0, '0', blocks_sub_xx_0_0, '0']
+- [blocks_nlog10_ff_0_0, '0', qtgui_time_sink_x_0, '1']
+- [blocks_rms_xx_0, '0', virtual_sink_1, '0']
+- [blocks_rms_xx_0_0, '0', virtual_sink_1_0, '0']
+- [blocks_rms_xx_0_1, '0', virtual_sink_1_1, '0']
+- [blocks_sub_xx_0, '0', blocks_rms_xx_0_1, '0']
+- [blocks_sub_xx_0_0, '0', qtgui_time_sink_x_0, '2']
+- [blocks_throttle2_0, '0', blocks_add_xx_0, '0']
+- [blocks_throttle2_0, '0', blocks_rms_xx_0, '0']
+- [blocks_throttle2_0, '0', qtgui_time_sink_x_1_0, '0']
+- [blocks_throttle2_0, '0', virtual_sink_1_2, '0']
+- [virtual_source_1, '0', blocks_divide_xx_1, '0']
+- [virtual_source_1, '0', blocks_divide_xx_1_0, '0']
+- [virtual_source_1, '0', qtgui_time_sink_x_0_0, '0']
+- [virtual_source_1_0, '0', blocks_divide_xx_1, '1']
+- [virtual_source_1_0, '0', qtgui_time_sink_x_0_0, '1']
+- [virtual_source_1_0_0, '0', blocks_divide_xx_1_0, '1']
+- [virtual_source_1_0_0, '0', qtgui_time_sink_x_0_0, '2']
+- [virtual_source_1_1, '0', blocks_sub_xx_0, '0']
+- [virtual_source_1_1_0, '0', blocks_moving_average_xx_0, '0']
+- [virtual_source_1_1_1, '0', qtgui_time_sink_x_1_0_1_0, '0']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0
