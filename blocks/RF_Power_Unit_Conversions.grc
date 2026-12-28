@@ -1,0 +1,541 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: "This flowgraph uses JS blocks to compute and display\npower conversions in real time from an adjustable input\npower in watts converting between linear watts and\nlogarithmic units (dBm, dBW, and dBkW) as well as \nround-trip conversions back to watts. It provides a clear\nreference for comparing power levels across standard RF\nand telecommunications scales"
+        copyright: ''
+        description: This flowgraph uses JS blocks to compute and display power conversions in real time from an adjustable input power in watts converting between linear watts and logarithmic units (dBm, dBW, and dBkW) as well as round-trip conversions back to watts. It provides a clear reference for comparing power levels across standard RF and telecommunications scales
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: RF_Power_Unit_Conversions
+        title: RF Power Unit Conversions
+    states:
+        coordinate: [10, 10]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: p
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Power (W)
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '0.1'
+        step: '0.1'
+        stop: '100'
+        value: '50'
+        widget: counter_slider
+    states:
+        coordinate: [510, 10]
+        rotation: 0
+        state: enabled
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: '32000'
+    states:
+        coordinate: [310, 10]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: p
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [50, 640]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [390, 620]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_dbkw
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'True'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ''
+        color2: ''
+        color3: ''
+        color4: ''
+        color5: ''
+        color6: ''
+        color7: ''
+        color8: ''
+        color9: ''
+        comment: ''
+        factor1: '1'
+        factor10: ''
+        factor2: ''
+        factor3: ''
+        factor4: ''
+        factor5: ''
+        factor6: ''
+        factor7: ''
+        factor8: ''
+        factor9: ''
+        graph_type: qtgui.NUM_GRAPH_HORIZ
+        gui_hint: ''
+        label1: W2dBkW
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '1'
+        min: '-1'
+        name: '""'
+        nconnections: '1'
+        type: float
+        unit1: dBkW
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [1200, 910]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_dbkw2w
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'True'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ''
+        color2: ''
+        color3: ''
+        color4: ''
+        color5: ''
+        color6: ''
+        color7: ''
+        color8: ''
+        color9: ''
+        comment: ''
+        factor1: '1'
+        factor10: ''
+        factor2: ''
+        factor3: ''
+        factor4: ''
+        factor5: ''
+        factor6: ''
+        factor7: ''
+        factor8: ''
+        factor9: ''
+        graph_type: qtgui.NUM_GRAPH_HORIZ
+        gui_hint: ''
+        label1: dBkW2W
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '1'
+        min: '-1'
+        name: '""'
+        nconnections: '1'
+        type: float
+        unit1: W
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [1200, 1060]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_dbm
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'True'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ''
+        color2: ''
+        color3: ''
+        color4: ''
+        color5: ''
+        color6: ''
+        color7: ''
+        color8: ''
+        color9: ''
+        comment: ''
+        factor1: '1'
+        factor10: ''
+        factor2: ''
+        factor3: ''
+        factor4: ''
+        factor5: ''
+        factor6: ''
+        factor7: ''
+        factor8: ''
+        factor9: ''
+        graph_type: qtgui.NUM_GRAPH_HORIZ
+        gui_hint: ''
+        label1: W2dBm
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '1'
+        min: '-1'
+        name: '""'
+        nconnections: '1'
+        type: float
+        unit1: dBm
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [1200, 310]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_dbm2w
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'True'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ''
+        color2: ''
+        color3: ''
+        color4: ''
+        color5: ''
+        color6: ''
+        color7: ''
+        color8: ''
+        color9: ''
+        comment: ''
+        factor1: '1'
+        factor10: ''
+        factor2: ''
+        factor3: ''
+        factor4: ''
+        factor5: ''
+        factor6: ''
+        factor7: ''
+        factor8: ''
+        factor9: ''
+        graph_type: qtgui.NUM_GRAPH_HORIZ
+        gui_hint: ''
+        label1: dBm2W
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '1'
+        min: '-1'
+        name: '""'
+        nconnections: '1'
+        type: float
+        unit1: W
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [1200, 460]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_dbw
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'True'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ''
+        color2: ''
+        color3: ''
+        color4: ''
+        color5: ''
+        color6: ''
+        color7: ''
+        color8: ''
+        color9: ''
+        comment: ''
+        factor1: '1'
+        factor10: ''
+        factor2: ''
+        factor3: ''
+        factor4: ''
+        factor5: ''
+        factor6: ''
+        factor7: ''
+        factor8: ''
+        factor9: ''
+        graph_type: qtgui.NUM_GRAPH_HORIZ
+        gui_hint: ''
+        label1: W2dBW
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '1'
+        min: '-1'
+        name: '""'
+        nconnections: '1'
+        type: float
+        unit1: dBW
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [1200, 610]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_dbw2w
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'True'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ''
+        color2: ''
+        color3: ''
+        color4: ''
+        color5: ''
+        color6: ''
+        color7: ''
+        color8: ''
+        color9: ''
+        comment: ''
+        factor1: '1'
+        factor10: ''
+        factor2: ''
+        factor3: ''
+        factor4: ''
+        factor5: ''
+        factor6: ''
+        factor7: ''
+        factor8: ''
+        factor9: ''
+        graph_type: qtgui.NUM_GRAPH_HORIZ
+        gui_hint: ''
+        label1: dBW2W
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '1'
+        min: '-1'
+        name: '""'
+        nconnections: '1'
+        type: float
+        unit1: W
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [1200, 760]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"p":[0,0,12,1],"qtgui_number_sink_dbkw":[0,9,6,4],"qtgui_number_sink_dbkw2w":[6,5,6,4],"qtgui_number_sink_dbm":[0,1,6,4],"qtgui_number_sink_dbm2w":[6,1,6,4],"qtgui_number_sink_dbw":[0,5,6,4],"qtgui_number_sink_dbw2w":[6,9,6,4]}'
+        row_height: '60'
+    states:
+        coordinate: [820, 10]
+        rotation: 0
+        state: enabled
+-   name: wasm_js_block_1
+    id: wasm_js_block
+    parameters:
+        _js_io: '{"decim":1,"doc":"","general":false,"hasStart":true,"hasStop":false,"history":1,"inputs":[{"dtype":"float","vlen":1}],"interp":1,"label":"W2dBm","numericParams":[],"outputMultiple":0,"outputs":[{"dtype":"float","vlen":1}],"overridesForecast":false,"params":[],"relativeRate":1}'
+        _js_source: ''
+        _source_code: "//JavaScript Block W2dB. convert Power to dBm\ngr.export({\n  label: 'W2dBm',\n  inputs: ['float'],\n  outputs: ['float'],\n  start() {\n    this.count = 0;\n  },\n  work(nout, input, output) {\n    const x = input[0], y = output[0];\n    for (let i = 0; i < nout * 2; i++) y[i] = 10*Math.log10(x[i]/1e-3);\n    this.count += nout;\n    return nout;\n  },\n});\n"
+        affinity: ''
+        alias: ''
+        comment: ''
+    states:
+        coordinate: [850, 340]
+        rotation: 0
+        state: enabled
+-   name: wasm_js_block_1_0
+    id: wasm_js_block
+    parameters:
+        _js_io: '{"decim":1,"doc":"","general":false,"hasStart":true,"hasStop":false,"history":1,"inputs":[{"dtype":"float","vlen":1}],"interp":1,"label":"W2dBW","numericParams":[],"outputMultiple":0,"outputs":[{"dtype":"float","vlen":1}],"overridesForecast":false,"params":[],"relativeRate":1}'
+        _js_source: ''
+        _source_code: "//JavaScript Block W2dBW. Convert W to dBW\ngr.export({\n  label: 'W2dBW',\n  inputs: ['float'],\n  outputs: ['float'],\n   start() {\n    this.count = 0;\n  },\n  work(nout, input, output) {\n    const x = input[0], y = output[0];\n    for (let i = 0; i < nout * 2; i++) y[i] = 10*Math.log10(x[i]);\n    this.count += nout;\n    return nout;\n  },\n});\n"
+        affinity: ''
+        alias: ''
+        comment: ''
+    states:
+        coordinate: [850, 640]
+        rotation: 0
+        state: enabled
+-   name: wasm_js_block_1_0_0
+    id: wasm_js_block
+    parameters:
+        _js_io: '{"decim":1,"doc":"","general":false,"hasStart":true,"hasStop":false,"history":1,"inputs":[{"dtype":"float","vlen":1}],"interp":1,"label":"W2dBkW","numericParams":[],"outputMultiple":0,"outputs":[{"dtype":"float","vlen":1}],"overridesForecast":false,"params":[],"relativeRate":1}'
+        _js_source: ''
+        _source_code: "//JavaScript Block W2dBkW. Convert W to dBkW\ngr.export({\n  label: 'W2dBkW',\n  inputs: ['float'],\n  outputs: ['float'],\n  start() {\n    this.count = 0;\n  },\n\n  work(nout, input, output) {\n    const x = input[0], y = output[0];\n    for (let i = 0; i < nout * 2; i++) y[i] = 10*Math.log10(x[i]/1e3);\n    this.count += nout;\n    return nout;\n  },\n});\n"
+        affinity: ''
+        alias: ''
+        comment: ''
+    states:
+        coordinate: [850, 940]
+        rotation: 0
+        state: enabled
+-   name: wasm_js_block_1_1
+    id: wasm_js_block
+    parameters:
+        _js_io: '{"decim":1,"doc":"","general":false,"hasStart":true,"hasStop":false,"history":1,"inputs":[{"dtype":"float","vlen":1}],"interp":1,"label":"dBm2W","numericParams":[],"outputMultiple":0,"outputs":[{"dtype":"float","vlen":1}],"overridesForecast":false,"params":[],"relativeRate":1}'
+        _js_source: ''
+        _source_code: "//JavaScript Block dBm2W. Convert dBm to Power\ngr.export({\n  label: 'dBm2W',\n  inputs: ['float'],\n  outputs: ['float'],\n  start() {\n    this.count = 0;\n  },\n  work(nout, input, output) {\n    const x = input[0], y = output[0];\n    for (let i = 0; i < nout * 2; i++) y[i] = 1e-3*10**(x[i]/10);\n    this.count += nout;\n    return nout;\n  },\n});\n"
+        affinity: ''
+        alias: ''
+        comment: ''
+    states:
+        coordinate: [850, 490]
+        rotation: 0
+        state: enabled
+-   name: wasm_js_block_1_1_0
+    id: wasm_js_block
+    parameters:
+        _js_io: '{"decim":1,"doc":"","general":false,"hasStart":true,"hasStop":false,"history":1,"inputs":[{"dtype":"float","vlen":1}],"interp":1,"label":"dBW2W","numericParams":[],"outputMultiple":0,"outputs":[{"dtype":"float","vlen":1}],"overridesForecast":false,"params":[],"relativeRate":1}'
+        _js_source: ''
+        _source_code: "//JavaScript Block dBW2W. Convert dBW to W\ngr.export({\n  label: 'dBW2W',\n  inputs: ['float'],\n  outputs: ['float'],\n  start() {\n    this.count = 0;\n  },\n\n  work(nout, input, output) {\n    const x = input[0], y = output[0];\n    for (let i = 0; i < nout * 2; i++) y[i] = 10**(x[i]/10);\n    this.count += nout;\n    return nout;\n  },\n});\n"
+        affinity: ''
+        alias: ''
+        comment: ''
+    states:
+        coordinate: [850, 790]
+        rotation: 0
+        state: enabled
+-   name: wasm_js_block_1_1_0_0
+    id: wasm_js_block
+    parameters:
+        _js_io: '{"decim":1,"doc":"","general":false,"hasStart":true,"hasStop":false,"history":1,"inputs":[{"dtype":"float","vlen":1}],"interp":1,"label":"dBkW2W","numericParams":[],"outputMultiple":0,"outputs":[{"dtype":"float","vlen":1}],"overridesForecast":false,"params":[],"relativeRate":1}'
+        _js_source: ''
+        _source_code: "//JavaScript Block dBW2W. Convert dBkW to W\ngr.export({\n  label: 'dBkW2W',\n  inputs: ['float'],\n  outputs: ['float'],\n  start() {\n    this.count = 0;\n  },\n\n  work(nout, input, output) {\n    const x = input[0], y = output[0];\n    for (let i = 0; i < nout * 2; i++) y[i] = 1e3*10**(x[i]/10);\n    this.count += nout;\n    return nout;\n  },\n});\n"
+        affinity: ''
+        alias: ''
+        comment: ''
+    states:
+        coordinate: [860, 1090]
+        rotation: 0
+        state: enabled
+connections:
+- [analog_const_source_x_0, '0', blocks_throttle2_0, '0']
+- [blocks_throttle2_0, '0', wasm_js_block_1, '0']
+- [blocks_throttle2_0, '0', wasm_js_block_1_0, '0']
+- [blocks_throttle2_0, '0', wasm_js_block_1_0_0, '0']
+- [wasm_js_block_1, '0', qtgui_number_sink_dbm, '0']
+- [wasm_js_block_1, '0', wasm_js_block_1_1, '0']
+- [wasm_js_block_1_0, '0', qtgui_number_sink_dbw, '0']
+- [wasm_js_block_1_0, '0', wasm_js_block_1_1_0, '0']
+- [wasm_js_block_1_0_0, '0', qtgui_number_sink_dbkw, '0']
+- [wasm_js_block_1_0_0, '0', wasm_js_block_1_1_0_0, '0']
+- [wasm_js_block_1_1, '0', qtgui_number_sink_dbm2w, '0']
+- [wasm_js_block_1_1_0, '0', qtgui_number_sink_dbw2w, '0']
+- [wasm_js_block_1_1_0_0, '0', qtgui_number_sink_dbkw2w, '0']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0
