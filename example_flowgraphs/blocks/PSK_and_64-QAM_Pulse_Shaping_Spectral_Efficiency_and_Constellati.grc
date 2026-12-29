@@ -1,0 +1,947 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: "This GNU Radio flowgraph compares BPSK and 64-QAM\ndigital modulations in the time, frequency, and\nconstellation domains, with real-time sliders for symbol\nrate and roll-off factor alongside calculated metrics for\nSPS, Rs, BW, BW RRC, bit rate, and spectral efficiency. \nIt illustrates how pulse shaping affects occupied\nbandwidth and spectral efficiency across low- and \nhigh-order modulation schemes."
+        copyright: ''
+        description: This GNU Radio flowgraph compares BPSK and 64-QAM digital modulations in the time, frequency, and constellation domains, with real-time sliders for symbol rate and roll-off factor alongside calculated metrics for SPS, Rs, BW, BW RRC, bit rate, and spectral efficiency. It illustrates how pulse shaping affects occupied bandwidth and spectral efficiency across low- and high-order modulation schemes.
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: PSK_and_64_QAM_Pulse_Shaping__Spectral_Efficiency__and_Constellation_Comparison
+        title: PSK and 64-QAM Pulse Shaping, Spectral Efficiency, and Constellation Comparison
+    states:
+        coordinate: [10, 10]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: BW
+    id: variable_qtgui_label
+    parameters:
+        comment: ''
+        formatter: None
+        gui_hint: ''
+        label: BW
+        type: real
+        value: 2*f
+    states:
+        coordinate: [1670, 130]
+        rotation: 0
+        state: enabled
+-   name: BW_RRC
+    id: variable_qtgui_label
+    parameters:
+        comment: ''
+        formatter: None
+        gui_hint: ''
+        label: BW RRC
+        type: real
+        value: f*(1+alpha)
+    states:
+        coordinate: [1380, 130]
+        rotation: 0
+        state: enabled
+-   name: Rb64QAM
+    id: variable_qtgui_label
+    parameters:
+        comment: ''
+        formatter: None
+        gui_hint: ''
+        label: Rb(64QAM)
+        type: real
+        value: f*6
+    states:
+        coordinate: [2070, 10]
+        rotation: 0
+        state: enabled
+-   name: Rb_psk
+    id: variable_qtgui_label
+    parameters:
+        comment: ''
+        formatter: None
+        gui_hint: ''
+        label: Rb(PSK)
+        type: real
+        value: f*1
+    states:
+        coordinate: [1860, 10]
+        rotation: 0
+        state: enabled
+-   name: Rs
+    id: variable_qtgui_label
+    parameters:
+        comment: ''
+        formatter: None
+        gui_hint: ''
+        label: Rs
+        type: real
+        value: f
+    states:
+        coordinate: [1670, 10]
+        rotation: 0
+        state: enabled
+-   name: alpha
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: "\u03B1"
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '0.1'
+        step: '0.05'
+        stop: '1'
+        value: '0.35'
+        widget: counter_slider
+    states:
+        coordinate: [1090, 10]
+        rotation: 0
+        state: enabled
+-   name: eta_6aqam
+    id: variable_qtgui_label
+    parameters:
+        comment: ''
+        formatter: None
+        gui_hint: ''
+        label: "\u03B7(64QAM) [bps/Hz]"
+        type: real
+        value: round(6/(1+alpha),3)
+    states:
+        coordinate: [2160, 130]
+        rotation: 0
+        state: enabled
+-   name: eta_psk
+    id: variable_qtgui_label
+    parameters:
+        comment: ''
+        formatter: None
+        gui_hint: ''
+        label: "\u03B7(PSK) [bps/Hz]"
+        type: real
+        value: round(1/(1+alpha),3)
+    states:
+        coordinate: [1870, 130]
+        rotation: 0
+        state: enabled
+-   name: f
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: Symbol Rate
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '1000'
+        step: '10'
+        stop: '25000'
+        value: '15000'
+        widget: counter_slider
+    states:
+        coordinate: [790, 10]
+        rotation: 0
+        state: enabled
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: 1024*100
+    states:
+        coordinate: [310, 10]
+        rotation: 0
+        state: enabled
+-   name: sps
+    id: variable_qtgui_label
+    parameters:
+        comment: ''
+        formatter: None
+        gui_hint: ''
+        label: sps
+        type: real
+        value: samp_rate/f
+    states:
+        coordinate: [1380, 10]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0_0
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: -3.5-3.5j
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [770, 1210]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0_1
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '-0.5'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [730, 470]
+        rotation: 0
+        state: enabled
+-   name: blocks_float_to_complex_0
+    id: blocks_float_to_complex
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        vlen: '1'
+    states:
+        coordinate: [1120, 320]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [390, 450]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0_0_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [440, 1190]
+        rotation: 0
+        state: enabled
+-   name: epy_block_0
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":["max_val","min_val","samp_rate","update_freq"],"cls":"blk","decim":1,"doc":"\nGenerates discrete random integers converted to float32 output,\nupdating the value at ''update_freq'' (Hz) relative to ''samp_rate'' (samples/sec).\n","history":1,"interp":1,"itemsizes_in":[],"itemsizes_out":[4],"label":"Random Int Float Source","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[["samp_rate","1000000.0"],["update_freq","100.0"],["min_val","-5"],["max_val","5"],["seed","None"]],"relative_rate":1,"sinks":[],"sources":[["0","float",1]],"tag_propagation_policy":1}'
+        _source_code: "import numpy as np\nfrom gnuradio import gr\n\n\nclass blk(gr.sync_block):\n    \"\"\"\n    Generates discrete random integers converted to float32 output,\n    updating the value at 'update_freq' (Hz) relative to 'samp_rate' (samples/sec).\n    \"\"\"\n\n    def __init__(\n        self,\n        samp_rate=1e6,\n        update_freq=100.0,\n        min_val=-5,\n        max_val=5,\n        seed=None,\n    ):\n        gr.sync_block.__init__(\n            self,\n            name=\"Random Int Float Source\",\n            in_sig=None,\n            out_sig=[np.float32],\n        )\n        self.samp_rate = float(samp_rate)\n        self.update_freq = float(update_freq)\n        self.min_val = int(min_val)\n        self.max_val = int(max_val)\n        self.rng = np.random.default_rng(seed)\n\n        self._phase = 0.0\n        self._current_val = self._draw_random_int_as_float()\n\n    def _bounds(self):\n        # Ensure inclusive bounds work even if min_val > max_val\n        low = int(min(self.min_val, self.max_val))\n        high = int(max(self.min_val, self.max_val))\n        return low, high + 1\n\n    def _draw_random_int_as_float(self):\n        low, high_exclusive = self._bounds()\n        val = self.rng.integers(low, high_exclusive)\n        return np.float32(val)\n\n    def set_samp_rate(self, samp_rate):\n        self.samp_rate = float(samp_rate)\n\n    def set_update_freq(self, update_freq):\n        self.update_freq = float(update_freq)\n\n    def set_min_val(self, min_val):\n        self.min_val = int(min_val)\n\n    def set_max_val(self, max_val):\n        self.max_val = int(max_val)\n\n    def work(self, input_items, output_items):\n        out = output_items[0]\n        n = len(out)\n\n        # Hold current value if sample rate or update frequency is non-positive\n        if self.samp_rate <= 0.0 or self.update_freq <= 0.0:\n            out[:] = self._current_val\n            return n\n\n        # Update on every sample when update_freq is at or above samp_rate\n        if self.update_freq >= self.samp_rate:\n            low, high_exclusive = self._bounds()\n            samples = self.rng.integers(low, high_exclusive, size=n).astype(np.float32)\n            out[:] = samples\n            self._current_val = samples[-1]\n            return n\n\n        # Cycle increment per sample: update_freq / samp_rate\n        step = self.update_freq / self.samp_rate\n\n        # Accumulated phase across the output buffer\n        phases = self._phase + step * np.arange(1, n + 1, dtype=np.float64)\n        prev_phases = np.concatenate(([self._phase], phases[:-1]))\n\n        # Count how many integer boundary crossings occur at each sample\n        updates_per_sample = (\n            np.floor(phases).astype(np.int64) - np.floor(prev_phases).astype(np.int64)\n        )\n\n        total_updates = int(updates_per_sample.sum())\n        if total_updates == 0:\n            out[:] = self._current_val\n        else:\n            low, high_exclusive = self._bounds()\n            new_vals = self.rng.integers(\n                low, high_exclusive, size=total_updates\n            ).astype(np.float32)\n\n            # Prepend previous output value so samples before the first update keep it\n            pool = np.empty(total_updates + 1, dtype=np.float32)\n            pool[0] = self._current_val\n            pool[1:] = new_vals\n\n            pool_idx = np.cumsum(updates_per_sample)\n            out[:] = pool[pool_idx]\n            self._current_val = pool[pool_idx[-1]]\n\n        # Wrap phase into [0, 1) to preserve floating-point precision over time\n        self._phase = float(phases[-1] % 1.0)\n        return n"
+        affinity: ''
+        alias: ''
+        comment: ''
+        max_val: '1'
+        min_val: '0'
+        samp_rate: samp_rate
+        seed: '1234'
+        update_freq: f
+    states:
+        coordinate: [20, 430]
+        rotation: 0
+        state: enabled
+-   name: epy_block_1
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":["max_val","min_val","samp_rate","update_freq"],"cls":"blk","decim":1,"doc":"\nGenerates random integer real and imaginary parts converted to complex64 output,\nupdating the value at ''update_freq'' (Hz) relative to ''samp_rate'' (samples/sec).\n","history":1,"interp":1,"itemsizes_in":[],"itemsizes_out":[8],"label":"Random Int Complex Source","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[["samp_rate","1000000.0"],["update_freq","100.0"],["min_val","-5"],["max_val","5"],["seed","None"]],"relative_rate":1,"sinks":[],"sources":[["0","complex",1]],"tag_propagation_policy":1}'
+        _source_code: "import numpy as np\nfrom gnuradio import gr\n\n\nclass blk(gr.sync_block):\n    \"\"\"\n    Generates random integer real and imaginary parts converted to complex64 output,\n    updating the value at 'update_freq' (Hz) relative to 'samp_rate' (samples/sec).\n    \"\"\"\n\n    def __init__(\n        self,\n        samp_rate=1e6,\n        update_freq=100.0,\n        min_val=-5,\n        max_val=5,\n        seed=None,\n    ):\n        gr.sync_block.__init__(\n            self,\n            name=\"Random Int Complex Source\",\n            in_sig=None,\n            out_sig=[np.complex64],\n        )\n        self.samp_rate = float(samp_rate)\n        self.update_freq = float(update_freq)\n        self.min_val = int(min_val)\n        self.max_val = int(max_val)\n        self.rng = np.random.default_rng(seed)\n\n        self._phase = 0.0\n        self._current_val = self._draw_random_complex_int()\n\n    def _bounds(self):\n        # Ensure inclusive bounds work even if min_val > max_val\n        low = int(min(self.min_val, self.max_val))\n        high = int(max(self.min_val, self.max_val))\n        return low, high + 1\n\n    def _draw_random_int_pair(self, size=None):\n        # Draw independent random integers for real and imaginary parts\n        low, high_exclusive = self._bounds()\n        if size is None:\n            re = self.rng.integers(low, high_exclusive)\n            im = self.rng.integers(low, high_exclusive)\n            return np.complex64(re + 1j * im)\n\n        re = self.rng.integers(low, high_exclusive, size=size).astype(np.float32)\n        im = self.rng.integers(low, high_exclusive, size=size).astype(np.float32)\n        return (re + 1j * im).astype(np.complex64)\n\n    def _draw_random_complex_int(self):\n        return self._draw_random_int_pair(size=None)\n\n    def set_samp_rate(self, samp_rate):\n        self.samp_rate = float(samp_rate)\n\n    def set_update_freq(self, update_freq):\n        self.update_freq = float(update_freq)\n\n    def set_min_val(self, min_val):\n        self.min_val = int(min_val)\n\n    def set_max_val(self, max_val):\n        self.max_val = int(max_val)\n\n    def work(self, input_items, output_items):\n        out = output_items[0]\n        n = len(out)\n\n        # Hold current complex sample if sample rate or update frequency is non-positive\n        if self.samp_rate <= 0.0 or self.update_freq <= 0.0:\n            out[:] = self._current_val\n            return n\n\n        # Update on every sample when update_freq is at or above samp_rate\n        if self.update_freq >= self.samp_rate:\n            samples = self._draw_random_int_pair(size=n)\n            out[:] = samples\n            self._current_val = samples[-1]\n            return n\n\n        # Cycle increment per sample: update_freq / samp_rate\n        step = self.update_freq / self.samp_rate\n\n        # Accumulated phase across the output buffer\n        phases = self._phase + step * np.arange(1, n + 1, dtype=np.float64)\n        prev_phases = np.concatenate(([self._phase], phases[:-1]))\n\n        # Count how many integer boundary crossings occur at each sample\n        updates_per_sample = (\n            np.floor(phases).astype(np.int64) - np.floor(prev_phases).astype(np.int64)\n        )\n\n        total_updates = int(updates_per_sample.sum())\n        if total_updates == 0:\n            out[:] = self._current_val\n        else:\n            new_vals = self._draw_random_int_pair(size=total_updates)\n\n            # Prepend previous complex sample so samples before the first update keep it\n            pool = np.empty(total_updates + 1, dtype=np.complex64)\n            pool[0] = self._current_val\n            pool[1:] = new_vals\n\n            pool_idx = np.cumsum(updates_per_sample)\n            out[:] = pool[pool_idx]\n            self._current_val = pool[pool_idx[-1]]\n\n        # Wrap phase into [0, 1) to preserve floating-point precision over time\n        self._phase = float(phases[-1] % 1.0)\n        return n"
+        affinity: ''
+        alias: ''
+        comment: ''
+        max_val: '7'
+        min_val: '0'
+        samp_rate: samp_rate
+        seed: '1234'
+        update_freq: f
+    states:
+        coordinate: [30, 1170]
+        rotation: 0
+        state: enabled
+-   name: low_pass_filter_0
+    id: low_pass_filter
+    parameters:
+        affinity: ''
+        alias: ''
+        beta: '6.76'
+        comment: ''
+        cutoff_freq: f
+        decim: '1'
+        gain: '1'
+        interp: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samp_rate: samp_rate
+        type: fir_filter_ccf
+        width: '1000'
+        win: window.WIN_HAMMING
+    states:
+        coordinate: [1090, 1380]
+        rotation: 0
+        state: enabled
+-   name: low_pass_filter_0_0
+    id: low_pass_filter
+    parameters:
+        affinity: ''
+        alias: ''
+        beta: '6.76'
+        comment: ''
+        cutoff_freq: f
+        decim: '1'
+        gain: '1'
+        interp: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samp_rate: samp_rate
+        type: fir_filter_fff
+        width: '1000'
+        win: window.WIN_HAMMING
+    states:
+        coordinate: [1110, 610]
+        rotation: 0
+        state: enabled
+-   name: qtgui_const_sink_x_0
+    id: qtgui_const_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        grid: 'False'
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '0'
+        marker10: '0'
+        marker2: '0'
+        marker3: '0'
+        marker4: '0'
+        marker5: '0'
+        marker6: '0'
+        marker7: '0'
+        marker8: '0'
+        marker9: '0'
+        name: Constellation 64QAM
+        nconnections: '1'
+        size: '1024'
+        style1: '0'
+        style10: '0'
+        style2: '0'
+        style3: '0'
+        style4: '0'
+        style5: '0'
+        style6: '0'
+        style7: '0'
+        style8: '0'
+        style9: '0'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        xmax: '2'
+        xmin: '-2'
+        ymax: '2'
+        ymin: '-2'
+    states:
+        coordinate: [1110, 1070]
+        rotation: 0
+        state: enabled
+-   name: qtgui_const_sink_x_0_0
+    id: qtgui_const_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        axislabels: 'True'
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        grid: 'False'
+        label1: ''
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '0'
+        marker10: '0'
+        marker2: '0'
+        marker3: '0'
+        marker4: '0'
+        marker5: '0'
+        marker6: '0'
+        marker7: '0'
+        marker8: '0'
+        marker9: '0'
+        name: Constellation PSK
+        nconnections: '1'
+        size: '1024'
+        style1: '0'
+        style10: '0'
+        style2: '0'
+        style3: '0'
+        style4: '0'
+        style5: '0'
+        style6: '0'
+        style7: '0'
+        style8: '0'
+        style9: '0'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        xmax: '2'
+        xmin: '-2'
+        ymax: '2'
+        ymin: '-2'
+    states:
+        coordinate: [1430, 310]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_x_0
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        average: '0.1'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: '1024'
+        freqhalf: 'True'
+        grid: 'False'
+        label: Relative Gain
+        label1: PSK
+        label10: ''
+        label2: '"BW"'
+        label3: RRC
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Spectrum PSK
+        nconnections: '3'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: ''
+        type: float
+        units: dB
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_RECTANGULAR
+        ymax: '-20'
+        ymin: '-60'
+    states:
+        coordinate: [1640, 460]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_x_0_0
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        average: '0.1'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: '1024'
+        freqhalf: 'True'
+        grid: 'False'
+        label: Relative Gain
+        label1: 64QAM
+        label10: ''
+        label2: '"BW"'
+        label3: RRC
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: Spectrum 64QAM
+        nconnections: '3'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: ''
+        type: complex
+        units: dB
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_RECTANGULAR
+        ymax: '0'
+        ymin: '-45'
+    states:
+        coordinate: [1520, 1200]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        axislabels: 'True'
+        color1: blue
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: PSK
+        label10: Signal 10
+        label2: RRC
+        label3: Signal 3
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Scope PSK
+        nconnections: '2'
+        size: '256'
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '0.75'
+        ymin: '-0.75'
+        yunit: ''
+    states:
+        coordinate: [1650, 640]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_0_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: blue
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: I
+        label10: Signal 10
+        label2: Q
+        label3: I RRC
+        label4: Q RRC
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Scope 64QAM
+        nconnections: '2'
+        size: '256'
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: complex
+        update_time: '0.1'
+        width1: '1'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '4.2'
+        ymin: '-0.1'
+        yunit: ''
+    states:
+        coordinate: [1520, 1380]
+        rotation: 0
+        state: enabled
+-   name: root_raised_cosine_filter_0
+    id: root_raised_cosine_filter
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha: alpha
+        comment: ''
+        decim: '1'
+        gain: '1'
+        interp: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        ntaps: int(samp_rate/f*6+1)
+        samp_rate: samp_rate
+        sym_rate: f
+        type: interp_fir_filter_fff
+    states:
+        coordinate: [1110, 830]
+        rotation: 0
+        state: enabled
+-   name: root_raised_cosine_filter_0_0
+    id: root_raised_cosine_filter
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha: alpha
+        comment: ''
+        decim: '1'
+        gain: '1'
+        interp: '1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        ntaps: int(samp_rate/f*6+1)
+        samp_rate: samp_rate
+        sym_rate: f
+        type: fir_filter_ccf
+    states:
+        coordinate: [1090, 1600]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"BW":[2,16,2,1],"BW_RRC":[2,17,2,1],"Rb64QAM":[5,17,3,1],"Rb_psk":[5,16,3,1],"Rs":[0,17,1,1],"alpha":[0,1,12,1],"eta_6aqam":[8,17,4,1],"eta_psk":[8,16,4,1],"f":[0,0,12,1],"qtgui_const_sink_x_0":[9,9,3,7],"qtgui_const_sink_x_0_0":[9,2,3,7],"qtgui_freq_sink_x_0":[4,2,5,7],"qtgui_freq_sink_x_0_0":[4,9,5,7],"qtgui_time_sink_x_0":[0,2,4,7],"qtgui_time_sink_x_0_0":[0,9,4,7],"sps":[0,16,1,1]}'
+        row_height: '10'
+    states:
+        coordinate: [480, 10]
+        rotation: 0
+        state: enabled
+connections:
+- [blocks_add_const_vxx_0_0, '0', low_pass_filter_0, '0']
+- [blocks_add_const_vxx_0_0, '0', qtgui_const_sink_x_0, '0']
+- [blocks_add_const_vxx_0_0, '0', qtgui_freq_sink_x_0_0, '0']
+- [blocks_add_const_vxx_0_0, '0', qtgui_time_sink_x_0_0, '0']
+- [blocks_add_const_vxx_0_0, '0', root_raised_cosine_filter_0_0, '0']
+- [blocks_add_const_vxx_0_1, '0', blocks_float_to_complex_0, '0']
+- [blocks_add_const_vxx_0_1, '0', low_pass_filter_0_0, '0']
+- [blocks_add_const_vxx_0_1, '0', qtgui_freq_sink_x_0, '0']
+- [blocks_add_const_vxx_0_1, '0', qtgui_time_sink_x_0, '0']
+- [blocks_add_const_vxx_0_1, '0', root_raised_cosine_filter_0, '0']
+- [blocks_float_to_complex_0, '0', qtgui_const_sink_x_0_0, '0']
+- [blocks_throttle2_0, '0', blocks_add_const_vxx_0_1, '0']
+- [blocks_throttle2_0_0_0, '0', blocks_add_const_vxx_0_0, '0']
+- [epy_block_0, '0', blocks_throttle2_0, '0']
+- [epy_block_1, '0', blocks_throttle2_0_0_0, '0']
+- [low_pass_filter_0, '0', qtgui_freq_sink_x_0_0, '1']
+- [low_pass_filter_0_0, '0', qtgui_freq_sink_x_0, '1']
+- [root_raised_cosine_filter_0, '0', qtgui_freq_sink_x_0, '2']
+- [root_raised_cosine_filter_0, '0', qtgui_time_sink_x_0, '1']
+- [root_raised_cosine_filter_0_0, '0', qtgui_freq_sink_x_0_0, '2']
+- [root_raised_cosine_filter_0_0, '0', qtgui_time_sink_x_0_0, '1']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0
