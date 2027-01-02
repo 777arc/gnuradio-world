@@ -1,0 +1,929 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: "This GNU Radio flowgraph demonstrates CDMA-style\nXOR coding and decoding at the byte level using two\ncode keys on an input byte, unpacking bytes into bits,\nexpanding bit streams for visualization, and inspecting \nthe resulting waveforms alongside bit-error counts.\nIt illustrates how matching or mismatching code keys\naffects signal recovery and bit errors in code-division\nmultiple access schemes"
+        copyright: ''
+        description: This GNU Radio flowgraph demonstrates CDMA-style XOR coding and decoding at the byte level using two code keys on an input byte, unpacking bytes into bits, expanding bit streams for visualization, and inspecting the resulting waveforms alongside bit-error counts.It illustrates how matching or mismatching code keys affects signal recovery and bit errors in code-division multiple access schemes
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: CDMA_XOR_Data_Coding_Decoding
+        title: CDMA XOR Data Coding/Decoding
+    states:
+        coordinate: [10, 10]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: cod_1
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: CODE 1
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: int
+        start: '0'
+        step: '1'
+        stop: '255'
+        value: '75'
+        widget: counter_slider
+    states:
+        coordinate: [1050, 10]
+        rotation: 0
+        state: enabled
+-   name: cod_2
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: CODE 2
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: int
+        start: '0'
+        step: '1'
+        stop: '255'
+        value: '100'
+        widget: counter_slider
+    states:
+        coordinate: [1330, 10]
+        rotation: 0
+        state: enabled
+-   name: dat
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: DATA
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: int
+        start: '0'
+        step: '1'
+        stop: '255'
+        value: '55'
+        widget: counter_slider
+    states:
+        coordinate: [770, 10]
+        rotation: 0
+        state: enabled
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: '100000'
+    states:
+        coordinate: [310, 10]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: cod_1
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: byte
+    states:
+        coordinate: [340, 640]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0_0
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: cod_2
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: byte
+    states:
+        coordinate: [360, 950]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0_0_0
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: cod_1
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: byte
+    states:
+        coordinate: [360, 1140]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_0_1
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: dat
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: byte
+    states:
+        coordinate: [50, 510]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '0'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1800, 400]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0_0
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '6'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1800, 760]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0_0_0
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '8'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1810, 930]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0_0_0_0
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '10'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1810, 1120]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0_0_1
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '2'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1800, 520]
+        rotation: 0
+        state: enabled
+-   name: blocks_add_const_vxx_0_0_1_0
+    id: blocks_add_const_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '4'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [1800, 630]
+        rotation: 0
+        state: enabled
+-   name: blocks_char_to_float_0
+    id: blocks_char_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [1540, 400]
+        rotation: 0
+        state: enabled
+-   name: blocks_char_to_float_0_0
+    id: blocks_char_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [1540, 760]
+        rotation: 0
+        state: enabled
+-   name: blocks_char_to_float_0_0_0
+    id: blocks_char_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [1550, 930]
+        rotation: 0
+        state: enabled
+-   name: blocks_char_to_float_0_0_0_0
+    id: blocks_char_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [1550, 1120]
+        rotation: 0
+        state: enabled
+-   name: blocks_char_to_float_0_0_1
+    id: blocks_char_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [1540, 520]
+        rotation: 0
+        state: enabled
+-   name: blocks_char_to_float_0_0_1_0
+    id: blocks_char_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        scale: '1'
+        vlen: '1'
+    states:
+        coordinate: [1540, 630]
+        rotation: 0
+        state: enabled
+-   name: blocks_repack_bits_bb_0
+    id: blocks_repack_bits_bb
+    parameters:
+        affinity: ''
+        alias: ''
+        align_output: 'False'
+        comment: ''
+        endianness: gr.GR_LSB_FIRST
+        k: '8'
+        l: '1'
+        len_tag_key: '""'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+    states:
+        coordinate: [710, 400]
+        rotation: 0
+        state: enabled
+-   name: blocks_repack_bits_bb_0_0
+    id: blocks_repack_bits_bb
+    parameters:
+        affinity: ''
+        alias: ''
+        align_output: 'False'
+        comment: ''
+        endianness: gr.GR_LSB_FIRST
+        k: '8'
+        l: '1'
+        len_tag_key: '""'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+    states:
+        coordinate: [960, 760]
+        rotation: 0
+        state: enabled
+-   name: blocks_repack_bits_bb_0_0_0
+    id: blocks_repack_bits_bb
+    parameters:
+        affinity: ''
+        alias: ''
+        align_output: 'False'
+        comment: ''
+        endianness: gr.GR_LSB_FIRST
+        k: '8'
+        l: '1'
+        len_tag_key: '""'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+    states:
+        coordinate: [970, 930]
+        rotation: 0
+        state: enabled
+-   name: blocks_repack_bits_bb_0_0_0_0
+    id: blocks_repack_bits_bb
+    parameters:
+        affinity: ''
+        alias: ''
+        align_output: 'False'
+        comment: ''
+        endianness: gr.GR_LSB_FIRST
+        k: '8'
+        l: '1'
+        len_tag_key: '""'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+    states:
+        coordinate: [970, 1120]
+        rotation: 0
+        state: enabled
+-   name: blocks_repack_bits_bb_0_0_1
+    id: blocks_repack_bits_bb
+    parameters:
+        affinity: ''
+        alias: ''
+        align_output: 'False'
+        comment: ''
+        endianness: gr.GR_LSB_FIRST
+        k: '8'
+        l: '1'
+        len_tag_key: '""'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+    states:
+        coordinate: [750, 520]
+        rotation: 0
+        state: enabled
+-   name: blocks_repack_bits_bb_0_0_1_0
+    id: blocks_repack_bits_bb
+    parameters:
+        affinity: ''
+        alias: ''
+        align_output: 'False'
+        comment: ''
+        endianness: gr.GR_LSB_FIRST
+        k: '8'
+        l: '1'
+        len_tag_key: '""'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+    states:
+        coordinate: [750, 630]
+        rotation: 0
+        state: enabled
+-   name: blocks_repeat_0
+    id: blocks_repeat
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        interp: '10'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: byte
+        vlen: '1'
+    states:
+        coordinate: [1280, 400]
+        rotation: 0
+        state: enabled
+-   name: blocks_repeat_0_0
+    id: blocks_repeat
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        interp: '10'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: byte
+        vlen: '1'
+    states:
+        coordinate: [1280, 1120]
+        rotation: 0
+        state: enabled
+-   name: blocks_repeat_0_1
+    id: blocks_repeat
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        interp: '10'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: byte
+        vlen: '1'
+    states:
+        coordinate: [1280, 930]
+        rotation: 0
+        state: enabled
+-   name: blocks_repeat_0_2
+    id: blocks_repeat
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        interp: '10'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: byte
+        vlen: '1'
+    states:
+        coordinate: [1270, 760]
+        rotation: 0
+        state: enabled
+-   name: blocks_repeat_0_2_0
+    id: blocks_repeat
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        interp: '10'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: byte
+        vlen: '1'
+    states:
+        coordinate: [1280, 520]
+        rotation: 0
+        state: enabled
+-   name: blocks_repeat_0_2_0_0
+    id: blocks_repeat
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        interp: '10'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: byte
+        vlen: '1'
+    states:
+        coordinate: [1280, 630]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: byte
+        vlen: '1'
+    states:
+        coordinate: [340, 490]
+        rotation: 0
+        state: enabled
+-   name: blocks_xor_xx_0
+    id: blocks_xor_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: byte
+    states:
+        coordinate: [710, 750]
+        rotation: 0
+        state: enabled
+-   name: blocks_xor_xx_0_0
+    id: blocks_xor_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: byte
+    states:
+        coordinate: [710, 920]
+        rotation: 0
+        state: enabled
+-   name: blocks_xor_xx_0_0_0
+    id: blocks_xor_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_inputs: '2'
+        type: byte
+    states:
+        coordinate: [710, 1110]
+        rotation: 0
+        state: enabled
+-   name: epy_block_0
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":[],"cls":"blk","decim":1,"doc":"Block that counts the number of mismatched bits between two byte inputs.","history":1,"interp":1,"itemsizes_in":[1,1],"itemsizes_out":[4],"label":"Error Counter","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[],"relative_rate":1,"sinks":[["0","byte",1],["1","byte",1]],"sources":[["0","float",1]],"tag_propagation_policy":1}'
+        _source_code: "import numpy as np\nfrom gnuradio import gr\n\n\nclass blk(gr.sync_block):\n    \"\"\"Block that counts the number of mismatched bits between two byte inputs.\"\"\"\n\n    def __init__(self):\n        gr.sync_block.__init__(\n            self,\n            name='Error Counter',  # Block name displayed in GRC\n            in_sig=[np.uint8, np.uint8],  # Two byte (uint8) inputs\n            out_sig=[\n                np.float32\n            ],  # Output with the cumulative count (32-bit unsigned integer)\n        )\n        self.total_bit_errors = 0\n\n    def work(self, input_items, output_items):\n        in0 = input_items[0]\n        in1 = input_items[1]\n        out = output_items[0]\n\n        # 1. Bitwise XOR operation: returns '1' where bits differ\n        xor_result = np.bitwise_xor(in0, in1)\n\n        # 2. Count how many '1's are in each byte (requires NumPy >= 1.19)\n        bit_errors_per_byte = np.unpackbits(\n            xor_result[:, np.newaxis], axis=1\n        ).sum(axis=1)\n\n        # 3. Calculate the cumulative count sample by sample\n        #cumulative_errors = np.cumsum(bit_errors_per_byte) + self.total_bit_errors\n\n        # Update the internal counter for the next batch of samples\n       # self.total_bit_errors = cumulative_errors[-1]\n\n        # Send the result to the output\n        out[:] = bit_errors_per_byte \n\n        return len(output_items[0])\n"
+        affinity: ''
+        alias: ''
+        comment: ''
+    states:
+        coordinate: [390, 1510]
+        rotation: 0
+        state: enabled
+-   name: epy_block_0_0
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":[],"cls":"blk","decim":1,"doc":"Block that counts the number of mismatched bits between two byte inputs.","history":1,"interp":1,"itemsizes_in":[1,1],"itemsizes_out":[4],"label":"Error Counter","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[],"relative_rate":1,"sinks":[["0","byte",1],["1","byte",1]],"sources":[["0","float",1]],"tag_propagation_policy":1}'
+        _source_code: "import numpy as np\nfrom gnuradio import gr\n\n\nclass blk(gr.sync_block):\n    \"\"\"Block that counts the number of mismatched bits between two byte inputs.\"\"\"\n\n    def __init__(self):\n        gr.sync_block.__init__(\n            self,\n            name='Error Counter',  # Block name displayed in GRC\n            in_sig=[np.uint8, np.uint8],  # Two byte (uint8) inputs\n            out_sig=[\n                np.float32\n            ],  # Output with the cumulative count (32-bit unsigned integer)\n        )\n        self.total_bit_errors = 0\n\n    def work(self, input_items, output_items):\n        in0 = input_items[0]\n        in1 = input_items[1]\n        out = output_items[0]\n\n        # 1. Bitwise XOR operation: returns '1' where bits differ\n        xor_result = np.bitwise_xor(in0, in1)\n\n        # 2. Count how many '1's are in each byte (requires NumPy >= 1.19)\n        bit_errors_per_byte = np.unpackbits(\n            xor_result[:, np.newaxis], axis=1\n        ).sum(axis=1)\n\n        # 3. Calculate the cumulative count sample by sample\n        #cumulative_errors = np.cumsum(bit_errors_per_byte) + self.total_bit_errors\n\n        # Update the internal counter for the next batch of samples\n       # self.total_bit_errors = cumulative_errors[-1]\n\n        # Send the result to the output\n        out[:] = bit_errors_per_byte \n\n        return len(output_items[0])\n"
+        affinity: ''
+        alias: ''
+        comment: ''
+    states:
+        coordinate: [410, 1680]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_0
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'False'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ''
+        color2: ''
+        color3: ''
+        color4: ''
+        color5: ''
+        color6: ''
+        color7: ''
+        color8: ''
+        color9: ''
+        comment: ''
+        factor1: '1'
+        factor10: ''
+        factor2: ''
+        factor3: ''
+        factor4: ''
+        factor5: ''
+        factor6: ''
+        factor7: ''
+        factor8: ''
+        factor9: ''
+        graph_type: qtgui.NUM_GRAPH_HORIZ
+        gui_hint: ''
+        label1: Wrong bits per byte RX1
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '1'
+        min: '-1'
+        name: '""'
+        nconnections: '1'
+        type: float
+        unit1: ''
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [690, 1510]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_0_0
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'False'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ''
+        color2: ''
+        color3: ''
+        color4: ''
+        color5: ''
+        color6: ''
+        color7: ''
+        color8: ''
+        color9: ''
+        comment: ''
+        factor1: '1'
+        factor10: ''
+        factor2: ''
+        factor3: ''
+        factor4: ''
+        factor5: ''
+        factor6: ''
+        factor7: ''
+        factor8: ''
+        factor9: ''
+        graph_type: qtgui.NUM_GRAPH_HORIZ
+        gui_hint: ''
+        label1: Wrong bits per byte RX2
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '1'
+        min: '-1'
+        name: '""'
+        nconnections: '1'
+        type: float
+        unit1: ''
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [680, 1670]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: blue
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: dark red
+        color6: dark blue
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: DATA
+        label10: Signal 10
+        label2: CODE 1
+        label3: CODE 2
+        label4: TX COD1
+        label5: RX COD2
+        label6: RX COD1
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: Scope
+        nconnections: '6'
+        size: 16*10
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '3'
+        width10: '1'
+        width2: '3'
+        width3: '3'
+        width4: '3'
+        width5: '3'
+        width6: '3'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '1'
+        ymin: '-1'
+        yunit: ''
+    states:
+        coordinate: [2170, 670]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_0
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: data
+    states:
+        coordinate: [720, 300]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_1
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: RX2
+    states:
+        coordinate: [970, 1020]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_1_0
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: RX1
+    states:
+        coordinate: [970, 1220]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_0
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: data
+    states:
+        coordinate: [90, 1520]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_1
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: RX2
+    states:
+        coordinate: [90, 1720]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_2
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: RX1
+    states:
+        coordinate: [90, 1620]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"cod_1":[4,0,4,1],"cod_2":[8,0,4,1],"dat":[0,0,4,1],"qtgui_number_sink_0":[0,1,6,3],"qtgui_number_sink_0_0":[6,1,6,3],"qtgui_time_sink_x_0":[0,4,12,14]}'
+        row_height: '60'
+    states:
+        coordinate: [480, 10]
+        rotation: 0
+        state: enabled
+connections:
+- [analog_const_source_x_0, '0', blocks_repack_bits_bb_0_0_1, '0']
+- [analog_const_source_x_0, '0', blocks_xor_xx_0, '1']
+- [analog_const_source_x_0_0, '0', blocks_repack_bits_bb_0_0_1_0, '0']
+- [analog_const_source_x_0_0, '0', blocks_xor_xx_0_0, '1']
+- [analog_const_source_x_0_0_0, '0', blocks_xor_xx_0_0_0, '1']
+- [analog_const_source_x_0_1, '0', blocks_throttle2_0, '0']
+- [blocks_add_const_vxx_0, '0', qtgui_time_sink_x_0, '0']
+- [blocks_add_const_vxx_0_0, '0', qtgui_time_sink_x_0, '3']
+- [blocks_add_const_vxx_0_0_0, '0', qtgui_time_sink_x_0, '4']
+- [blocks_add_const_vxx_0_0_0_0, '0', qtgui_time_sink_x_0, '5']
+- [blocks_add_const_vxx_0_0_1, '0', qtgui_time_sink_x_0, '1']
+- [blocks_add_const_vxx_0_0_1_0, '0', qtgui_time_sink_x_0, '2']
+- [blocks_char_to_float_0, '0', blocks_add_const_vxx_0, '0']
+- [blocks_char_to_float_0_0, '0', blocks_add_const_vxx_0_0, '0']
+- [blocks_char_to_float_0_0_0, '0', blocks_add_const_vxx_0_0_0, '0']
+- [blocks_char_to_float_0_0_0_0, '0', blocks_add_const_vxx_0_0_0_0, '0']
+- [blocks_char_to_float_0_0_1, '0', blocks_add_const_vxx_0_0_1, '0']
+- [blocks_char_to_float_0_0_1_0, '0', blocks_add_const_vxx_0_0_1_0, '0']
+- [blocks_repack_bits_bb_0, '0', blocks_repeat_0, '0']
+- [blocks_repack_bits_bb_0_0, '0', blocks_repeat_0_2, '0']
+- [blocks_repack_bits_bb_0_0_0, '0', blocks_repeat_0_1, '0']
+- [blocks_repack_bits_bb_0_0_0_0, '0', blocks_repeat_0_0, '0']
+- [blocks_repack_bits_bb_0_0_1, '0', blocks_repeat_0_2_0, '0']
+- [blocks_repack_bits_bb_0_0_1_0, '0', blocks_repeat_0_2_0_0, '0']
+- [blocks_repeat_0, '0', blocks_char_to_float_0, '0']
+- [blocks_repeat_0_0, '0', blocks_char_to_float_0_0_0_0, '0']
+- [blocks_repeat_0_1, '0', blocks_char_to_float_0_0_0, '0']
+- [blocks_repeat_0_2, '0', blocks_char_to_float_0_0, '0']
+- [blocks_repeat_0_2_0, '0', blocks_char_to_float_0_0_1, '0']
+- [blocks_repeat_0_2_0_0, '0', blocks_char_to_float_0_0_1_0, '0']
+- [blocks_throttle2_0, '0', blocks_repack_bits_bb_0, '0']
+- [blocks_throttle2_0, '0', blocks_xor_xx_0, '0']
+- [blocks_throttle2_0, '0', virtual_sink_0, '0']
+- [blocks_xor_xx_0, '0', blocks_repack_bits_bb_0_0, '0']
+- [blocks_xor_xx_0, '0', blocks_xor_xx_0_0, '0']
+- [blocks_xor_xx_0, '0', blocks_xor_xx_0_0_0, '0']
+- [blocks_xor_xx_0_0, '0', blocks_repack_bits_bb_0_0_0, '0']
+- [blocks_xor_xx_0_0, '0', virtual_sink_1, '0']
+- [blocks_xor_xx_0_0_0, '0', blocks_repack_bits_bb_0_0_0_0, '0']
+- [blocks_xor_xx_0_0_0, '0', virtual_sink_1_0, '0']
+- [epy_block_0, '0', qtgui_number_sink_0, '0']
+- [epy_block_0_0, '0', qtgui_number_sink_0_0, '0']
+- [virtual_source_0, '0', epy_block_0, '0']
+- [virtual_source_0, '0', epy_block_0_0, '0']
+- [virtual_source_1, '0', epy_block_0_0, '1']
+- [virtual_source_2, '0', epy_block_0, '1']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0
