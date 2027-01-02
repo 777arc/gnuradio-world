@@ -1,0 +1,903 @@
+options:
+    parameters:
+        author: "Gerardo Gonz\xE1lez Cordero"
+        comment: "This GNU Radio flowgraph analyzes the frequency\nmagnitude, phase angle, and time-domain impulse/step\nresponse of an IIR filter controlled by an adjustable\nparameter (\u03B1), dynamically computing the cutoff\nfrequency (-3 dB point). It illustrates how tuning \u03B1 shapes\nfilter bandwidth, phase response, and transient decay behavior"
+        copyright: ''
+        description: "This GNU Radio flowgraph analyzes the frequency magnitude, phase angle, and time-domain impulse/step response of an IIR filter controlled by an adjustable parameter (\u03B1), dynamically computing the cutoff frequency (-3 dB point). It illustrates how tuning \u03B1 shapes filter bandwidth, phase response, and transient decay behavior"
+        generate_options: qt_gui
+        hier_block_src_path: ''
+        id: Single_Pole_IIR
+        title: Single Pole IIR
+    states:
+        coordinate: [10, 10]
+        rotation: 0
+        state: enabled
+blocks:
+-   name: alpha
+    id: variable_qtgui_range
+    parameters:
+        comment: ''
+        label: "\u03B1"
+        min_len: '200'
+        orient: QtCore.Qt.Horizontal
+        rangeType: float
+        start: '0.01'
+        step: '0.01'
+        stop: '0.8284271247461901'
+        value: '0.5'
+        widget: counter_slider
+    states:
+        coordinate: [910, 10]
+        rotation: 0
+        state: enabled
+-   name: fftsize
+    id: variable
+    parameters:
+        comment: ''
+        value: '2048'
+    states:
+        coordinate: [460, 10]
+        rotation: 0
+        state: enabled
+-   name: samp_rate
+    id: variable
+    parameters:
+        comment: ''
+        value: '100000'
+    states:
+        coordinate: [310, 10]
+        rotation: 0
+        state: enabled
+-   name: analog_const_source_x_1
+    id: analog_const_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        const: '0.8284271247461900976033774484194'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+    states:
+        coordinate: [50, 1250]
+        rotation: 0
+        state: enabled
+-   name: blocks_complex_to_float_0
+    id: blocks_complex_to_float
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        vlen: '1'
+    states:
+        coordinate: [1350, 660]
+        rotation: 0
+        state: enabled
+-   name: blocks_complex_to_magphase_0
+    id: blocks_complex_to_magphase
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        vlen: fftsize
+    states:
+        coordinate: [970, 850]
+        rotation: 0
+        state: enabled
+-   name: blocks_null_sink_0
+    id: blocks_null_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        type: float
+        vlen: fftsize
+    states:
+        coordinate: [1330, 790]
+        rotation: 0
+        state: enabled
+-   name: blocks_null_sink_0_0
+    id: blocks_null_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        type: float
+        vlen: fftsize/2
+    states:
+        coordinate: [1660, 880]
+        rotation: 0
+        state: enabled
+-   name: blocks_null_sink_0_0_0
+    id: blocks_null_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        type: float
+        vlen: fftsize/2
+    states:
+        coordinate: [1660, 1080]
+        rotation: 0
+        state: enabled
+-   name: blocks_stream_to_vector_0
+    id: blocks_stream_to_vector
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_items: fftsize
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [410, 670]
+        rotation: 0
+        state: enabled
+-   name: blocks_stream_to_vector_0_0
+    id: blocks_stream_to_vector
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_items: fftsize
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [310, 860]
+        rotation: 0
+        state: enabled
+-   name: blocks_stream_to_vector_1
+    id: blocks_stream_to_vector
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_items: '1'
+        type: float
+        vlen: fftsize/2
+    states:
+        coordinate: [1660, 970]
+        rotation: 0
+        state: enabled
+-   name: blocks_stream_to_vector_1_0
+    id: blocks_stream_to_vector
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_items: '1'
+        type: float
+        vlen: fftsize/2
+    states:
+        coordinate: [1660, 1180]
+        rotation: 0
+        state: enabled
+-   name: blocks_throttle2_0
+    id: blocks_throttle2
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        ignoretag: 'True'
+        limit: auto
+        maximum: '0.1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        samples_per_second: samp_rate
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [710, 350]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_0
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: '[fftsize] + [0] * (fftsize - 1)'
+        vlen: '1'
+    states:
+        coordinate: [20, 360]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_source_x_1
+    id: blocks_vector_source_x
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        repeat: 'True'
+        tags: '[]'
+        type: float
+        vector: '[10**(-3/20)] * (fftsize )'
+        vlen: '1'
+    states:
+        coordinate: [30, 660]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_to_stream_0
+    id: blocks_vector_to_stream
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_items: fftsize
+        type: complex
+        vlen: '1'
+    states:
+        coordinate: [1060, 670]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_to_streams_0
+    id: blocks_vector_to_streams
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_streams: '2'
+        type: float
+        vlen: fftsize/2
+    states:
+        coordinate: [1340, 940]
+        rotation: 0
+        state: enabled
+-   name: blocks_vector_to_streams_0_0
+    id: blocks_vector_to_streams
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        num_streams: '2'
+        type: float
+        vlen: fftsize/2
+    states:
+        coordinate: [1340, 1150]
+        rotation: 0
+        state: enabled
+-   name: epy_block_0
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":["alpha","samp_rate"],"cls":"blk","decim":1,"doc":"\nExact -3 dB Cutoff Frequency Calculator for 1st-Order Discrete IIR\nEquation: y[n] = alpha * x[n] + (1 - alpha) * y[n-1]\n","history":1,"interp":1,"itemsizes_in":[],"itemsizes_out":[4],"label":"Exact IIR Cutoff Calc","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[["samp_rate","32000.0"],["alpha","0.1"]],"relative_rate":1,"sinks":[],"sources":[["0","float",1]],"tag_propagation_policy":1}'
+        _source_code: "import numpy as np\nfrom gnuradio import gr\n\nclass blk(gr.sync_block):\n    \"\"\"\n    Exact -3 dB Cutoff Frequency Calculator for 1st-Order Discrete IIR\n    Equation: y[n] = alpha * x[n] + (1 - alpha) * y[n-1]\n    \"\"\"\n\n    def __init__(self, samp_rate=32000.0, alpha=0.1):\n        gr.sync_block.__init__(\n            self,\n            name='Exact IIR Cutoff Calc',\n            in_sig=None,\n            out_sig=[np.float32]\n        )\n        self._samp_rate = float(samp_rate)\n        self._alpha = float(alpha)\n        self._fc = np.float32(0.0)\n        self._update_cutoff()\n\n    def _update_cutoff(self):\n        # L\xEDmite te\xF3rico donde la ca\xEDda de -3 dB alcanza Nyquist (fs/2):\n        # alpha_max = 2*sqrt(2) - 2 \u2248 0.828427\n        alpha_nyquist = 2.0 * np.sqrt(2.0) - 2.0\n        a = np.clip(self._alpha, 1e-7, alpha_nyquist)\n\n        cos_wc = 1.0 - (a ** 2) / (2.0 * (1.0 - a))\n        cos_wc = np.clip(cos_wc, -1.0, 1.0)\n\n        fc_val = (self._samp_rate / (2.0 * np.pi)) * np.arccos(cos_wc)\n        self._fc = np.float32(fc_val)\n\n    @property\n    def samp_rate(self):\n        return self._samp_rate\n\n    @samp_rate.setter\n    def samp_rate(self, value):\n        self._samp_rate = float(value)\n        self._update_cutoff()\n\n    @property\n    def alpha(self):\n        return self._alpha\n\n    @alpha.setter\n    def alpha(self, value):\n        self._alpha = float(value)\n        self._update_cutoff()\n\n    def work(self, input_items, output_items):\n        output_items[0][:] = self._fc\n        return len(output_items[0])"
+        affinity: ''
+        alias: ''
+        alpha: alpha
+        comment: ''
+        samp_rate: samp_rate
+    states:
+        coordinate: [50, 1080]
+        rotation: 0
+        state: enabled
+-   name: epy_block_1
+    id: epy_block
+    parameters:
+        _io_cache: '{"block_type":"sync","callbacks":["vector_length"],"cls":"vector_phase_unwrap_deg","decim":1,"doc":"\nInput:  Complex vector (complex64) of length vector_length.\nOutput: Float vector (float32) of length vector_length containing the\n        unwrapped phase in degrees, resetting on each input vector.\n","history":1,"interp":1,"itemsizes_in":[8192],"itemsizes_out":[4096],"label":"Vector Phase Unwrap (Deg)","max_noutput_items":0,"min_output_buffer":0,"msg_ports_in":[],"msg_ports_out":[],"output_multiple":0,"overrides_forecast":false,"params":[["vector_length","1024"]],"relative_rate":1,"sinks":[["0","complex",1024]],"sources":[["0","float",1024]],"tag_propagation_policy":1}'
+        _source_code: "import numpy as np\nfrom gnuradio import gr\n\n\nclass vector_phase_unwrap_deg(gr.sync_block):\n    \"\"\"\n    Input:  Complex vector (complex64) of length vector_length.\n    Output: Float vector (float32) of length vector_length containing the\n            unwrapped phase in degrees, resetting on each input vector.\n    \"\"\"\n\n    def __init__(self, vector_length=1024):\n        self.vector_length = int(vector_length)\n        gr.sync_block.__init__(\n            self,\n            name=\"Vector Phase Unwrap (Deg)\",\n            in_sig=[(np.complex64, self.vector_length)],\n            out_sig=[(np.float32, self.vector_length)],\n        )\n\n    def set_vector_length(self, vector_length):\n        self.vector_length = int(vector_length)\n\n    def work(self, input_items, output_items):\n        in_data = input_items[0]\n        out_data = output_items[0]\n\n        num_vectors = len(out_data)\n        if num_vectors == 0:\n            return 0\n\n        # Reshape input items into a 2D array: (num_vectors, vector_length)\n        vectors = np.asarray(in_data[:num_vectors], dtype=np.complex64).reshape(\n            num_vectors, self.vector_length\n        )\n\n        # 1. Wrapped phase in radians [-pi, pi]\n        phase_rad = np.angle(vectors)\n\n        # 2. Unwrap along the vector axis (axis=-1): each vector starts\n        #    independently from its own first sample without carrying state\n        #    from previous vectors.\n        unwrapped_rad = np.unwrap(phase_rad, axis=-1)\n\n        # 3. Convert to degrees and write to output buffer\n        out_view = out_data[:num_vectors].reshape(num_vectors, self.vector_length)\n        out_view[:] = np.rad2deg(unwrapped_rad).astype(np.float32)\n\n        return num_vectors"
+        affinity: ''
+        alias: ''
+        comment: ''
+        vector_length: fftsize
+    states:
+        coordinate: [980, 1060]
+        rotation: 0
+        state: enabled
+-   name: fft_vxx_0
+    id: fft_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        fft_size: fftsize
+        forward: 'False'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        nthreads: '1'
+        shift: 'True'
+        type: float
+        window: window.rectangular(fftsize)
+    states:
+        coordinate: [690, 640]
+        rotation: 0
+        state: enabled
+-   name: fft_vxx_0_0
+    id: fft_vxx
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        fft_size: fftsize
+        forward: 'True'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        nthreads: '1'
+        shift: 'True'
+        type: float
+        window: window.rectangular(fftsize)
+    states:
+        coordinate: [600, 830]
+        rotation: 0
+        state: enabled
+-   name: qtgui_freq_sink_x_0
+    id: qtgui_freq_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'False'
+        average: '1.0'
+        axislabels: 'True'
+        bw: samp_rate
+        color1: '"blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        ctrlpanel: 'False'
+        fc: '0'
+        fftsize: fftsize
+        freqhalf: 'False'
+        grid: 'False'
+        label: Relative Gain
+        label1: "IIR(\u03B1)"
+        label10: ''
+        label2: -3dB
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: IIR Frequency Response
+        nconnections: '2'
+        norm_window: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_FREE
+        tr_tag: ''
+        type: float
+        units: dB
+        update_time: '0.1'
+        width1: '3'
+        width10: '1'
+        width2: '3'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        wintype: window.WIN_RECTANGULAR
+        ymax: '10'
+        ymin: '-50'
+    states:
+        coordinate: [1100, 460]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_0
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'False'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ''
+        color2: ''
+        color3: ''
+        color4: ''
+        color5: ''
+        color6: ''
+        color7: ''
+        color8: ''
+        color9: ''
+        comment: ''
+        factor1: '1'
+        factor10: ''
+        factor2: ''
+        factor3: ''
+        factor4: ''
+        factor5: ''
+        factor6: ''
+        factor7: ''
+        factor8: ''
+        factor9: ''
+        graph_type: qtgui.NUM_GRAPH_HORIZ
+        gui_hint: ''
+        label1: Cutoff Frequency
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '1'
+        min: '-1'
+        name: ''
+        nconnections: '1'
+        type: float
+        unit1: Hz
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [470, 1060]
+        rotation: 0
+        state: enabled
+-   name: qtgui_number_sink_0_0
+    id: qtgui_number_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        autoscale: 'False'
+        avg: '0'
+        color1: ("black", "black")
+        color10: ''
+        color2: ''
+        color3: ''
+        color4: ''
+        color5: ''
+        color6: ''
+        color7: ''
+        color8: ''
+        color9: ''
+        comment: ''
+        factor1: '1'
+        factor10: ''
+        factor2: ''
+        factor3: ''
+        factor4: ''
+        factor5: ''
+        factor6: ''
+        factor7: ''
+        factor8: ''
+        factor9: ''
+        graph_type: qtgui.NUM_GRAPH_HORIZ
+        gui_hint: ''
+        label1: "\u03B1 for all-pass filter "
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        max: '1'
+        min: '-1'
+        name: ''
+        nconnections: '1'
+        type: float
+        unit1: ''
+        unit10: ''
+        unit2: ''
+        unit3: ''
+        unit4: ''
+        unit5: ''
+        unit6: ''
+        unit7: ''
+        unit8: ''
+        unit9: ''
+        update_time: '0.1'
+    states:
+        coordinate: [450, 1220]
+        rotation: 0
+        state: enabled
+-   name: qtgui_time_sink_x_0
+    id: qtgui_time_sink_x
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: '1'
+        alpha2: '1'
+        alpha3: '1'
+        alpha4: '1'
+        alpha5: '1'
+        alpha6: '1'
+        alpha7: '1'
+        alpha8: '1'
+        alpha9: '1'
+        autoscale: 'True'
+        axislabels: 'True'
+        color1: blue
+        color10: dark blue
+        color2: red
+        color3: green
+        color4: black
+        color5: cyan
+        color6: magenta
+        color7: yellow
+        color8: dark red
+        color9: dark green
+        comment: ''
+        ctrlpanel: 'False'
+        entags: 'True'
+        grid: 'False'
+        label1: ''
+        label10: Signal 10
+        label2: Signal 2
+        label3: Signal 3
+        label4: Signal 4
+        label5: Signal 5
+        label6: Signal 6
+        label7: Signal 7
+        label8: Signal 8
+        label9: Signal 9
+        legend: 'True'
+        marker1: '-1'
+        marker10: '-1'
+        marker2: '-1'
+        marker3: '-1'
+        marker4: '-1'
+        marker5: '-1'
+        marker6: '-1'
+        marker7: '-1'
+        marker8: '-1'
+        marker9: '-1'
+        name: IIR Time Response
+        nconnections: '1'
+        size: '20'
+        srate: samp_rate
+        stemplot: 'False'
+        style1: '1'
+        style10: '1'
+        style2: '1'
+        style3: '1'
+        style4: '1'
+        style5: '1'
+        style6: '1'
+        style7: '1'
+        style8: '1'
+        style9: '1'
+        tr_chan: '0'
+        tr_delay: '0'
+        tr_level: '0'
+        tr_mode: qtgui.TRIG_MODE_AUTO
+        tr_slope: qtgui.TRIG_SLOPE_POS
+        tr_tag: ''
+        type: float
+        update_time: '0.1'
+        width1: '3'
+        width10: '1'
+        width2: '1'
+        width3: '1'
+        width4: '1'
+        width5: '1'
+        width6: '1'
+        width7: '1'
+        width8: '1'
+        width9: '1'
+        ylabel: Amplitude
+        ymax: '1'
+        ymin: '-1'
+        yunit: ''
+    states:
+        coordinate: [1100, 240]
+        rotation: 0
+        state: enabled
+-   name: qtgui_vector_sink_f_0
+    id: qtgui_vector_sink_f
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: ''
+        alpha2: ''
+        alpha3: ''
+        alpha4: ''
+        alpha5: ''
+        alpha6: ''
+        alpha7: ''
+        alpha8: ''
+        alpha9: ''
+        autoscale: 'False'
+        average: '1.0'
+        color1: '"dark blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        grid: 'False'
+        gui_hint: ''
+        label1: Phase
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'False'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: IIR Phase (rad)
+        nconnections: '1'
+        ref_level: '0'
+        showports: 'False'
+        update_time: '0.1'
+        vlen: fftsize/2
+        width1: '3'
+        width10: ''
+        width2: ''
+        width3: ''
+        width4: ''
+        width5: ''
+        width6: ''
+        width7: ''
+        width8: ''
+        width9: ''
+        x_axis_label: '"Frequency"'
+        x_start: '0'
+        x_step: samp_rate/fftsize
+        x_units: '"Hz"'
+        y_axis_label: '"Angle (rad)"'
+        y_units: '"rad"'
+        ymax: '0'
+        ymin: '-1.5'
+    states:
+        coordinate: [1980, 920]
+        rotation: 0
+        state: enabled
+-   name: qtgui_vector_sink_f_0_0
+    id: qtgui_vector_sink_f
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha1: '1'
+        alpha10: ''
+        alpha2: ''
+        alpha3: ''
+        alpha4: ''
+        alpha5: ''
+        alpha6: ''
+        alpha7: ''
+        alpha8: ''
+        alpha9: ''
+        autoscale: 'False'
+        average: '1.0'
+        color1: '"dark blue"'
+        color10: '"dark blue"'
+        color2: '"red"'
+        color3: '"green"'
+        color4: '"black"'
+        color5: '"cyan"'
+        color6: '"magenta"'
+        color7: '"yellow"'
+        color8: '"dark red"'
+        color9: '"dark green"'
+        comment: ''
+        grid: 'False'
+        gui_hint: ''
+        label1: Phase
+        label10: ''
+        label2: ''
+        label3: ''
+        label4: ''
+        label5: ''
+        label6: ''
+        label7: ''
+        label8: ''
+        label9: ''
+        legend: 'False'
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        name: IIR Phase (deg)
+        nconnections: '1'
+        ref_level: '0'
+        showports: 'False'
+        update_time: '0.1'
+        vlen: fftsize/2
+        width1: '3'
+        width10: ''
+        width2: ''
+        width3: ''
+        width4: ''
+        width5: ''
+        width6: ''
+        width7: ''
+        width8: ''
+        width9: ''
+        x_axis_label: '"Frequency"'
+        x_start: '0'
+        x_step: samp_rate/fftsize
+        x_units: '"Hz"'
+        y_axis_label: '"Angle (Deg)"'
+        y_units: '"deg"'
+        ymax: '0'
+        ymin: '-100'
+    states:
+        coordinate: [1980, 1130]
+        rotation: 0
+        state: enabled
+-   name: single_pole_iir_filter_xx_0
+    id: single_pole_iir_filter_xx
+    parameters:
+        affinity: ''
+        alias: ''
+        alpha: alpha
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        type: float
+        vlen: '1'
+    states:
+        coordinate: [370, 370]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_0
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: out
+    states:
+        coordinate: [1100, 370]
+        rotation: 0
+        state: enabled
+-   name: virtual_sink_2
+    id: virtual_sink
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        stream_id: -3dB
+    states:
+        coordinate: [1660, 660]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_0
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: out
+    states:
+        coordinate: [50, 860]
+        rotation: 0
+        state: enabled
+-   name: virtual_source_2
+    id: virtual_source
+    parameters:
+        affinity: ''
+        alias: ''
+        comment: ''
+        maxoutbuf: '0'
+        minoutbuf: '0'
+        stream_id: -3dB
+    states:
+        coordinate: [790, 520]
+        rotation: 0
+        state: enabled
+-   name: wasm_gui_layout_0
+    id: wasm_gui_layout
+    parameters:
+        affinity: ''
+        alias: ''
+        columns: '12'
+        comment: ''
+        layout: '{"alpha":[0,3,12,1],"qtgui_freq_sink_x_0":[0,4,7,10],"qtgui_number_sink_0":[0,0,7,3],"qtgui_number_sink_0_0":[7,0,5,3],"qtgui_time_sink_x_0":[0,14,7,9],"qtgui_vector_sink_f_0":[7,4,5,10],"qtgui_vector_sink_f_0_0":[7,14,5,9]}'
+        row_height: '60'
+    states:
+        coordinate: [620, 10]
+        rotation: 0
+        state: enabled
+connections:
+- [analog_const_source_x_1, '0', qtgui_number_sink_0_0, '0']
+- [blocks_complex_to_float_0, '0', virtual_sink_2, '0']
+- [blocks_complex_to_magphase_0, '0', blocks_null_sink_0, '0']
+- [blocks_complex_to_magphase_0, '1', blocks_vector_to_streams_0, '0']
+- [blocks_stream_to_vector_0, '0', fft_vxx_0, '0']
+- [blocks_stream_to_vector_0_0, '0', fft_vxx_0_0, '0']
+- [blocks_stream_to_vector_1, '0', qtgui_vector_sink_f_0, '0']
+- [blocks_stream_to_vector_1_0, '0', qtgui_vector_sink_f_0_0, '0']
+- [blocks_throttle2_0, '0', qtgui_freq_sink_x_0, '0']
+- [blocks_throttle2_0, '0', qtgui_time_sink_x_0, '0']
+- [blocks_throttle2_0, '0', virtual_sink_0, '0']
+- [blocks_vector_source_x_0, '0', single_pole_iir_filter_xx_0, '0']
+- [blocks_vector_source_x_1, '0', blocks_stream_to_vector_0, '0']
+- [blocks_vector_to_stream_0, '0', blocks_complex_to_float_0, '0']
+- [blocks_vector_to_streams_0, '0', blocks_null_sink_0_0, '0']
+- [blocks_vector_to_streams_0, '1', blocks_stream_to_vector_1, '0']
+- [blocks_vector_to_streams_0_0, '0', blocks_null_sink_0_0_0, '0']
+- [blocks_vector_to_streams_0_0, '1', blocks_stream_to_vector_1_0, '0']
+- [epy_block_0, '0', qtgui_number_sink_0, '0']
+- [epy_block_1, '0', blocks_vector_to_streams_0_0, '0']
+- [fft_vxx_0, '0', blocks_vector_to_stream_0, '0']
+- [fft_vxx_0_0, '0', blocks_complex_to_magphase_0, '0']
+- [fft_vxx_0_0, '0', epy_block_1, '0']
+- [single_pole_iir_filter_xx_0, '0', blocks_throttle2_0, '0']
+- [virtual_source_0, '0', blocks_stream_to_vector_0_0, '0']
+- [virtual_source_2, '0', qtgui_freq_sink_x_0, '1']
+metadata:
+    file_format: 1
+    grc_version: 3.11.0.0
